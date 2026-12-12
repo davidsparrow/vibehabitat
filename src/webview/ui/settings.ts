@@ -69,7 +69,7 @@ export class SettingsPanel {
           'section',
           {},
           h('h2', {}, 'World'),
-          segmented<WorldId>('Stage', WORLDS.filter((w) => !w.packOnly && (!w.experimental || p.world === w.id || !!p.worldKeys.mapillary)).map((w) => [w.id, w.label] as [WorldId, string]), p.world, (pr, v) => (pr.world = v)),
+          segmented<WorldId>('Stage', WORLDS.filter((w) => !w.packOnly && !w.hostOnly && (!w.experimental || p.world === w.id || !!p.worldKeys.mapillary)).map((w) => [w.id, w.label] as [WorldId, string]), p.world, (pr, v) => (pr.world = v)),
           h('p', { class: 'small muted' }, WORLDS.find((w) => w.id === p.world)?.hint ?? ''),
           worldNote ? h('p', { class: 'small muted' }, worldNote) : null,
           ...(p.world === 'map'

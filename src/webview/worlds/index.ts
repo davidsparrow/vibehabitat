@@ -5,6 +5,7 @@ import { FrameWorld } from './html/FrameWorld';
 import { MapWorld } from './map/MapWorld';
 import { ProceduralWorld } from './procedural';
 import { StreetWorld } from './street/StreetWorld';
+import { VideoWorld, type VideoWorldOptions } from './video/VideoWorld';
 import type { World } from './World';
 
 export { WORLDS, worldInfo, type World, type WorldInfo } from './World';
@@ -17,7 +18,7 @@ export interface PackWorldContext {
 }
 
 /** Builds the world a display asked for. The procedural drive needs WebGL and may throw. */
-export function createWorld(id: WorldId, prefs: ClientPrefs, onContextLost: () => void, packWorld?: PackWorldContext): World {
+export function createWorld(id: WorldId, prefs: ClientPrefs, onContextLost: () => void, packWorld?: PackWorldContext, video?: VideoWorldOptions): World {
   switch (id) {
     case 'map':
       return new MapWorld(prefs);
@@ -26,6 +27,9 @@ export function createWorld(id: WorldId, prefs: ClientPrefs, onContextLost: () =
     case 'html':
       if (!packWorld) throw new Error('a pack world needs its pack');
       return new FrameWorld(prefs, packWorld);
+    case 'video':
+      if (!video) throw new Error('the video tour needs footage');
+      return new VideoWorld(prefs, video);
     default:
       return new ProceduralWorld(prefs, onContextLost);
   }

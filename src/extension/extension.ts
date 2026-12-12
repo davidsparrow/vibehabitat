@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
 import type { DevEventBody } from '../core/events';
+import { footageClips, parseFootage, type FootageManifest } from '../core/footage';
 import { normalizeDeck } from '../core/music';
 import type { ClientCommand, ClientPrefs, DisplayMode, HostInfo, HostMessage } from '../core/protocol';
 import { VibeTourSession, type KeyValueStore, type SessionOptions } from '../core/session';
@@ -97,6 +98,8 @@ class VibeTourHost implements CommandHost {
   private lastEditor?: vscode.TextEditor;
   private panelMode: DisplayMode = 'tour';
   private streaming: boolean;
+  /** The video tour's footage (`vibetour.footage.dir`), once read and checked. */
+  private footage?: { dir: string; manifest: FootageManifest };
   private detectExternalEdits: boolean;
   private tickFailed = false;
   private lastAhead = 0;
@@ -112,6 +115,7 @@ class VibeTourHost implements CommandHost {
     this.detectExternalEdits = cfg.get<boolean>('agents.detectExternalEdits', true);
     this.userPacks = loadUserPacks(BUILTIN_PACKS.map((p) => p.id));
     for (const problem of this.userPacks.problems) this.log.warn(`Pack skipped: ${problem}`);
+    this.loadFootage();
     this.sessionOptions = {
       packs: [...BUILTIN_PACKS, ...this.userPacks.packs],
       globalStore: this.globalStore,
@@ -132,6 +136,7 @@ class VibeTourHost implements CommandHost {
       onCommand: (cmd) => this.runDisplayCommand(cmd, 'panel'),
       onVisibilityChange: (visible) => void vscode.commands.executeCommand('setContext', 'vibetour.tourVisible', visible),
       mediaOrigins: () => (this.streamOrigin ? [this.streamOrigin] : []),
+      footageDir: () => this.footage?.dir,
     });
     this.statusBar = new StatusBar((id) => this.session.packs.get(id), cfg.get<boolean>('statusBar.enabled', true));
     this.ide = new IdeAdapter({
@@ -263,6 +268,11 @@ class VibeTourHost implements CommandHost {
       this.server?.broadcast(this.hello('companion'));
     }
     if (e.affectsConfiguration('vibetour.pullRequests.enabled')) this.prs.start();
+    if (e.affectsConfiguration('vibetour.footage')) {
+      this.loadFootage();
+      // The folder is one of the panel's resource roots, so the page reloads with it.
+      this.panel.refreshHtml();
+    }
     if (e.affectsConfiguration('vibetour.companion')) {
       this.companionChange = this.companionChange.then(async () => {
         await this.stopCompanion();
@@ -273,8 +283,36 @@ class VibeTourHost implements CommandHost {
 
   // ------------------------------------------------------------ displays
 
+  /** Reads `vibetour.footage.dir`'s footage.json. A bad folder or manifest is logged and the drawn world stays. */
+  private loadFootage(): void {
+    const dir = this.cfg().get<string>('footage.dir', '').trim();
+    this.footage = undefined;
+    if (!dir) return;
+    try {
+      const { manifest, errors } = parseFootage(JSON.parse(readFileSync(join(dir, 'footage.json'), 'utf8')));
+      if (!manifest) throw new Error(errors.join('; '));
+      const missing = footageClips(manifest).filter((f) => !existsSync(join(dir, f)));
+      if (missing.length) throw new Error(`missing ${missing.join(', ')}`);
+      this.footage = { dir, manifest };
+      this.log.info(`Video tour footage: ${dir} (${manifest.cruise.length} cruise clips)`);
+    } catch (err) {
+      this.log.warn(`Video tour footage in ${dir} is not usable, so the tour draws its world: ${String(err instanceof Error ? err.message : err)}`);
+    }
+  }
+
+  /** The footage with each clip name replaced by a URL the panel can play. Only the panel plays footage for now. */
+  private footageFor(display: Display): FootageManifest | undefined {
+    const f = this.footage;
+    if (!f || display !== 'panel') return undefined;
+    const url = (name: string) => this.panel.mediaUri(join(f.dir, name)) ?? '';
+    const m = f.manifest;
+    const out = { ...m, cruise: m.cruise.map(url), stop: url(m.stop), ...(m.arrival ? { arrival: url(m.arrival) } : {}) };
+    return out.stop ? out : undefined;
+  }
+
   private hostInfo(display: Display): HostInfo {
     const panel = display === 'panel';
+    const footage = this.footageFor(display);
     const token = this.companionToken();
     // The panel streams from the companion server; a companion page from its own origin.
     const streamBase = !this.radio || !this.server ? undefined : panel ? this.streamOrigin && `${this.streamOrigin}/radio/stream?token=${token}` : `/radio/stream?token=${token}`;
@@ -285,6 +323,7 @@ class VibeTourHost implements CommandHost {
       companionUrl: this.streaming || !this.server ? undefined : (this.externalCompanionUrl ?? this.server.url),
       // A companion screen can open files in VS Code, but saves its captures as browser downloads.
       capabilities: { openFiles: true, openDocs: true, saveFiles: panel, focusIde: panel, focusAgent: true, openScm: true, openLinks: true, connectGitHub: true, radio: !!streamBase },
+      ...(footage ? { footage } : {}),
       ...(streamBase
         ? { radioStreamBase: streamBase }
         : {

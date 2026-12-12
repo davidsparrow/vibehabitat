@@ -234,6 +234,9 @@ describe('app page', () => {
     const radio = webviewCsp('vscode-resource:', 'abc', ['http://127.0.0.1:47477', 'https://evil.example/x; script-src *']);
     expect(radio).toContain('media-src blob: data: http://127.0.0.1:47477;');
     expect(radio).not.toContain('evil');
+    // Video tour footage plays from the panel's own resource roots; nothing else joins media-src.
+    expect(webviewCsp('vscode-resource:', 'abc', [], undefined, true)).toContain('media-src blob: data: vscode-resource:;');
+    expect(webviewCsp('vscode-resource:', 'abc', ['http://127.0.0.1:47477'], undefined, true)).toContain('media-src blob: data: vscode-resource: http://127.0.0.1:47477;');
     expect(companionCsp('abc')).toContain("media-src 'self' blob: data:");
     expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<link'));
     expect(html).toContain('window.__VIBETOUR_BOOT__ = {"host":"vscode"};');

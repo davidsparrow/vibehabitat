@@ -1,6 +1,7 @@
 import type { ActivityState } from './activity';
 import { ALERT_KINDS, type AlertKind, type Attention } from './attention';
 import type { AgentAsk, AgentStatus, AgentRole, ProcessKind, PullRequestFeedState } from './events';
+import type { FootageManifest } from './footage';
 import type { LocationInfo, ScopeId, ScopeInfo } from './journey';
 import type { Moment } from './moments';
 import { isStationId, normalizeDeck, type DeckPrefs, type MusicState, type RadioStation } from './music';
@@ -213,6 +214,9 @@ export interface HostInfo {
   radioNote?: string;
   /** Where this display loads each world pack's files from, by pack id: `<base>world/index.html`. */
   packBase?: Record<string, string>;
+  /** Video tour footage, its clip names replaced by URLs this display can play: road packs show it in place of
+   *  the chosen stage. Absent: the chosen stage. */
+  footage?: FootageManifest;
 }
 
 export interface AudioPrefs {
@@ -263,8 +267,9 @@ export interface ClientPrefs {
   worldKeys: WorldKeys;
 }
 
-/** `html` is a world a pack brings along (its `world` page in a sandboxed frame); the rest are compiled in. */
-export type WorldId = 'procedural' | 'map' | 'street' | 'html';
+/** `html` is a world a pack brings along (its `world` page in a sandboxed frame); `video` plays footage the host
+ *  brings (`HostInfo.footage`); the rest are compiled in. */
+export type WorldId = 'procedural' | 'map' | 'street' | 'html' | 'video';
 export type MapImagery = 'streets' | 'satellite';
 export interface WorldKeys {
   /** A Mapillary client token (dashboard › developers), for the street photo drive. */

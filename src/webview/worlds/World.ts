@@ -37,6 +37,8 @@ export interface WorldInfo {
   network: boolean;
   /** Only a pack brings this world; it isn't a stage you pick for road packs. */
   packOnly?: boolean;
+  /** Only the host brings this world (footage it was given); it isn't a stage you pick. */
+  hostOnly?: boolean;
   /** Listed in Settings only once its key is pasted (or it was chosen by `?world=`): not yet verified live. */
   experimental?: boolean;
 }
@@ -45,6 +47,7 @@ export const WORLDS: WorldInfo[] = [
   { id: 'procedural', label: 'Scenic drive', hint: 'The stylised 3D road: offline, every pack', needsGeo: false, network: false },
   { id: 'map', label: 'Map drive', hint: 'The real road on a 3D map; free tiles, satellite with a key', needsGeo: true, network: true },
   { id: 'street', label: 'Street photos', hint: 'Experimental: street-level photos along the real road, with your Mapillary token', needsGeo: true, network: true, experimental: true },
+  { id: 'video', label: 'Video tour', hint: 'Footage of the drive, from the footage folder the host was given', needsGeo: false, network: false, hostOnly: true },
   { id: 'html', label: 'Pack world', hint: 'A world a pack brings with it, in its own sandboxed frame', needsGeo: false, network: false, packOnly: true },
 ];
 
