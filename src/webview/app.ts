@@ -3,6 +3,7 @@ import { mergePrefs, type Catalog, type ClientPrefs, type DisplayMode, type Host
 import { Soundscape } from './audio/soundscape';
 import { hashString, type RenderState } from './renderer/TourRenderer';
 import { createWorld, worldInfo, type World } from './worlds';
+import { VideoWorld } from './worlds/video/VideoWorld';
 import type { Transport } from './transport';
 import { batteryStatus, type BatteryReading, type BatteryStatus } from './ui/battery';
 import { captionFor, composeCapture, downloadCanvas } from './ui/capture';
@@ -36,6 +37,8 @@ export class App implements AppContext {
   private worldImpl?: World;
   /** Pack worlds that failed on this display; they show the scenic drive until the next journey. */
   private readonly faultedPacks = new Set<string>();
+  /** The host's footage could not play on this display; road packs show the chosen stage until new footage comes. */
+  private videoFaulted = false;
   /** Why pack worlds were given up, for the console and the end-to-end checks. */
   readonly worldFaults: Array<{ packId: string; reason: string; detail?: string; at: number }> = [];
   private readonly cockpit: Cockpit;
@@ -129,6 +132,8 @@ export class App implements AppContext {
   private worldFor(pack: JourneyPack | undefined): ClientPrefs['world'] {
     // A pack that is its own world (a factory, a garden) brings its stage along, unless it failed this journey.
     if (pack?.world) return this.faultedPacks.has(pack.id) ? 'procedural' : 'html';
+    // Footage from the host plays in place of the chosen stage.
+    if (this.host?.footage && !this.videoFaulted) return 'video';
     const id = this.prefs.world;
     if (worldInfo(id).needsGeo && pack && !pack.geo?.route) return 'procedural';
     return id;
@@ -175,11 +180,25 @@ export class App implements AppContext {
               },
             }
           : undefined;
-      const world = createWorld(id, this.prefs, () => this.root.classList.add('no-webgl'), packWorld);
+      const footage = this.host?.footage;
+      const video =
+        id === 'video' && footage
+          ? {
+              footage,
+              onFault: (detail: string) => {
+                console.warn('VibeTour: the video tour was given up', detail);
+                this.videoFaulted = true;
+                this.toast('The video tour could not play, so the drawn world is back.');
+                this.mountWorld(this.prefs.world);
+              },
+            }
+          : undefined;
+      const world = createWorld(id, this.prefs, () => this.root.classList.add('no-webgl'), packWorld, video);
       this.sceneEl.prepend(world.el);
       world.setPrefs(this.prefs);
       world.setMode(this.prefs.mode);
       world.start();
+      if (this.snapshot) world.setSnapshot?.(this.snapshot);
       this.worldImpl = world;
       this.root.dataset.world = id;
       if (id === 'html' && pack) this.root.dataset.worldPack = pack.id;
@@ -285,9 +304,12 @@ export class App implements AppContext {
 
   private onMessage(m: HostMessage): void {
     switch (m.type) {
-      case 'hello':
+      case 'hello': {
+        // New footage gets a fresh chance, and a video world already on the stage takes it in place.
+        if (JSON.stringify(this.host?.footage) !== JSON.stringify(m.host.footage)) this.videoFaulted = false;
         this.host = m.host;
         this.catalog = m.catalog;
+        if (m.host.footage && this.worldImpl instanceof VideoWorld) this.worldImpl.setFootage(m.host.footage);
         if (m.prefs) {
           this.prefs = mergePrefs({ ...this.prefs, ...m.prefs, audio: { ...this.prefs.audio, ...(m.prefs.audio ?? {}) } });
           this.applyPrefs();
@@ -296,6 +318,7 @@ export class App implements AppContext {
         this.deck.onHost();
         this.onCatalog();
         break;
+      }
       case 'catalog':
         this.catalog = m.catalog;
         this.onCatalog();

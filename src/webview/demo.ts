@@ -1,4 +1,5 @@
 import { fileRef, type DevEventBody, type PullRequestRef } from '../core/events';
+import type { FootageManifest } from '../core/footage';
 import type { ClientCommand, HostMessage } from '../core/protocol';
 import type { JourneyPack } from '../core/packs';
 import { MemoryStore, VibeTourSession, type KeyValueStore } from '../core/session';
@@ -97,6 +98,8 @@ export class DemoHost {
     yourTurnStopMs: number | null = null,
     /** A creator's pack, served by the demo server at /dev-world/ (`npm run demo -- --world <dir>`). */
     private readonly devPack?: JourneyPack,
+    /** Video tour footage, its clips already URLs (`FOOTAGE=<dir> npm run demo`, then `?footage=footage/footage.json`). */
+    private readonly footage?: FootageManifest,
   ) {
     this.autopilot = autopilot;
     const store = (scope: string) => (persist ? new LocalStore(`vibetour.demo.${scope}.`) : new MemoryStore());
@@ -143,6 +146,7 @@ export class DemoHost {
           capabilities: { openFiles: false, openDocs: false, saveFiles: false, focusIde: false, focusAgent: true, openScm: true, openLinks: true, connectGitHub: true, radio: false },
           radioNote: RADIO_NOTE,
           packBase: { ...Object.fromEntries(BUILTIN_PACKS.filter((p) => p.world).map((p) => [p.id, `/packs/${p.id}/`])), ...(this.devPack ? { [this.devPack.id]: '/dev-world/' } : {}) },
+          ...(this.footage ? { footage: this.footage } : {}),
         },
         catalog: this.session.catalog(),
       });

@@ -20,6 +20,8 @@ export interface TourPanelOptions {
   onVisibilityChange(visible: boolean): void;
   /** Origins the app may play media from: the companion server, for the radio. */
   mediaOrigins(): string[];
+  /** The video tour's footage folder, if one is set: the panel may load clips from it. */
+  footageDir(): string | undefined;
 }
 
 const QUEUE_MAX = 8;
@@ -52,7 +54,7 @@ export class TourPanel implements vscode.Disposable {
       TourPanel.viewType,
       'VibeTour',
       { viewColumn: column, preserveFocus },
-      { enableScripts: true, localResourceRoots: [root, vscode.Uri.file(join(vibetourHome(), 'packs'))], retainContextWhenHidden: false },
+      { enableScripts: true, localResourceRoots: this.roots(), retainContextWhenHidden: false },
     );
     this.panel = panel;
     this.ready = false;
@@ -92,11 +94,22 @@ export class TourPanel implements vscode.Disposable {
     return this.panel?.webview.asWebviewUri(uri).toString();
   }
 
-  /** Reloads the app, e.g. when the radio's stream origin changed and the CSP must follow. */
+  /** Reloads the app, e.g. when the radio's stream origin changed and the CSP must follow, or the footage folder did. */
   refreshHtml(): void {
     if (!this.panel) return;
     this.ready = false;
+    this.panel.webview.options = { enableScripts: true, localResourceRoots: this.roots() };
     this.panel.webview.html = this.html(this.panel.webview);
+  }
+
+  /** A URL the panel can play a footage clip from, while the panel is open. */
+  mediaUri(file: string): string | undefined {
+    return this.panel?.webview.asWebviewUri(vscode.Uri.file(file)).toString();
+  }
+
+  private roots(): vscode.Uri[] {
+    const footage = this.opts.footageDir();
+    return [vscode.Uri.joinPath(this.opts.extensionUri, 'dist', 'webview'), vscode.Uri.file(join(vibetourHome(), 'packs')), ...(footage ? [vscode.Uri.file(footage)] : [])];
   }
 
   dispose(): void {
@@ -124,7 +137,7 @@ export class TourPanel implements vscode.Disposable {
     return renderAppHtml({
       boot: { host: 'vscode' },
       nonce,
-      csp: webviewCsp(webview.cspSource, nonce, this.opts.mediaOrigins()),
+      csp: webviewCsp(webview.cspSource, nonce, this.opts.mediaOrigins(), undefined, !!this.opts.footageDir()),
       asset: (name) => webview.asWebviewUri(vscode.Uri.joinPath(root, name)).toString(),
     });
   }

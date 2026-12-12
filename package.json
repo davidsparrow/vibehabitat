@@ -210,6 +210,11 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "Show this repository's open pull requests in the PRs tab, with alerts for yours that need you. Uses your GitHub sign-in in VS Code and asks GitHub for PR numbers, titles, branches and CI, review and merge status (no code). Turned on by **VibeTour: Show Pull Requests**."
+        },
+        "vibetour.footage.dir": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Experimental: a folder of video tour footage (clips with the cockpit composited in, and a `footage.json` naming them). Set, the tour panel plays the footage instead of the drawn world: the drive while the car moves, a stop scene while it is stopped. Empty: the drawn world."
         }
       }
     }

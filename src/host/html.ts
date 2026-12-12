@@ -69,9 +69,10 @@ export const WORLD_ORIGINS = [
   'https://*.fbcdn.net',
 ];
 
-/** `mediaOrigins`: where the radio streams from (the local companion server). */
-export function webviewCsp(cspSource: string, nonce: string, mediaOrigins: string[] = [], worldOrigins: string[] = WORLD_ORIGINS): string {
-  const media = mediaOrigins.filter((o) => /^https?:\/\/[\w.:[\]-]+$/.test(o));
+/** `mediaOrigins`: where the radio streams from (the local companion server). `localMedia`: the panel plays video
+ *  tour footage from a local folder (one of its own resource roots). */
+export function webviewCsp(cspSource: string, nonce: string, mediaOrigins: string[] = [], worldOrigins: string[] = WORLD_ORIGINS, localMedia = false): string {
+  const media = [...(localMedia ? [cspSource] : []), ...mediaOrigins.filter((o) => /^https?:\/\/[\w.:[\]-]+$/.test(o))];
   const worlds = worldOrigins.filter((o) => /^https:\/\/[\w.*-]+$/.test(o));
   return [
     "default-src 'none'",
