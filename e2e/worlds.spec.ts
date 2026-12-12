@@ -14,6 +14,9 @@ async function bookFirstJourney(page: Page) {
 }
 
 test('the Map Drive puts the car on the real road and fetches tiles', async ({ page }) => {
+  // A CI runner draws the map without a GPU: this test took 46 to 52 s of the usual 60 there, and the page can
+  // be too busy drawing to answer for seconds at a time. Three times the room.
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const tiles = page.waitForResponse((r) => /tiles\.openfreemap\.org\/.*\.pbf|elevation-tiles-prod/.test(r.url()) && r.status() === 200, { timeout: 30_000 }).catch(() => null);
@@ -25,7 +28,7 @@ test('the Map Drive puts the car on the real road and fetches tiles', async ({ p
   test.skip(!tile, 'map tiles unreachable from this machine');
   // The car marker sits on the route and the camera has left the world view.
   await expect(page.locator('.map-car')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => (window as any).vibetour.world?.stats.fps ?? 0), { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => (window as any).vibetour.world?.stats.fps ?? 0), { timeout: 60_000 }).toBeGreaterThan(0);
   await page.waitForTimeout(6000);
   await page.screenshot({ path: 'test-results/world-map.png' });
   // Switching back to the scenic drive restores the three.js renderer.
