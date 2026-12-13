@@ -89,7 +89,7 @@ The snapshot never carries file names, diagnostics text, branch names, pull-requ
 
 ### Map your world to the readouts
 
-Every readout has a stable ID that names the information, not the widget: `agents.working` is the Agents dial in the car, the robot arms in the Widget Factory and the gardeners in the Harvest Garden. The [Cockpit Map](../site/vibehabitat-cockpit-map.html#habitats) has a table with one row per readout a world can show, and a column for each habitat. Before you draw, write your own column: for each row, what in your world shows it, or nothing, and leave it to the HUD. Keep `attention.stop` (hold still while `motion.stopped`) and let the HUD keep `attention.alerts`. [cockpit-readouts.json](../site/cockpit-readouts.json) has the same table as data: each ID with the fields a world hears (`state.*` is the render state, the rest the snapshot).
+Every readout has a stable ID that names the information, not the widget: `agents.working` is the Agents dial in the car, the robot arms in the Widget Factory and the gardeners in the Harvest Garden. The [Cockpit Map](../site/vibehabitat-cockpit-map.md#one-set-of-readouts-many-habitats) has a table with one row per readout a world can show, and a column for each habitat. Before you draw, write your own column: for each row, what in your world shows it, or nothing, and leave it to the HUD. Keep `attention.stop` (hold still while `motion.stopped`) and let the HUD keep `attention.alerts`. [cockpit-readouts.json](../site/cockpit-readouts.json) has the same table as data: each ID with the fields a world hears (`state.*` is the render state, the rest the snapshot).
 
 ### The rules
 

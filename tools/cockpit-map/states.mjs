@@ -44,6 +44,16 @@ export const STATES = [
       await mode(page, 'd');
       await settle(page, 900);
     },
+    // Places on this picture that open another section of the map: the page draws them as hotspots with no number.
+    jumps: [
+      { sel: '.screen', to: 'screens', name: 'The console screens' },
+      { sel: '.tab-nav', to: 'nav', name: 'Nav screen' },
+      { sel: '.tab-radio', to: 'radio-fm', name: 'Radio screen' },
+      { sel: '.tab-prs', to: 'prs', name: 'PRs screen' },
+      { sel: '.tab-trip', to: 'trip', name: 'Trip screen' },
+      { sel: '.tab-console', to: 'console', name: 'Console screen' },
+      { sel: '.tab-alerts', to: 'alerts', name: 'Alerts screen' },
+    ],
     items: [
       ...TOP_BAR,
       { sel: '.mirror-wrap .mirror', ids: [], name: 'Rear-view mirror', fed: 'Nothing. It is a plain mirror, kept clear of text.', click: 'Only its bell does anything.' },

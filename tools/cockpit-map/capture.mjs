@@ -1,28 +1,37 @@
 #!/usr/bin/env node
-// Makes the Cockpit Map: sets each dashboard state, numbers its controls, takes a
-// screenshot, and writes docs/site/vibehabitat-cockpit-map.html with a key under each picture,
-// and docs/site/cockpit-readouts.json: every readout ID and where the car shows it.
+// Makes the Cockpit Map. For each dashboard state it takes two pictures: a clean one, with the
+// place of every control recorded beside it (tools/cockpit-map/layout.json), and a numbered one.
+// Then it writes every form of the map into docs/site/: the page (hotspots on the clean
+// pictures, a crop beside each control), the same page as one offline file, a PDF, a Markdown
+// copy with the numbered pictures, and cockpit-readouts.json.
 //
 //   npm run cockpit-map                 # builds first, then this script
-//   node tools/cockpit-map/capture.mjs [--fragment <file>] [--no-radio] [--only <id,id>]
+//   node tools/cockpit-map/capture.mjs [--no-radio] [--only <id,id>] [--page-only] [--no-pdf] [--artifact <dir>]
 //
-// --fragment also writes the page without its <html>/<head>/<body> wrapper, for
-// publishing as a shareable page. --no-radio skips the FM picture, which needs the
-// network (it plays a real SomaFM station through the CLI companion).
+// --page-only writes the page and its other forms again from the pictures and layout.json on
+// disk, without the demo: use it after changing words or the design. --only shoots just those
+// screens and leaves the page alone. --no-radio skips the FM pictures, which need the network
+// (a real SomaFM station plays through the CLI companion). --artifact also writes the folder
+// that is published as the shareable page.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
-import { renderPage } from './page.mjs';
+import { writeForms } from './forms.mjs';
 import { FAMILIES, HABITATS, IDS, READOUTS } from './readouts.mjs';
 import { STATES } from './states.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const IMG_DIR = join(ROOT, 'docs/site/images/controls');
-const PAGE = join(ROOT, 'docs/site/vibehabitat-cockpit-map.html');
 const CATALOGUE = join(ROOT, 'docs/site/cockpit-readouts.json');
+/** Where each control sits on its clean picture, as fractions of it. Written by a full run; `--page-only` reads it. */
+const LAYOUT = join(ROOT, 'tools/cockpit-map/layout.json');
+/** Air around the screen in a close-up's clean picture, in CSS pixels. */
+const CLEAN_PAD = 14;
+/** Pixels per CSS pixel in a close-up's clean picture. */
+const CLEAN_SCALE = 4;
 /** The size pack worlds draw at; each scales its drawing to cover its frame. */
 const WORLD = { width: 1600, height: 900 };
 const VIEW = { width: 1280, height: 760 };
@@ -228,18 +237,46 @@ async function mark(page, items, close) {
     },
     { boxes: found.map((f) => f.box), view: close ? CLOSE_VIEW : VIEW, close },
   );
-  return found.map(({ box, ...rest }) => rest);
+  return found;
+}
+
+/** Shows or hides the numbers, so one state gives a clean picture and a numbered one. */
+const overlay = (page, on) => page.evaluate((show) => {
+  const layer = document.getElementById('cm-overlay');
+  if (layer) layer.style.display = show ? '' : 'none';
+}, on);
+
+/** Where each jump target is on screen: a plain box, or nothing when it does not show. */
+const measure = (page, jumps) => page.evaluate((list) => list.map(({ sel }) => {
+  const el = document.querySelector(sel);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return r.width < 2 || r.height < 2 ? null : { x: r.left, y: r.top, width: r.width, height: r.height };
+}), jumps);
+
+/** A box on screen as fractions of the clean picture, cut to its edges: [x, y, w, h]. */
+function fraction(box, frame) {
+  const x1 = Math.max(box.x, frame.x);
+  const y1 = Math.max(box.y, frame.y);
+  const x2 = Math.min(box.x + box.width, frame.x + frame.width);
+  const y2 = Math.min(box.y + box.height, frame.y + frame.height);
+  const r = (n) => Math.round(n * 1e4) / 1e4;
+  return [r((x1 - frame.x) / frame.width), r((y1 - frame.y) / frame.height), r(Math.max(0, x2 - x1) / frame.width), r(Math.max(0, y2 - y1) / frame.height)];
 }
 
 async function main() {
+  if (flag('--page-only')) {
+    await writeOutputs(JSON.parse(readFileSync(LAYOUT, 'utf8')));
+    return;
+  }
   mkdirSync(IMG_DIR, { recursive: true });
+  const layout = { generated: new Date().toISOString().slice(0, 10), states: {} };
   const demo = await startDemo();
   const wantRadio = !flag('--no-radio') && (!only || only.includes('radio-fm'));
   const companion = wantRadio ? await startCompanion() : undefined;
   const browser = await chromium.launch({
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
   });
-  const done = [];
   try {
     for (const state of STATES) {
       if (only && !only.includes(state.id)) continue;
@@ -265,12 +302,51 @@ async function main() {
         const crop = { x, y, width: Math.min(CLOSE_VIEW.width, focus.x + focus.width + CLOSE_PAD.x) - x, height: Math.min(CLOSE_VIEW.height, focus.y + focus.height + CLOSE_PAD.y) - y };
         close = { crop, focus };
       }
-      const items = await mark(page, state.items, close);
+      const marked = await mark(page, state.items, close);
+      // The clean picture first: the page draws its own hotspots on it, and crops each control from it.
+      // A close-up's clean picture is the screen alone, with a little air.
+      const view = state.close ? CLOSE_VIEW : VIEW;
+      const frame = close
+        ? (() => {
+            const x = Math.max(0, close.focus.x - CLEAN_PAD);
+            const y = Math.max(0, close.focus.y - CLEAN_PAD);
+            return { x, y, width: Math.min(view.width, close.focus.x + close.focus.width + CLEAN_PAD) - x, height: Math.min(view.height, close.focus.y + close.focus.height + CLEAN_PAD) - y };
+          })()
+        : { x: 0, y: 0, ...view };
+      const jumpBoxes = state.jumps ? await measure(page, state.jumps) : [];
+      const cleanFile = `${state.id}-clean.jpg`;
+      await overlay(page, false);
+      // A close-up is shown wider than it is on the dash, so its clean picture is drawn at twice the
+      // usual pixels to the inch; the numbered one keeps the usual two.
+      if (close) {
+        const cdp = await page.context().newCDPSession(page);
+        const density = (scale) => cdp.send('Emulation.setDeviceMetricsOverride', { ...view, deviceScaleFactor: scale, mobile: false }).then(() => page.waitForTimeout(400));
+        await density(CLEAN_SCALE);
+        const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 86, clip: { ...frame, scale: 1 } });
+        writeFileSync(join(IMG_DIR, cleanFile), Buffer.from(data, 'base64'));
+        await density(2);
+        await cdp.detach();
+      } else {
+        await page.screenshot({ path: join(IMG_DIR, cleanFile), type: 'jpeg', quality: 84 });
+      }
+      await overlay(page, true);
       // Close-ups of the screen are flat UI: PNG. Whole views have the coast photo behind them: JPEG, a tenth the size.
       const file = `${state.id}.${close ? 'png' : 'jpg'}`;
       await page.screenshot({ path: join(IMG_DIR, file), ...(close ? { clip: close.crop } : { type: 'jpeg', quality: 88 }) });
       const size = close ? { width: Math.round(close.crop.width * 2), height: Math.round(close.crop.height * 2) } : { width: VIEW.width * 2, height: VIEW.height * 2 };
-      done.push({ ...state, items, image: `images/controls/${file}`, ...size });
+      layout.states[state.id] = {
+        image: `images/controls/${file}`,
+        ...size,
+        clean: `images/controls/${cleanFile}`,
+        cleanWidth: Math.round(frame.width * (close ? CLEAN_SCALE : 2)),
+        cleanHeight: Math.round(frame.height * (close ? CLEAN_SCALE : 2)),
+        // By the item's place in states.mjs: an item with no box did not show, and is left out of the key.
+        boxes: state.items.map((item) => {
+          const hit = marked.find((m) => m.name === item.name && m.sel === item.sel && m.world === item.world);
+          return hit ? fraction(hit.box, frame) : null;
+        }),
+        jumps: (state.jumps ?? []).map((j, i) => (jumpBoxes[i] ? { to: j.to, name: j.name, box: fraction(jumpBoxes[i], frame) } : null)).filter(Boolean),
+      };
       await page.close();
     }
   } finally {
@@ -279,20 +355,39 @@ async function main() {
     await companion?.stop();
   }
   if (only) {
-    console.log('--only: pictures updated, page left as it was');
+    // Keep the other screens' boxes; a screen shot again brings its own.
+    const before = JSON.parse(readFileSync(LAYOUT, 'utf8'));
+    layout.states = { ...before.states, ...layout.states };
+    layout.generated = before.generated;
+    writeFileSync(LAYOUT, `${JSON.stringify(layout)}\n`);
+    console.log('--only: pictures and their boxes updated, page left as it was (run --page-only to write it)');
     return;
   }
   if (!companion) console.warn('No FM picture (--no-radio): the page leaves FM out');
-  const generated = new Date().toISOString().slice(0, 10);
-  writeFileSync(PAGE, renderPage(done, { generated, wrap: true }));
-  console.log(`wrote ${PAGE}`);
+  writeFileSync(LAYOUT, `${JSON.stringify(layout)}\n`);
+  console.log(`wrote ${LAYOUT}`);
+  await writeOutputs(layout);
+}
+
+/** The states as the page wants them: each with its pictures, and only the items that showed, with their boxes. */
+function fromLayout(layout) {
+  const done = [];
+  for (const state of STATES) {
+    const shot = layout.states[state.id];
+    if (!shot) continue;
+    const items = state.items.map((item, i) => ({ ...item, box: shot.boxes[i] })).filter((item) => item.box);
+    done.push({ ...state, ...shot, items });
+  }
+  return done;
+}
+
+/** Writes the page and every other form of it from the pictures and boxes on disk. */
+async function writeOutputs(layout) {
+  const done = fromLayout(layout);
+  const { generated } = layout;
   writeFileSync(CATALOGUE, `${JSON.stringify(catalogue(done, generated), null, 2)}\n`);
   console.log(`wrote ${CATALOGUE}`);
-  const fragment = value('--fragment');
-  if (fragment) {
-    writeFileSync(fragment, renderPage(done, { generated, wrap: false }));
-    console.log(`wrote ${fragment}`);
-  }
+  await writeForms(done, { generated, root: ROOT, pdf: !flag('--no-pdf'), artifact: value('--artifact') });
 }
 
 /** The readouts as data: each with the fields a world hears and every numbered place the car (or a habitat) shows it. */
