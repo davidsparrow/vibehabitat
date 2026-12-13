@@ -32,7 +32,7 @@ const html = `<!doctype html><html><head><style>
   <div class="strip">${panels.join('')}</div><div class="shade"></div>
   <div class="text">
     <div class="name"><img src="data:image/svg+xml;base64,${icon}" alt="">VibeHabitat</div>
-    <div class="line">Every IDE deserves a habitat.</div>
+    <div class="line">Every IDE deserves a Habitat.</div>
   </div>
 </body></html>`;
 

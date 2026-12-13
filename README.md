@@ -1,12 +1,12 @@
 # VibeHabitat
 
-**Every IDE deserves a habitat.** VibeHabitat surrounds your coding session with a living world: a garden growing toward harvest, a factory shipping while you work, a rover crossing Mars, or the California coast at golden hour. While you write code, run tests and supervise coding agents, your habitat keeps pace with you, its instruments show what is actually happening in your project, and it calls you back the moment an agent needs you.
+**Every IDE deserves a Habitat.** VibeHabitat surrounds your coding session with a living world: a garden growing toward harvest, a factory shipping while you work, a rover crossing Mars, or the California coast at golden hour. While you write code, run tests and supervise coding agents, your habitat keeps pace with you, its instruments show what is actually happening in your project, and it calls you back the moment an agent needs you.
 
-![VibeHabitat in VS Code: the car drives the California coast, pulls into the Bixby Bridge overlook when Claude asks to run a command, and drives on once it is approved](docs/images/hero.gif)
+![VibeHabitat in VS Code: the Harvest Garden, the Widget Factory and a rover on Mars, then the California coast, where the car pulls into the Bixby Bridge overlook when Claude asks to run a command](docs/images/hero.gif)
 
 **[vibehabitat.net](https://vibehabitat.net)** · **[Download v0.1](https://github.com/davidsparrow/vibehabitat/releases/latest)** · [Report a bug](https://github.com/davidsparrow/vibehabitat/issues)
 
-*Above: the experimental California Coast video tour in VS Code, a [separate download](https://github.com/davidsparrow/vibehabitat/releases/tag/v0.1.0). v0.1 itself ships two worlds, seven drawn journeys and the Map Drive.*
+*Above, in VS Code: the Harvest Garden, the Widget Factory, the Mars rover, and the experimental California Coast video tour, a [separate download](https://github.com/davidsparrow/vibehabitat/releases/tag/v0.1.0). v0.1 itself ships two worlds, seven drawn journeys and the Map Drive.*
 
 This repository builds the V0/V1 product from the [PRD](vibehabitat-PRD):
 
