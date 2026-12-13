@@ -1,6 +1,6 @@
 # Build your own world
 
-A VibeTour **world** is what fills the stage above the dashboard. A tour is one kind of world: a drive. A world pack can be anything that moves, builds or processes while someone codes: a factory line, a garden growing toward harvest, a shipyard, an orbit. The display tells the world what the session is doing; the world draws. It never shows words: the HUD does that.
+A VibeHabitat **world** is what fills the stage above the dashboard. A tour is one kind of world: a drive. A world pack can be anything that moves, builds or processes while someone codes: a factory line, a garden growing toward harvest, a shipyard, an orbit. The display tells the world what the session is doing; the world draws. It never shows words: the HUD does that.
 
 A world is a folder with a manifest and a web page. The display runs the page in a sandboxed frame (`sandbox="allow-scripts"`, no origin of its own) under the display's own content security policy, and talks to it over `postMessage`. Your page cannot read the editor, the project, the user's keys or the display's own page; it hears a redacted snapshot of the session and nothing else. That is what makes a world safe to install from a stranger.
 
@@ -13,7 +13,7 @@ my-garden/
     ├── index.html         your page
     ├── garden.js          your code
     ├── garden.css         your styles
-    └── vibetour-world.js  the helper (copy it from sdk/world/dist, or from any built-in world pack)
+    └── vibehabitat-world.js  the helper (copy it from sdk/world/dist, or from any built-in world pack)
 ```
 
 `manifest.json` is a normal Journey Pack manifest (see [journey-packs.md](../journey-packs.md)) with `"type": "world"` and a `world` block:
@@ -38,7 +38,7 @@ Your `index.html` includes the helper and your code. Relative `<script src>`, `<
 <head><meta charset="utf-8"><link rel="stylesheet" href="garden.css"></head>
 <body>
 <canvas id="stage"></canvas>
-<script src="vibetour-world.js"></script>
+<script src="vibehabitat-world.js"></script>
 <script src="garden.js"></script>
 </body>
 </html>
@@ -46,7 +46,7 @@ Your `index.html` includes the helper and your code. Relative `<script src>`, `<
 
 ```js
 var canvas = document.getElementById('stage');
-var vt = VibeTourWorld.connect({
+var vt = VibeHabitatWorld.connect({
   onInit:     function (init)  { /* init.manifest, init.prefs, init.mode */ },
   onState:    function (state) { /* progress, behavior, targetSpeed, timeOfDay, weather, variantId, worldKey */ },
   onSnapshot: function (snap)  { /* activity, motion, moments, alerts, agents, diagnostics, results */ },
@@ -100,7 +100,7 @@ The snapshot never carries file names, diagnostics text, branch names, pull-requ
 
 ## Try it
 
-Build VibeTour once (`npm install && npm run build`), then run the demo with your pack:
+Build VibeHabitat once (`npm install && npm run build`), then run the demo with your pack:
 
 ```
 npm run demo -- --world ./my-garden
@@ -108,8 +108,8 @@ npm run demo -- --world ./my-garden
 
 Open `http://127.0.0.1:5177/?world=dev&fresh` and your world is booked on the demo's simulated coding session: agents start and stop, tests run and fail, a question stops the car. Reload after you edit. `scripts/worlds/demo-shot.mjs` takes screenshots of a world from the demo; `scripts/worlds/vscode-world-check.mjs --pack "Your Title"` runs it inside a real VS Code and reports whether the frame runs.
 
-To use a pack for real, copy the folder to `~/.vibetour/packs/<id>/` (the folder name must equal the manifest's `id`) and restart VS Code or the CLI companion. VibeTour logs any pack it skipped and why.
+To use a pack for real, copy the folder to `~/.vibehabitat/packs/<id>/` (the folder name must equal the manifest's `id`) and restart VS Code or the CLI companion. VibeHabitat logs any pack it skipped and why.
 
 ## Licence
 
-Your pack is yours. Put a `LICENSE` file in the folder and say in the manifest's `provenance` where the art came from. The VibeTour engine is MIT; a pack may carry any licence its author chooses, including a paid one.
+Your pack is yours. Put a `LICENSE` file in the folder and say in the manifest's `provenance` where the art came from. The VibeHabitat engine is MIT; a pack may carry any licence its author chooses, including a paid one.

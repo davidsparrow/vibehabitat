@@ -48,7 +48,7 @@ const MAX_PRS = 50;
 /** Ahead/behind costs one comparison each: the newest this many. */
 const MAX_COMPARE = 30;
 
-export const LIST_QUERY = `query VibeTourPullRequests($owner: String!, $name: String!) {
+export const LIST_QUERY = `query VibeHabitatPullRequests($owner: String!, $name: String!) {
   viewer { login }
   repository(owner: $owner, name: $name) {
     pullRequests(states: OPEN, first: ${MAX_PRS}, orderBy: { field: CREATED_AT, direction: DESC }) {
@@ -86,7 +86,7 @@ export function compareQuery(items: readonly PullRequestRef[]): { query: string;
       variables[`h${i}`] = pr.branch;
       aliases.set(`p${i}`, pr.number);
     });
-  const query = `query VibeTourCompare($owner: String!, $name: String!${vars.length ? `, ${vars.join(', ')}` : ''}) {
+  const query = `query VibeHabitatCompare($owner: String!, $name: String!${vars.length ? `, ${vars.join(', ')}` : ''}) {
   repository(owner: $owner, name: $name) {
     ${fields.join('\n    ')}
   }
@@ -97,7 +97,7 @@ export function compareQuery(items: readonly PullRequestRef[]): { query: string;
 async function graphql(fetchImpl: FetchLike, token: string, query: string, variables: Record<string, unknown>): Promise<{ data?: unknown; errors?: unknown[] }> {
   const res = await fetchImpl(ENDPOINT, {
     method: 'POST',
-    headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'VibeTour' },
+    headers: { authorization: `bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'VibeHabitat' },
     body: JSON.stringify({ query, variables }),
     signal: AbortSignal.timeout(15_000),
   });

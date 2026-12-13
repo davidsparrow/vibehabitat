@@ -21,7 +21,7 @@ type Overlay = 'picker' | 'passport' | 'settings' | 'help' | undefined;
 const MODES: DisplayMode[] = ['tour', 'dashboard', 'work'];
 
 /**
- * The VibeTour display: renderer + cockpit + overlays. One codebase serves the
+ * The VibeHabitat display: renderer + cockpit + overlays. One codebase serves the
  * VS Code webview (Tour/Dashboard/Work), the Companion display and the demo.
  */
 export class App implements AppContext {
@@ -55,7 +55,7 @@ export class App implements AppContext {
   private readonly announcer = h('div', { class: 'sr-only', 'aria-live': 'polite', role: 'status' });
   private readonly summary = h('div', { class: 'sr-only', 'aria-live': 'off' });
   private readonly toastEl = h('div', { class: 'toast', role: 'status' });
-  private readonly offline = h('div', { class: 'offline' }, 'Reconnecting to VibeTour…');
+  private readonly offline = h('div', { class: 'offline' }, 'Reconnecting to VibeHabitat…');
   private toastTimer = 0;
   private openedPicker = false;
   private idleTimer = 0;
@@ -79,7 +79,7 @@ export class App implements AppContext {
     );
     const topbar = h(
       'nav',
-      { class: 'topbar', 'aria-label': 'VibeTour controls' },
+      { class: 'topbar', 'aria-label': 'VibeHabitat controls' },
       h('div', { class: 'seg modes', role: 'group', 'aria-label': 'Display mode' }, ...modeButtons),
       h('button', { class: 'top-btn', onclick: () => this.open('picker'), title: 'Destinations (G)', 'aria-label': 'Destinations' }, icon('pin')),
       h('button', { class: 'top-btn', onclick: () => this.open('passport'), title: 'Passport (P)', 'aria-label': 'Passport' }, icon('passport')),
@@ -90,7 +90,7 @@ export class App implements AppContext {
 
     this.root = h(
       'div',
-      { class: 'vt', id: 'vibetour' },
+      { class: 'vt', id: 'vibehabitat' },
       this.sceneEl,
       this.cockpit.root,
       topbar,
@@ -172,7 +172,7 @@ export class App implements AppContext {
               pack,
               base: this.host?.packBase?.[pack.id],
               onFault: (reason: string, detail?: string) => {
-                console.warn(`VibeTour: the ${pack.title} world was given up (${reason})`, detail ?? '');
+                console.warn(`VibeHabitat: the ${pack.title} world was given up (${reason})`, detail ?? '');
                 this.worldFaults.push({ packId: pack.id, reason, detail, at: Date.now() });
                 this.faultedPacks.add(pack.id);
                 this.toast(reason === 'silent' ? `${pack.title} stopped answering; showing the scenic drive instead.` : `${pack.title} could not start${detail ? `: ${detail}` : ''}; showing the scenic drive instead.`);
@@ -186,7 +186,7 @@ export class App implements AppContext {
           ? {
               footage,
               onFault: (detail: string) => {
-                console.warn('VibeTour: the video tour was given up', detail);
+                console.warn('VibeHabitat: the video tour was given up', detail);
                 this.videoFaulted = true;
                 this.toast('The video tour could not play, so the drawn world is back.');
                 this.mountWorld(this.prefs.world);
@@ -208,7 +208,7 @@ export class App implements AppContext {
       this.pushRenderState();
     } catch (err) {
       // Graceful fallback for machines without WebGL (PRD §25).
-      console.warn('VibeTour: the world could not start', err);
+      console.warn('VibeHabitat: the world could not start', err);
       this.root.classList.add('no-webgl');
     }
   }
@@ -291,7 +291,7 @@ export class App implements AppContext {
     const pack = (j && this.pack(j.packId)) ?? this.catalog.packs[0];
     const project = this.prefs.captureIncludeProject && !this.snapshot?.privacy.streaming ? this.snapshot?.ide.project ?? this.host?.projectName : undefined;
     const canvas = composeCapture(source, pack, { caption: caption ?? captionFor(pack, this.snapshot), project, snapshot: this.snapshot });
-    const fileName = `vibetour-${pack.id}-${new Date().toISOString().slice(0, 10)}.png`;
+    const fileName = `vibehabitat-${pack.id}-${new Date().toISOString().slice(0, 10)}.png`;
     if (this.host?.capabilities.saveFiles) {
       this.send({ type: 'saveCapture', dataUrl: canvas.toDataURL('image/png'), fileName });
     } else {
@@ -587,7 +587,7 @@ export class App implements AppContext {
         h('strong', {}, 'Demo controls'),
         h('button', { class: 'demo-close', 'aria-label': 'Close demo controls', title: 'Close', onclick: () => show(false) }, '×'),
       ),
-      h('p', { class: 'small muted' }, 'This is a simulated coding session. Install the VS Code extension to drive VibeTour with your real work.'),
+      h('p', { class: 'small muted' }, 'This is a simulated coding session. Install the VS Code extension to drive VibeHabitat with your real work.'),
       h('label', { class: 'demo-auto', for: 'demo-auto' }, auto, ' Autopilot story'),
       h(
         'div',

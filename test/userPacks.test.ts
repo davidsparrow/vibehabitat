@@ -37,8 +37,8 @@ describe('world packs', () => {
     expect(validatePack({ ...factory, world: { html: 'world/index.html', protocol: 1, origins: ['https://tiles.example'] } }).ok).toBe(true);
   });
 
-  it('loads user packs from ~/.vibetour/packs and skips the broken, the misnamed and the shadowing', () => {
-    home = mkdtempSync(join(tmpdir(), 'vibetour-home-'));
+  it('loads user packs from ~/.vibehabitat/packs and skips the broken, the misnamed and the shadowing', () => {
+    home = mkdtempSync(join(tmpdir(), 'vibehabitat-home-'));
     const good = install('my-garden', { ...factory, id: 'my-garden', title: 'My Garden' }, { 'world/index.html': '<!doctype html>' });
     install('no-page', { ...factory, id: 'no-page' });
     install('wrong-name', { ...factory, id: 'other-id' }, { 'world/index.html': '' });
@@ -52,7 +52,7 @@ describe('world packs', () => {
   });
 
   it('is empty without a packs folder', () => {
-    home = mkdtempSync(join(tmpdir(), 'vibetour-home-'));
+    home = mkdtempSync(join(tmpdir(), 'vibehabitat-home-'));
     expect(loadUserPacks([], home)).toEqual({ packs: [], dirs: new Map(), problems: [] });
   });
 });

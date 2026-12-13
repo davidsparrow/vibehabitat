@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { validatePack, type JourneyPack } from '../core/packs';
-import { vibetourHome } from '../server/sessionFile';
+import { vibehabitatHome } from '../server/sessionFile';
 
 /**
- * Packs the user installed by hand: `~/.vibetour/packs/<id>/manifest.json`, with the pack's
+ * Packs the user installed by hand: `~/.vibehabitat/packs/<id>/manifest.json`, with the pack's
  * world page and assets beside it. Read once at start by the extension and the CLI; no hot
  * reload. A folder whose manifest fails validation, names another id, or shadows a built-in
  * pack is skipped and reported.
@@ -17,11 +17,11 @@ export interface UserPacks {
   problems: string[];
 }
 
-export function userPacksDir(home = vibetourHome()): string {
+export function userPacksDir(home = vibehabitatHome()): string {
   return join(home, 'packs');
 }
 
-export function loadUserPacks(builtinIds: Iterable<string>, home = vibetourHome()): UserPacks {
+export function loadUserPacks(builtinIds: Iterable<string>, home = vibehabitatHome()): UserPacks {
   const dir = userPacksDir(home);
   const out: UserPacks = { packs: [], dirs: new Map(), problems: [] };
   if (!existsSync(dir)) return out;

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import * as vscode from 'vscode';
-import { vibetourHome } from '../server/sessionFile';
+import { vibehabitatHome } from '../server/sessionFile';
 import { isClientCommand, type ClientCommand, type HostMessage } from '../core/protocol';
 import { makeNonce, renderAppHtml, webviewCsp } from '../host/html';
 
@@ -27,7 +27,7 @@ export interface TourPanelOptions {
 const QUEUE_MAX = 8;
 
 export class TourPanel implements vscode.Disposable {
-  static readonly viewType = 'vibetour.tour';
+  static readonly viewType = 'vibehabitat.tour';
   private panel?: vscode.WebviewPanel;
   /** The app inside the current webview has said `ready`. */
   private ready = false;
@@ -52,7 +52,7 @@ export class TourPanel implements vscode.Disposable {
     const root = vscode.Uri.joinPath(this.opts.extensionUri, 'dist', 'webview');
     const panel = vscode.window.createWebviewPanel(
       TourPanel.viewType,
-      'VibeTour',
+      'VibeHabitat',
       { viewColumn: column, preserveFocus },
       { enableScripts: true, localResourceRoots: this.roots(), retainContextWhenHidden: false },
     );
@@ -109,7 +109,7 @@ export class TourPanel implements vscode.Disposable {
 
   private roots(): vscode.Uri[] {
     const footage = this.opts.footageDir();
-    return [vscode.Uri.joinPath(this.opts.extensionUri, 'dist', 'webview'), vscode.Uri.file(join(vibetourHome(), 'packs')), ...(footage ? [vscode.Uri.file(footage)] : [])];
+    return [vscode.Uri.joinPath(this.opts.extensionUri, 'dist', 'webview'), vscode.Uri.file(join(vibehabitatHome(), 'packs')), ...(footage ? [vscode.Uri.file(footage)] : [])];
   }
 
   dispose(): void {

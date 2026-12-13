@@ -50,7 +50,7 @@ export class VideoTour {
       v.playsInline = true;
       v.preload = 'auto';
       v.addEventListener('error', () => {
-        if (v.getAttribute('src')) this.onError(`VibeTour could not play ${v.getAttribute('src')}`);
+        if (v.getAttribute('src')) this.onError(`VibeHabitat could not play ${v.getAttribute('src')}`);
       });
       return v;
     };

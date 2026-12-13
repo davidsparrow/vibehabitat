@@ -14,7 +14,7 @@ import { publicStation, SOMAFM_PRESETS, type PresetStation } from './presets';
  * only ever see station ids; the stream URLs stay here. Host-agnostic.
  */
 
-export const RADIO_USER_AGENT = `VibeTour/${VERSION} (+https://github.com/davidsparrow/vibetour)`;
+export const RADIO_USER_AGENT = `VibeHabitat/${VERSION} (+https://github.com/davidsparrow/vibehabitat)`;
 /** Open streams across all displays. */
 export const MAX_RADIO_STREAMS = 4;
 /** A display that stops sending `musicWatch` heartbeats is no longer watching. */

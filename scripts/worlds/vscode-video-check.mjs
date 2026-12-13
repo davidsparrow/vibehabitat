@@ -1,5 +1,5 @@
 // Opens a clean VS Code (Extension Development Host) with this checkout as the extension and
-// `vibetour.footage.dir` set, runs "VibeTour: Open Tour", books a road pack, and reports whether
+// `vibehabitat.footage.dir` set, runs "VibeHabitat: Open Tour", books a road pack, and reports whether
 // the video tour plays in the webview: the video world is on the stage, the clip advances, few
 // frames drop. Then it plays a short Claude Code session through the real hook script (a prompt,
 // a tool call, a permission request, the tool finishing) and reports whether the video goes to
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const ext = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
-const out = arg('--out', '/tmp/vibetour-shots');
+const out = arg('--out', '/tmp/vibehabitat-shots');
 const packTitle = arg('--pack', 'California Coast');
 const footage = resolve(arg('--footage', ''));
 if (!existsSync(join(footage, 'footage.json'))) {
@@ -29,36 +29,36 @@ const home = '/tmp/vthome-video';
 mkdirSync(out, { recursive: true });
 mkdirSync('/tmp/vtproj', { recursive: true });
 mkdirSync(join(userData, 'User'), { recursive: true });
-// Port 0: a free port, so a VibeTour already running in the user's own VS Code keeps its own.
-writeFileSync(join(userData, 'User', 'settings.json'), JSON.stringify({ 'vibetour.footage.dir': footage, 'vibetour.companion.port': 0 }, null, 2));
+// Port 0: a free port, so a VibeHabitat already running in the user's own VS Code keeps its own.
+writeFileSync(join(userData, 'User', 'settings.json'), JSON.stringify({ 'vibehabitat.footage.dir': footage, 'vibehabitat.companion.port': 0 }, null, 2));
 
 const app = await electron.launch({
   executablePath: '/Applications/Visual Studio Code.app/Contents/MacOS/Code',
   args: [`--user-data-dir=${userData}`, '--extensions-dir=/tmp/vtext-video', `--extensionDevelopmentPath=${ext}`, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--new-window', '/tmp/vtproj'],
-  env: { ...process.env, VIBETOUR_HOME: home },
+  env: { ...process.env, VIBEHABITAT_HOME: home },
   timeout: 60000,
 });
 const win = await app.firstWindow({ timeout: 60000 });
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const consoleLines = [];
-win.on('console', (m) => { const t = m.text(); if (/vibetour|csp|content security|refused|blocked|video/i.test(t)) consoleLines.push(t.slice(0, 220)); });
+win.on('console', (m) => { const t = m.text(); if (/vibehabitat|csp|content security|refused|blocked|video/i.test(t)) consoleLines.push(t.slice(0, 220)); });
 await win.waitForTimeout(8000);
 await win.keyboard.press('F1');
 await win.waitForTimeout(800);
-await win.keyboard.type('VibeTour: Open Tour');
+await win.keyboard.type('VibeHabitat: Open Tour');
 await win.waitForTimeout(800);
 await win.keyboard.press('Enter');
 let frame;
 for (let i = 0; i < 60 && !frame; i++) {
   await win.waitForTimeout(1000);
   for (const f of win.frames()) {
-    try { if (await f.locator('#vibetour').count()) { frame = f; break; } } catch {}
+    try { if (await f.locator('#vibehabitat').count()) { frame = f; break; } } catch {}
   }
 }
 if (!frame) { log('no app frame'); await win.screenshot({ path: join(out, 'vscode-video-noframe.png') }); await app.close(); process.exit(1); }
 // End any journey left from a previous run and book the pack by command, so every run starts the same way.
 const booked = await frame.evaluate(async (title) => {
-  const app = window.vibetour;
+  const app = window.vibehabitat;
   for (let i = 0; i < 40 && !app.catalog; i++) await new Promise((r) => setTimeout(r, 250));
   const pack = app.catalog?.packs.find((p) => p.title === title);
   if (!pack) return false;
@@ -71,11 +71,11 @@ if (!booked) { log(`no pack called ${packTitle}`); await app.close(); process.ex
 
 const state = () =>
   frame.evaluate(() => {
-    const root = document.querySelector('#vibetour');
+    const root = document.querySelector('#vibehabitat');
     const vids = [...document.querySelectorAll('.scene-video')];
     const v = vids.find((x) => x.classList.contains('top')) ?? vids.find((x) => x.classList.contains('on'));
     const q = v?.getVideoPlaybackQuality?.();
-    const snap = window.vibetour.snapshot;
+    const snap = window.vibehabitat.snapshot;
     return {
       world: root?.dataset.world,
       stopped: root?.classList.contains('stopped'),
@@ -96,7 +96,7 @@ const state = () =>
 /** One Claude Code hook event through the real hook script, to the extension's own server. */
 const hook = (payload) =>
   new Promise((done) => {
-    const p = spawn(process.execPath, [join(ext, 'bin', 'vibetour-hook.js')], { env: { ...process.env, VIBETOUR_HOME: home, VIBETOUR_URL: '', VIBETOUR_TOKEN: '' }, stdio: ['pipe', 'ignore', 'ignore'] });
+    const p = spawn(process.execPath, [join(ext, 'bin', 'vibehabitat-hook.js')], { env: { ...process.env, VIBEHABITAT_HOME: home, VIBEHABITAT_URL: '', VIBEHABITAT_TOKEN: '' }, stdio: ['pipe', 'ignore', 'ignore'] });
     p.on('close', done);
     p.stdin.end(JSON.stringify({ session_id: 'video-check', cwd: '/tmp/vtproj', ...payload }));
   });
@@ -125,7 +125,7 @@ await win.screenshot({ path: join(out, 'vscode-video-stop.png') });
 await hook({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_use_id: 'toolu_check_2' });
 await hook({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_use_id: 'toolu_check_3' });
 steps.resumed = await waitFor('the drive again after the approval', (s) => !s.stopped && manifest.cruise.includes(s.clip) && s.rate > 1, 20);
-await frame.evaluate(() => window.vibetour.setMode('tour'));
+await frame.evaluate(() => window.vibehabitat.setMode('tour'));
 await win.waitForTimeout(2500);
 await win.screenshot({ path: join(out, 'vscode-video-tour.png') });
 steps.end = await state();

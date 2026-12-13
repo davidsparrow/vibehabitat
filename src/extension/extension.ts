@@ -6,7 +6,7 @@ import type { DevEventBody } from '../core/events';
 import { footageClips, parseFootage, type FootageManifest } from '../core/footage';
 import { normalizeDeck } from '../core/music';
 import type { ClientCommand, ClientPrefs, DisplayMode, HostInfo, HostMessage } from '../core/protocol';
-import { VibeTourSession, type KeyValueStore, type SessionOptions } from '../core/session';
+import { VibeHabitatSession, type KeyValueStore, type SessionOptions } from '../core/session';
 import { compareUrl } from '../host/github';
 import { PrWatcher } from '../host/prWatcher';
 import { RadioService } from '../host/radio/service';
@@ -14,7 +14,7 @@ import { VERSION } from '../host/version';
 import { loadUserPacks, type UserPacks } from '../host/userPacks';
 import { BUILTIN_PACKS } from '../packs';
 import { CompanionServer } from '../server/companionServer';
-import { installHookScript, vibetourHome } from '../server/sessionFile';
+import { installHookScript, vibehabitatHome } from '../server/sessionFile';
 import { registerCommands, updateSetting, type CommandHost } from './commands';
 import { openWorkspaceFile, saveCapture } from './displayCommands';
 import { GitAdapter } from './gitAdapter';
@@ -24,18 +24,18 @@ import { StatusBar } from './statusBar';
 import { TourPanel } from './tourPanel';
 
 /**
- * VS Code host: wires the IDE and Git adapters into a VibeTourSession and
+ * VS Code host: wires the IDE and Git adapters into a VibeHabitatSession and
  * shows it in the tour panel, the status bar and Companion displays.
  */
 
 const TICK_MS = 250;
-const TOKEN_KEY = 'vibetour.companionToken';
-const PREFS_KEY = { panel: 'vibetour.prefs.panel', companion: 'vibetour.prefs.companion' } as const;
-const TOUR_MODE_KEY = 'vibetour.lastTourMode';
+const TOKEN_KEY = 'vibehabitat.companionToken';
+const PREFS_KEY = { panel: 'vibehabitat.prefs.panel', companion: 'vibehabitat.prefs.companion' } as const;
+const TOUR_MODE_KEY = 'vibehabitat.lastTourMode';
 
 type Display = 'panel' | 'companion';
 
-/** `vibetour.yourTurn.*` as the session wants it: milliseconds, or null to keep driving. */
+/** `vibehabitat.yourTurn.*` as the session wants it: milliseconds, or null to keep driving. */
 function yourTurnStopMs(cfg: vscode.WorkspaceConfiguration): number | null {
   if (!cfg.get<boolean>('yourTurn.pullOver', false)) return null;
   const seconds = cfg.get<number>('yourTurn.pullOverAfterSeconds', 30);
@@ -74,11 +74,11 @@ class MementoStore implements KeyValueStore {
   }
 }
 
-class VibeTourHost implements CommandHost {
-  readonly session: VibeTourSession;
+class VibeHabitatHost implements CommandHost {
+  readonly session: VibeHabitatSession;
   private readonly log: vscode.LogOutputChannel;
   private readonly sessionOptions: SessionOptions;
-  /** Packs installed under ~/.vibetour/packs, read once at start. */
+  /** Packs installed under ~/.vibehabitat/packs, read once at start. */
   private readonly userPacks: UserPacks;
   private readonly globalStore: MementoStore;
   private readonly projectStore: MementoStore;
@@ -99,16 +99,16 @@ class VibeTourHost implements CommandHost {
   private lastEditor?: vscode.TextEditor;
   private panelMode: DisplayMode = 'tour';
   private streaming: boolean;
-  /** The video tour's footage (`vibetour.footage.dir`), once read and checked. */
+  /** The video tour's footage (`vibehabitat.footage.dir`), once read and checked. */
   private footage?: { dir: string; manifest: FootageManifest };
   private detectExternalEdits: boolean;
   private tickFailed = false;
   private lastAhead = 0;
 
   constructor(readonly context: vscode.ExtensionContext) {
-    this.log = vscode.window.createOutputChannel('VibeTour', { log: true });
+    this.log = vscode.window.createOutputChannel('VibeHabitat', { log: true });
     const cfg = this.cfg();
-    const onStoreError = (err: unknown) => this.log.error(`Could not save VibeTour state: ${String(err)}`);
+    const onStoreError = (err: unknown) => this.log.error(`Could not save VibeHabitat state: ${String(err)}`);
     this.globalStore = new MementoStore(context.globalState, onStoreError);
     this.projectStore = new MementoStore(context.workspaceState, onStoreError);
     this.project = vscode.workspace.workspaceFolders?.[0]?.name ?? vscode.workspace.name;
@@ -126,7 +126,7 @@ class VibeTourHost implements CommandHost {
       autoResume: cfg.get<boolean>('journey.autoResume', true),
       yourTurnStopMs: yourTurnStopMs(cfg),
     };
-    this.session = new VibeTourSession(this.sessionOptions);
+    this.session = new VibeHabitatSession(this.sessionOptions);
     this.panel = new TourPanel({
       extensionUri: context.extensionUri,
       hello: () => this.hello('panel', true),
@@ -135,7 +135,7 @@ class VibeTourHost implements CommandHost {
         return snapshot ? { type: 'snapshot', snapshot } : undefined;
       },
       onCommand: (cmd) => this.runDisplayCommand(cmd, 'panel'),
-      onVisibilityChange: (visible) => void vscode.commands.executeCommand('setContext', 'vibetour.tourVisible', visible),
+      onVisibilityChange: (visible) => void vscode.commands.executeCommand('setContext', 'vibehabitat.tourVisible', visible),
       mediaOrigins: () => (this.streamOrigin ? [this.streamOrigin] : []),
       footageDir: () => this.footage?.dir,
     });
@@ -196,7 +196,7 @@ class VibeTourHost implements CommandHost {
     this.startRadio();
     this.companionChange = this.startCompanion();
     await this.companionChange;
-    void vscode.commands.executeCommand('setContext', 'vibetour.tourVisible', false);
+    void vscode.commands.executeCommand('setContext', 'vibehabitat.tourVisible', false);
     ctx.subscriptions.push(this.log);
   }
 
@@ -245,36 +245,36 @@ class VibeTourHost implements CommandHost {
   }
 
   private cfg(): vscode.WorkspaceConfiguration {
-    return vscode.workspace.getConfiguration('vibetour');
+    return vscode.workspace.getConfiguration('vibehabitat');
   }
 
   private onConfigChange(e: vscode.ConfigurationChangeEvent): void {
-    if (!e.affectsConfiguration('vibetour')) return;
+    if (!e.affectsConfiguration('vibehabitat')) return;
     const cfg = this.cfg();
-    if (e.affectsConfiguration('vibetour.privacy.streamingMode')) {
+    if (e.affectsConfiguration('vibehabitat.privacy.streamingMode')) {
       this.streaming = cfg.get<boolean>('privacy.streamingMode', false);
       this.session.setStreaming(this.streaming);
       // The project name lives in the hello message.
       this.panel.post(this.hello('panel'));
       this.server?.broadcast(this.hello('companion'));
     }
-    if (e.affectsConfiguration('vibetour.journey.autoResume')) this.session.setAutoResume(cfg.get<boolean>('journey.autoResume', true));
-    if (e.affectsConfiguration('vibetour.statusBar.enabled')) this.statusBar.setEnabled(cfg.get<boolean>('statusBar.enabled', true));
-    if (e.affectsConfiguration('vibetour.agents.detectExternalEdits')) this.detectExternalEdits = cfg.get<boolean>('agents.detectExternalEdits', true);
-    if (e.affectsConfiguration('vibetour.yourTurn')) this.session.setYourTurnStop(yourTurnStopMs(cfg));
-    if (e.affectsConfiguration('vibetour.radio')) {
+    if (e.affectsConfiguration('vibehabitat.journey.autoResume')) this.session.setAutoResume(cfg.get<boolean>('journey.autoResume', true));
+    if (e.affectsConfiguration('vibehabitat.statusBar.enabled')) this.statusBar.setEnabled(cfg.get<boolean>('statusBar.enabled', true));
+    if (e.affectsConfiguration('vibehabitat.agents.detectExternalEdits')) this.detectExternalEdits = cfg.get<boolean>('agents.detectExternalEdits', true);
+    if (e.affectsConfiguration('vibehabitat.yourTurn')) this.session.setYourTurnStop(yourTurnStopMs(cfg));
+    if (e.affectsConfiguration('vibehabitat.radio')) {
       this.stopRadio();
       this.startRadio();
       this.panel.post(this.hello('panel'));
       this.server?.broadcast(this.hello('companion'));
     }
-    if (e.affectsConfiguration('vibetour.pullRequests.enabled')) this.prs.start();
-    if (e.affectsConfiguration('vibetour.footage')) {
+    if (e.affectsConfiguration('vibehabitat.pullRequests.enabled')) this.prs.start();
+    if (e.affectsConfiguration('vibehabitat.footage')) {
       this.loadFootage();
       // The folder is one of the panel's resource roots, so the page reloads with it.
       this.panel.refreshHtml();
     }
-    if (e.affectsConfiguration('vibetour.companion')) {
+    if (e.affectsConfiguration('vibehabitat.companion')) {
       this.companionChange = this.companionChange.then(async () => {
         await this.stopCompanion();
         await this.startCompanion();
@@ -284,7 +284,7 @@ class VibeTourHost implements CommandHost {
 
   // ------------------------------------------------------------ displays
 
-  /** Reads `vibetour.footage.dir`'s footage.json. A bad folder or manifest is logged and the drawn world stays. */
+  /** Reads `vibehabitat.footage.dir`'s footage.json. A bad folder or manifest is logged and the drawn world stays. */
   private loadFootage(): void {
     const dir = this.cfg().get<string>('footage.dir', '').trim();
     this.footage = undefined;
@@ -329,8 +329,8 @@ class VibeTourHost implements CommandHost {
         ? { radioStreamBase: streamBase }
         : {
             radioNote: !this.radio
-              ? 'Internet radio is off. Turn it on in Settings › VibeTour › Radio.'
-              : 'Internet radio plays through VibeTour’s local display server, which is off. Turn on Settings › VibeTour › Companion.',
+              ? 'Internet radio is off. Turn it on in Settings › VibeHabitat › Radio.'
+              : 'Internet radio plays through VibeHabitat’s local display server, which is off. Turn on Settings › VibeHabitat › Companion.',
           }),
       packBase: this.packBase(display),
     };
@@ -396,7 +396,7 @@ class VibeTourHost implements CommandHost {
       case 'openFile':
         return openWorkspaceFile(cmd.path, cmd.line, reply);
       case 'openDocs':
-        await vscode.commands.executeCommand('vibetour.openGlovebox');
+        await vscode.commands.executeCommand('vibehabitat.openGlovebox');
         return;
       case 'focusIde':
         return this.goToWork();
@@ -537,9 +537,9 @@ class VibeTourHost implements CommandHost {
     // Agents started in VS Code's terminals report to this window, even with several open.
     const env = this.context.environmentVariableCollection;
     env.persistent = false;
-    env.description = 'Lets coding agents started in this terminal report to VibeTour.';
-    env.replace('VIBETOUR_URL', server.origin);
-    env.replace('VIBETOUR_TOKEN', token);
+    env.description = 'Lets coding agents started in this terminal report to VibeHabitat.';
+    env.replace('VIBEHABITAT_URL', server.origin);
+    env.replace('VIBEHABITAT_TOKEN', token);
     this.log.info(`Companion Display listening on ${server.origin}`);
   }
 
@@ -609,21 +609,21 @@ class VibeTourHost implements CommandHost {
   // ------------------------------------------------------------ agent hooks
 
   private bundledHookScript(): string {
-    return vscode.Uri.joinPath(this.context.extensionUri, 'bin', 'vibetour-hook.js').fsPath;
+    return vscode.Uri.joinPath(this.context.extensionUri, 'bin', 'vibehabitat-hook.js').fsPath;
   }
 
   hookScriptPath(): string {
     try {
       return installHookScript(this.bundledHookScript());
     } catch (err) {
-      this.log.warn(`Could not install the hook script in ${vibetourHome()}: ${String(err)}`);
+      this.log.warn(`Could not install the hook script in ${vibehabitatHome()}: ${String(err)}`);
       return this.bundledHookScript();
     }
   }
 
   /** Keeps an installed hook forwarder in step with this extension version. */
   private refreshHookScript(): void {
-    if (!existsSync(join(vibetourHome(), 'bin', 'vibetour-hook.js'))) return;
+    if (!existsSync(join(vibehabitatHome(), 'bin', 'vibehabitat-hook.js'))) return;
     try {
       installHookScript(this.bundledHookScript());
     } catch (err) {
@@ -644,7 +644,7 @@ async function githubToken(interactive: boolean): Promise<string | undefined> {
 }
 
 /**
- * The PR list's switch: `vibetour.pullRequests.enabled`, turned on by
+ * The PR list's switch: `vibehabitat.pullRequests.enabled`, turned on by
  * connecting GitHub from the PRs tab or the command palette.
  */
 class PullRequests {
@@ -670,7 +670,7 @@ class PullRequests {
   async connect(): Promise<void> {
     const token = await githubToken(true);
     if (!token) {
-      void vscode.window.showInformationMessage('VibeTour needs a GitHub sign-in to show your open pull requests.');
+      void vscode.window.showInformationMessage('VibeHabitat needs a GitHub sign-in to show your open pull requests.');
       return;
     }
     if (!this.cfg().get<boolean>('pullRequests.enabled', false)) await updateSetting(this.cfg(), 'pullRequests.enabled', true);
@@ -680,10 +680,10 @@ class PullRequests {
   }
 }
 
-let host: VibeTourHost | undefined;
+let host: VibeHabitatHost | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  host = new VibeTourHost(context);
+  host = new VibeHabitatHost(context);
   await host.start();
 }
 

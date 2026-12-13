@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * End-to-end checks of the browser app against the in-page demo host, which
- * runs the real VibeTour engine with a simulated coding session.
+ * runs the real VibeHabitat engine with a simulated coding session.
  */
 
 async function bookFirstJourney(page: Page, objective = 'Onboarding flow') {
@@ -31,7 +31,7 @@ test('departs on a journey and renders the drive', async ({ page }) => {
   await expect(page.locator('.hud, .hud-caption')).toHaveCount(0);
   await expect(page.locator('.pane-nav .route-stop')).toHaveCount(6);
   await expect(page.locator('.nav-objective')).toContainText('Onboarding flow');
-  await expect.poll(() => page.evaluate(() => (window as any).vibetour.renderer.renderer.info.render.frame), { timeout: 20_000 }).toBeGreaterThan(3);
+  await expect.poll(() => page.evaluate(() => (window as any).vibehabitat.renderer.renderer.info.render.frame), { timeout: 20_000 }).toBeGreaterThan(3);
   await expect(page.locator('.nav-route')).toContainText('California Coast');
 });
 
@@ -187,7 +187,7 @@ test('the PRs tab lists open pull requests, lights the ones on this branch and r
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(alert).toBeHidden();
   await expect(page.locator('.alert-bell')).not.toHaveClass(/lit-/);
-  await page.evaluate(() => localStorage.removeItem('vibetour.prefs.demo'));
+  await page.evaluate(() => localStorage.removeItem('vibehabitat.prefs.demo'));
 });
 
 test('the Alerts tab lists open PRs and the branches beside main under what needs you', async ({ page }) => {
@@ -241,13 +241,13 @@ test('the Alerts tab lists open PRs and the branches beside main under what need
   await page.getByRole('group', { name: 'Branches ahead of main: bell colour' }).getByRole('button', { name: 'Red' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('.alert-bell')).toHaveClass(/lit-blocking/);
-  await page.evaluate(() => localStorage.removeItem('vibetour.prefs.demo'));
+  await page.evaluate(() => localStorage.removeItem('vibehabitat.prefs.demo'));
 });
 
 test('a slow click on the stop card still lands while snapshots stream in', async ({ page }) => {
   await page.goto('/?fresh&autopilot=0');
   await bookFirstJourney(page);
-  await page.evaluate(() => (window as any).vibetour.send({ type: 'park' }));
+  await page.evaluate(() => (window as any).vibehabitat.send({ type: 'park' }));
   const resume = page.locator('.stop-card.show').getByRole('button', { name: 'Resume journey' });
   await expect(resume).toBeVisible();
   // Several 250 ms snapshots arrive between press and release.
@@ -362,7 +362,7 @@ test('captures the workplace as a PNG without private details', async ({ page })
   const download = page.waitForEvent('download');
   await page.keyboard.press('c');
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^vibetour-california-coast-\d{4}-\d{2}-\d{2}\.png$/);
+  expect(file.suggestedFilename()).toMatch(/^vibehabitat-california-coast-\d{4}-\d{2}-\d{2}\.png$/);
 });
 
 test('settings persist and accessibility options apply', async ({ page }) => {
@@ -377,7 +377,7 @@ test('settings persist and accessibility options apply', async ({ page }) => {
   await page.reload();
   await expect(page.locator('.vt')).toHaveClass(/reduced-motion/);
   // Restore defaults for other tests.
-  await page.evaluate(() => localStorage.removeItem('vibetour.prefs.demo'));
+  await page.evaluate(() => localStorage.removeItem('vibehabitat.prefs.demo'));
 });
 
 test('the radio: CB has the agents, FM needs a real host, and the lights follow the Focus Mix', async ({ page }) => {
@@ -411,7 +411,7 @@ test('the radio: CB has the agents, FM needs a real host, and the lights follow 
   await expect(page.locator('.deck-cb')).toContainText('Claude');
   await expect(page.locator('.deck-fm')).toBeHidden();
   await expect(page.locator('.band-cb')).toHaveClass(/alert/);
-  await page.evaluate(() => localStorage.removeItem('vibetour.prefs.demo'));
+  await page.evaluate(() => localStorage.removeItem('vibehabitat.prefs.demo'));
 });
 
 test('announces journey changes to screen readers', async ({ page }) => {

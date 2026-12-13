@@ -77,15 +77,15 @@ describe('CompanionServer', () => {
   const q = `?token=${token}`;
 
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), 'vibetour-home-'));
-    staticDir = mkdtempSync(join(tmpdir(), 'vibetour-static-'));
-    process.env.VIBETOUR_HOME = home;
+    home = mkdtempSync(join(tmpdir(), 'vibehabitat-home-'));
+    staticDir = mkdtempSync(join(tmpdir(), 'vibehabitat-static-'));
+    process.env.VIBEHABITAT_HOME = home;
     writeFileSync(join(staticDir, 'app.js'), 'console.log("app")');
     writeFileSync(join(staticDir, 'app.css'), 'body{}');
     writeFileSync(join(staticDir, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
     mkdirSync(join(staticDir, 'packs', 'widget-factory', 'world'), { recursive: true });
     writeFileSync(join(staticDir, 'packs', 'widget-factory', 'world', 'index.html'), '<!doctype html><script src="factory.js"></script>');
-    userPackDir = mkdtempSync(join(tmpdir(), 'vibetour-pack-'));
+    userPackDir = mkdtempSync(join(tmpdir(), 'vibehabitat-pack-'));
     mkdirSync(join(userPackDir, 'world'));
     writeFileSync(join(userPackDir, 'world', 'index.html'), '<!doctype html><title>garden</title>');
     writeFileSync(join(userPackDir, 'manifest.json'), '{}');
@@ -139,7 +139,7 @@ describe('CompanionServer', () => {
   it('answers the health check without a token', async () => {
     const r = await call(port, { path: '/api/health' });
     expect(r.status).toBe(200);
-    expect(JSON.parse(r.body)).toEqual({ ok: true, name: 'vibetour' });
+    expect(JSON.parse(r.body)).toEqual({ ok: true, name: 'vibehabitat' });
   });
 
   it('requires the token on protected routes', async () => {
@@ -172,9 +172,9 @@ describe('CompanionServer', () => {
     const nonce = /'nonce-([^']+)'/.exec(csp)?.[1];
     expect(nonce).toBeTruthy();
     expect(csp).toContain("frame-ancestors 'none'");
-    expect(r.body).toContain(`<script nonce="${nonce}">window.__VIBETOUR_BOOT__ = {"host":"companion","token":"${token}"};`);
+    expect(r.body).toContain(`<script nonce="${nonce}">window.__VIBEHABITAT_BOOT__ = {"host":"companion","token":"${token}"};`);
     // The page also says where MapLibre's worker lives, beside it on the companion.
-    expect(r.body).toContain(`window.__VIBETOUR_ASSETS__ = {"maplibre-worker.js":"maplibre-worker.js"};</script>`);
+    expect(r.body).toContain(`window.__VIBEHABITAT_ASSETS__ = {"maplibre-worker.js":"maplibre-worker.js"};</script>`);
     expect(r.body).toContain(`<script nonce="${nonce}" src="app.js"></script>`);
     expect(r.body).toContain('<link rel="stylesheet" href="app.css">');
     expect(r.body).toContain('<div id="app"></div>');
@@ -306,8 +306,8 @@ describe('CompanionServer lifecycle', () => {
   });
 
   it('removes its session file on stop, but never one another process wrote', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'vibetour-home-'));
-    process.env.VIBETOUR_HOME = home;
+    const home = mkdtempSync(join(tmpdir(), 'vibehabitat-home-'));
+    process.env.VIBEHABITAT_HOME = home;
     try {
       const server = new CompanionServer({ ...base, port: 0, sessionFile: true });
       await server.start();
@@ -324,8 +324,8 @@ describe('CompanionServer lifecycle', () => {
   });
 
   it('takes the session file over when the server that owned it closes or dies', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'vibetour-home-'));
-    process.env.VIBETOUR_HOME = home;
+    const home = mkdtempSync(join(tmpdir(), 'vibehabitat-home-'));
+    process.env.VIBEHABITAT_HOME = home;
     try {
       const server = new CompanionServer({ ...base, port: 0, sessionFile: true });
       const { port } = await server.start();
@@ -457,7 +457,7 @@ describe('CompanionServer radio', () => {
     expect(res.headers['cache-control']).toBe('no-store');
     expect(station.requests[0]).toMatch(/^GET \/fake-128-mp3 HTTP\/1\.0\r\n/);
     expect(station.requests[0]).toContain('Icy-MetaData: 1');
-    expect(station.requests[0]).toMatch(/User-Agent: VibeTour\//);
+    expect(station.requests[0]).toMatch(/User-Agent: VibeHabitat\//);
     await vi.waitFor(() =>
       expect(published.at(-1)).toMatchObject({ type: 'music', music: { radio: { streams: 1, nowPlaying: [{ stationId: 'soma:fake', title: 'Fake Song', station: { name: 'Fake FM' } }] } } }),
     );

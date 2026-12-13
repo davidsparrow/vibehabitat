@@ -1,13 +1,17 @@
 {
-  "name": "vibetour",
-  "displayName": "VibeTour",
+  "name": "vibehabitat",
+  "displayName": "VibeHabitat",
   "description": "See the world while you code. Turn coding sessions into journeys.",
   "version": "0.1.0",
   "license": "MIT",
-  "publisher": "vibetour",
+  "publisher": "vibehabitat",
   "repository": {
     "type": "git",
-    "url": "https://github.com/davidsparrow/vibetour"
+    "url": "https://github.com/davidsparrow/vibehabitat"
+  },
+  "homepage": "https://vibehabitat.net",
+  "bugs": {
+    "url": "https://github.com/davidsparrow/vibehabitat/issues"
   },
   "engines": {
     "vscode": "^1.93.0",
@@ -27,8 +31,8 @@
   ],
   "main": "./dist/extension.js",
   "bin": {
-    "vibetour": "dist/cli.js",
-    "vibetour-hook": "bin/vibetour-hook.js"
+    "vibehabitat": "dist/cli.js",
+    "vibehabitat-hook": "bin/vibehabitat-hook.js"
   },
   "activationEvents": [
     "onStartupFinished"
@@ -36,182 +40,182 @@
   "contributes": {
     "commands": [
       {
-        "command": "vibetour.open",
+        "command": "vibehabitat.open",
         "title": "Open Tour",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.toggleWork",
+        "command": "vibehabitat.toggleWork",
         "title": "Toggle Tour / Work Mode",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.chooseDestination",
+        "command": "vibehabitat.chooseDestination",
         "title": "Where Do You Want to Go Today?",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.takeMeSomewhere",
+        "command": "vibehabitat.takeMeSomewhere",
         "title": "Take Me Somewhere",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.completeObjective",
+        "command": "vibehabitat.completeObjective",
         "title": "Arrive — Objective Complete",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.setObjective",
+        "command": "vibehabitat.setObjective",
         "title": "Set Journey Objective",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.park",
+        "command": "vibehabitat.park",
         "title": "Park (End Session)",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.resume",
+        "command": "vibehabitat.resume",
         "title": "Resume Journey",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.endJourney",
+        "command": "vibehabitat.endJourney",
         "title": "End Journey",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.refuel",
+        "command": "vibehabitat.refuel",
         "title": "Refuel and Drive Again",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.cycleDisplayMode",
+        "command": "vibehabitat.cycleDisplayMode",
         "title": "Cycle Display Mode (Tour / Dashboard / Work)",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.openCompanion",
+        "command": "vibehabitat.openCompanion",
         "title": "Open Companion Display",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.copyCompanionUrl",
+        "command": "vibehabitat.copyCompanionUrl",
         "title": "Copy Companion Display URL",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.openGlovebox",
+        "command": "vibehabitat.openGlovebox",
         "title": "Open Glovebox (Project Docs)",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.showPassport",
+        "command": "vibehabitat.showPassport",
         "title": "Show Passport",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.openRadio",
+        "command": "vibehabitat.openRadio",
         "title": "Open Radio",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.capture",
+        "command": "vibehabitat.capture",
         "title": "Capture My Workplace",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.toggleStreamingMode",
+        "command": "vibehabitat.toggleStreamingMode",
         "title": "Toggle Streaming Mode (Hide Private Info)",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.connectGitHub",
+        "command": "vibehabitat.connectGitHub",
         "title": "Show Pull Requests",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       },
       {
-        "command": "vibetour.copyClaudeHooks",
+        "command": "vibehabitat.copyClaudeHooks",
         "title": "Copy Claude Code Hook Configuration",
-        "category": "VibeTour"
+        "category": "VibeHabitat"
       }
     ],
     "keybindings": [
       {
-        "command": "vibetour.toggleWork",
+        "command": "vibehabitat.toggleWork",
         "key": "ctrl+alt+v",
         "mac": "cmd+alt+v"
       },
       {
-        "command": "vibetour.cycleDisplayMode",
+        "command": "vibehabitat.cycleDisplayMode",
         "key": "ctrl+alt+shift+v",
         "mac": "cmd+alt+shift+v",
-        "when": "activeWebviewPanelId == vibetour.tour"
+        "when": "activeWebviewPanelId == vibehabitat.tour"
       }
     ],
     "configuration": {
-      "title": "VibeTour",
+      "title": "VibeHabitat",
       "properties": {
-        "vibetour.companion.enabled": {
+        "vibehabitat.companion.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Run the local Companion Display server (bound to 127.0.0.1, token-protected) so VibeTour can be shown on a second screen and receive agent hook events."
+          "description": "Run the local Companion Display server (bound to 127.0.0.1, token-protected) so VibeHabitat can be shown on a second screen and receive agent hook events."
         },
-        "vibetour.companion.port": {
+        "vibehabitat.companion.port": {
           "type": "number",
           "default": 47477,
           "minimum": 0,
           "maximum": 65535,
           "description": "Preferred port for the Companion Display. Falls back to a free port if busy."
         },
-        "vibetour.privacy.streamingMode": {
+        "vibehabitat.privacy.streamingMode": {
           "type": "boolean",
           "default": false,
-          "description": "Hide file names, paths, branches, repositories, terminal commands and messages from every VibeTour display (for streaming and screenshots)."
+          "description": "Hide file names, paths, branches, repositories, terminal commands and messages from every VibeHabitat display (for streaming and screenshots)."
         },
-        "vibetour.radio.enabled": {
+        "vibehabitat.radio.enabled": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "Internet radio on the dashboard's Radio tab (FM band). Searching stations contacts the free Radio Browser directory, and playing one connects to that station's server, both from VS Code's extension host, never from the tour page itself. Off: no network use at all, and the radio shows only your agents (CB band)."
         },
-        "vibetour.journey.autoResume": {
+        "vibehabitat.journey.autoResume": {
           "type": "boolean",
           "default": true,
           "description": "When VS Code reopens, resume a journey that was parked by closing the window as soon as you start working."
         },
-        "vibetour.tour.openBeside": {
+        "vibehabitat.tour.openBeside": {
           "type": "boolean",
           "default": false,
           "description": "Open the tour beside the current editor instead of in the active editor group."
         },
-        "vibetour.statusBar.enabled": {
+        "vibehabitat.statusBar.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Show the journey in the status bar."
         },
-        "vibetour.agents.detectExternalEdits": {
+        "vibehabitat.agents.detectExternalEdits": {
           "type": "boolean",
           "default": true,
           "description": "Treat file changes made outside the editor (for example by a terminal coding agent) as agent activity."
         },
-        "vibetour.yourTurn.pullOver": {
+        "vibehabitat.yourTurn.pullOver": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "When an agent finishes its turn (Claude Code `Stop`, Codex turn complete), pull into a scenic stop once nothing has happened for `#vibetour.yourTurn.pullOverAfterSeconds#` seconds. Off: keep driving."
+          "markdownDescription": "When an agent finishes its turn (Claude Code `Stop`, Codex turn complete), pull into a scenic stop once nothing has happened for `#vibehabitat.yourTurn.pullOverAfterSeconds#` seconds. Off: keep driving."
         },
-        "vibetour.yourTurn.pullOverAfterSeconds": {
+        "vibehabitat.yourTurn.pullOverAfterSeconds": {
           "type": "number",
           "default": 30,
           "minimum": 5,
           "maximum": 3600,
-          "markdownDescription": "Quiet seconds after an agent finishes its turn before the car pulls over, with `#vibetour.yourTurn.pullOver#` on. Typing restarts the count; replying to the agent drives on."
+          "markdownDescription": "Quiet seconds after an agent finishes its turn before the car pulls over, with `#vibehabitat.yourTurn.pullOver#` on. Typing restarts the count; replying to the agent drives on."
         },
-        "vibetour.pullRequests.enabled": {
+        "vibehabitat.pullRequests.enabled": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "Show this repository's open pull requests in the PRs tab, with alerts for yours that need you. Uses your GitHub sign-in in VS Code and asks GitHub for PR numbers, titles, branches and CI, review and merge status (no code). Turned on by **VibeTour: Show Pull Requests**."
+          "markdownDescription": "Show this repository's open pull requests in the PRs tab, with alerts for yours that need you. Uses your GitHub sign-in in VS Code and asks GitHub for PR numbers, titles, branches and CI, review and merge status (no code). Turned on by **VibeHabitat: Show Pull Requests**."
         },
-        "vibetour.footage.dir": {
+        "vibehabitat.footage.dir": {
           "type": "string",
           "default": "",
           "markdownDescription": "Experimental: a folder of video tour footage (clips with the cockpit composited in, and a `footage.json` naming them). Set, the tour panel plays the footage instead of the drawn world: the drive while the car moves, a stop scene while it is stopped. Empty: the drawn world."

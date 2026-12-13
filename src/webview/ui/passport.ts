@@ -4,9 +4,9 @@ import type { AppContext } from './context';
 import { flagFor } from './covers';
 import { clear, formatDate, formatDuration, h } from './dom';
 
-/** VibeTour Passport (PRD §21, §47): elegant stamps, not points. */
+/** VibeHabitat Passport (PRD §21, §47): elegant stamps, not points. */
 export class PassportView {
-  readonly el = h('div', { class: 'overlay passport', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'VibeTour Passport' });
+  readonly el = h('div', { class: 'overlay passport', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'VibeHabitat Passport' });
 
   constructor(private readonly ctx: AppContext) {}
 
@@ -24,7 +24,7 @@ export class PassportView {
         h(
           'header',
           { class: 'passport-head' },
-          h('div', {}, h('div', { class: 'brand' }, 'VIBETOUR'), h('h1', {}, 'Passport')),
+          h('div', {}, h('div', { class: 'brand' }, 'VIBEHABITAT'), h('h1', {}, 'Passport')),
           h('button', { class: 'btn btn-ghost', onclick: () => this.ctx.close(), 'aria-label': 'Close passport' }, 'Close'),
         ),
         h(

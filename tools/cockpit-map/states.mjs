@@ -111,7 +111,7 @@ export const STATES = [
     group: 'tab',
     title: 'Radio, FM, playing',
     caption: 'Close-up of the screen, CLI companion playing a real station',
-    intro: "Internet radio. A real station plays through VibeTour's local server (the CLI companion here; in VS Code, the extension). Searches and streams go out from there, never from the tour page. A Companion Display keeps playing; in VS Code the radio stops when the panel closes. `R` opens it.",
+    intro: "Internet radio. A real station plays through VibeHabitat's local server (the CLI companion here; in VS Code, the extension). Searches and streams go out from there, never from the tour page. A Companion Display keeps playing; in VS Code the radio stops when the panel closes. `R` opens it.",
     needs: 'companion',
     async setup(page) {
       await depart(page);

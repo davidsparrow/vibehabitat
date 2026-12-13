@@ -3,7 +3,7 @@ import { TourRenderer, type RendererStats, type RenderState } from '../renderer/
 import { h } from '../ui/dom';
 import type { World } from './World';
 
-/** The original VibeTour stage: the procedural three.js drive, wrapped as a World. */
+/** The original VibeHabitat stage: the procedural three.js drive, wrapped as a World. */
 export class ProceduralWorld implements World {
   readonly id = 'procedural' as const;
   readonly el = h('div', { class: 'world world-procedural' });

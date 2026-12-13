@@ -28,9 +28,9 @@ export function formatStatus(snapshot: TourSnapshot | undefined, pack: PackRoute
   const j = snapshot?.journey;
   if (!snapshot || !j || !pack) {
     return {
-      text: '$(compass) VibeTour',
-      tooltip: 'VibeTour — where do you want to go today?\nClick to open the tour.',
-      ariaLabel: 'VibeTour: no journey. Open the tour.',
+      text: '$(compass) VibeHabitat',
+      tooltip: 'VibeHabitat — where do you want to go today?\nClick to open the tour.',
+      ariaLabel: 'VibeHabitat: no journey. Open the tour.',
     };
   }
   const to = pack.route.to;
@@ -51,7 +51,7 @@ export function formatStatus(snapshot: TourSnapshot | undefined, pack: PackRoute
   return {
     text: `$(compass) ${parts.join(' · ')}`,
     tooltip: lines.join('\n'),
-    ariaLabel: `VibeTour: ${parts.join(', ').replace(/%/, ' percent')}`,
+    ariaLabel: `VibeHabitat: ${parts.join(', ').replace(/%/, ' percent')}`,
   };
 }
 
@@ -164,7 +164,7 @@ export function safeCaptureName(name: unknown, now = new Date()): string {
     .trim()
     .slice(0, 80);
   const stamp = now.toISOString().slice(0, 16).replace(/[:T]/g, '-');
-  return `${base || `vibetour-${stamp}`}.png`;
+  return `${base || `vibehabitat-${stamp}`}.png`;
 }
 
 // ------------------------------------------------------------ Claude Code hooks

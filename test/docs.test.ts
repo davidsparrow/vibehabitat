@@ -73,7 +73,7 @@ describe('the radio in the docs', () => {
   it("qualifies README's privacy promise with the radio, and says how to turn it off", () => {
     expect(readme).not.toMatch(/Nothing leaves your machine\. /);
     expect(readme).toContain('Nothing leaves your machine, except the internet radio you choose to play');
-    expect(readme).toContain('`vibetour.radio.enabled`');
+    expect(readme).toContain('`vibehabitat.radio.enabled`');
     expect(readme).toContain('`--no-radio`');
   });
 });

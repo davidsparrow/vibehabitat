@@ -4,9 +4,9 @@ import { BUILTIN_PACKS } from '../packs';
 
 /** Command-line parsing for the standalone companion (kept apart from its side effects). */
 
-export const USAGE = `Usage: vibetour [dir] [options]
+export const USAGE = `Usage: vibehabitat [dir] [options]
 
-VibeTour as a standalone companion for any editor or terminal coding agent.
+VibeHabitat as a standalone companion for any editor or terminal coding agent.
 Shows the tour in your browser while you work in <dir> (default: current directory).
 
 Options:

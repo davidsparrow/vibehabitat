@@ -20,9 +20,9 @@ export class StatusBar implements vscode.Disposable {
     private readonly packFor: (packId: string) => JourneyPack | undefined,
     enabled: boolean,
   ) {
-    this.item = vscode.window.createStatusBarItem('vibetour.status', vscode.StatusBarAlignment.Left, 100);
-    this.item.name = 'VibeTour';
-    this.item.command = 'vibetour.toggleWork';
+    this.item = vscode.window.createStatusBarItem('vibehabitat.status', vscode.StatusBarAlignment.Left, 100);
+    this.item.name = 'VibeHabitat';
+    this.item.command = 'vibehabitat.toggleWork';
     this.render();
     this.setEnabled(enabled);
   }

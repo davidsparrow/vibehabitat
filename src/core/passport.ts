@@ -3,7 +3,7 @@ import type { JourneyPack, Mood, TimeOfDay } from './packs';
 import { findVariant } from './packs';
 
 /**
- * VibeTour Passport, Journey Library and Travel Memories (PRD §21, §46, §47,
+ * VibeHabitat Passport, Journey Library and Travel Memories (PRD §21, §46, §47,
  * §67, §75). Kept deliberately elegant: stamps and stubs, no points.
  */
 

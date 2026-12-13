@@ -2,7 +2,7 @@
 
 The cockpit layer for video journeys: one folder per car, drawn over a pack's footage plates. Packs ship plates only. Cars come from here, work with every pack, and the user picks one. See [The cockpit layer](../docs/journey-video-standard.md#the-cockpit-layer) in the Journey Video Standard.
 
-VibeTour can't play video packs yet, so nothing in the app reads this folder. Today the footage tools use it: [tools/footage/composite.sh](../tools/footage/README.md) composites any plate with a car.
+VibeHabitat can't play video packs yet, so nothing in the app reads this folder. Today the footage tools use it: [tools/footage/composite.sh](../tools/footage/README.md) composites any plate with a car.
 
 | Car | Look |
 | --- | --- |

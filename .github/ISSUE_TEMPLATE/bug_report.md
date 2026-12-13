@@ -1,11 +1,11 @@
 ---
 name: Bug report
-about: Something in VibeTour is wrong
+about: Something in VibeHabitat is wrong
 labels: bug
 ---
 
 **Where**: VS Code extension / Companion Display / CLI / browser demo (delete the others)
-**Version**: VibeTour x.y.z, VS Code x.y, OS
+**Version**: VibeHabitat x.y.z, VS Code x.y, OS
 
 **What happened**
 

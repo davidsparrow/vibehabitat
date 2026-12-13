@@ -146,7 +146,7 @@ export class SettingsPanel {
           segmented<30 | 60>('Frame rate', [[30, '30 FPS · low power'], [60, '60 FPS']], p.fps, (pr, v) => (pr.fps = v)),
           toggleRow('Low GPU mode', 'Lower resolution and fewer props for integrated graphics', p.lowGpu, (pr, v) => (pr.lowGpu = v)),
           toggleRow('Automatic GPU throttling', 'Lower resolution when frames take too long', p.autoThrottle, (pr, v) => (pr.autoThrottle = v)),
-          h('p', { class: 'small muted' }, `Currently ${st.fps} FPS at ${st.pixelRatio.toFixed(2)}× resolution. Rendering pauses whenever VibeTour is hidden.`),
+          h('p', { class: 'small muted' }, `Currently ${st.fps} FPS at ${st.pixelRatio.toFixed(2)}× resolution. Rendering pauses whenever VibeHabitat is hidden.`),
         ),
         h(
           'section',
@@ -170,7 +170,7 @@ export class SettingsPanel {
             { class: 'small muted' },
             host?.capabilities.radio
               ? `The radio is on the dashboard's Radio tab (R): FM plays internet radio, CB shows your agents. Searching and playing stations goes out to the internet from ${
-                  host.kind === 'cli' ? 'the companion; start it with --no-radio to turn that off' : 'VS Code; turn it off in Settings › VibeTour › Radio'
+                  host.kind === 'cli' ? 'the companion; start it with --no-radio to turn that off' : 'VS Code; turn it off in Settings › VibeHabitat › Radio'
                 }.`
               : (host?.radioNote ?? 'Internet radio needs the VS Code extension or the CLI.'),
           ),
@@ -193,21 +193,21 @@ export class SettingsPanel {
             this.ctx.snapshot?.privacy.streaming
               ? 'Streaming mode is ON: file names, paths, branches, PR titles, commands and messages are hidden at the source.'
               : host?.kind === 'vscode' || host?.kind === 'companion'
-                ? 'Streaming mode hides file names, paths, branches, commands and messages. Toggle it with “VibeTour: Toggle Streaming Mode”.'
+                ? 'Streaming mode hides file names, paths, branches, commands and messages. Toggle it with “VibeHabitat: Toggle Streaming Mode”.'
                 : 'Streaming mode hides file names, paths, branches, commands and messages (start the companion with --streaming).',
           ),
           h(
             'p',
             { class: 'small muted' },
-            'VibeTour reads activity metadata only — never your source code — and nothing leaves your machine, except the internet radio you choose to play (Radio tab, FM band), the map tiles and street photos a world fetches for the road you are on (World, above), and, if you connect GitHub for the PRs tab, a request for the repository’s open pull requests (no code).',
+            'VibeHabitat reads activity metadata only — never your source code — and nothing leaves your machine, except the internet radio you choose to play (Radio tab, FM band), the map tiles and street photos a world fetches for the road you are on (World, above), and, if you connect GitHub for the PRs tab, a request for the repository’s open pull requests (no code).',
           ),
         ),
         h(
           'section',
           {},
           h('h2', {}, 'About'),
-          h('p', { class: 'small muted' }, `VibeTour ${host?.version ?? ''} · ${host?.kind ?? 'offline'} display${host?.projectName ? ` · project ${host.projectName}` : ''}`),
-          host?.companionUrl ? h('p', { class: 'small muted' }, 'Companion display: open “VibeTour: Open Companion Display” for a second screen.') : null,
+          h('p', { class: 'small muted' }, `VibeHabitat ${host?.version ?? ''} · ${host?.kind ?? 'offline'} display${host?.projectName ? ` · project ${host.projectName}` : ''}`),
+          host?.companionUrl ? h('p', { class: 'small muted' }, 'Companion display: open “VibeHabitat: Open Companion Display” for a second screen.') : null,
           h('button', { class: 'btn btn-ghost', onclick: () => this.ctx.open('help') }, 'Keyboard shortcuts'),
         ),
       ),

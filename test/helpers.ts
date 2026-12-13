@@ -1,5 +1,5 @@
 import { fileRef, type DevEventBody } from '../src/core/events';
-import { MemoryStore, VibeTourSession, type SessionOptions } from '../src/core/session';
+import { MemoryStore, VibeHabitatSession, type SessionOptions } from '../src/core/session';
 import { BUILTIN_PACKS } from '../src/packs';
 
 /** A session driven by a fake clock. */
@@ -8,7 +8,7 @@ export function makeSession(over: Partial<SessionOptions> = {}) {
   let id = 0;
   const globalStore = over.globalStore ?? new MemoryStore();
   const projectStore = over.projectStore ?? new MemoryStore();
-  const session = new VibeTourSession({
+  const session = new VibeHabitatSession({
     packs: BUILTIN_PACKS,
     globalStore,
     projectStore,

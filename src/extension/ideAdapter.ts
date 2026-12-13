@@ -14,7 +14,7 @@ import { editOrigin, mergeOrigin, summarizeDiagnostics, type DiagnosticInput } f
 
 export interface IdeAdapterOptions {
   emit(event: DevEventBody): void;
-  /** `vibetour.agents.detectExternalEdits`, read live. */
+  /** `vibehabitat.agents.detectExternalEdits`, read live. */
   detectExternalEdits(): boolean;
   log(msg: string): void;
 }
@@ -245,7 +245,7 @@ export class IdeAdapter implements vscode.Disposable {
       this.executions.delete(e.execution);
       this.terminalProcesses.get(e.terminal)?.delete(proc.id);
     } else {
-      // Started before VibeTour was watching; still report the result.
+      // Started before VibeHabitat was watching; still report the result.
       proc = { id: `shell:${++this.seq}`, ...classifyCommand(e.execution.commandLine.value) };
     }
     this.processEnded(proc, e.exitCode);

@@ -1,6 +1,6 @@
-# Contributing to VibeTour
+# Contributing to VibeHabitat
 
-Thanks for stopping by. VibeTour is a VS Code extension, a browser companion display and a CLI that turn a coding session into a journey: an ambient world above a dashboard that reacts to what your editor and your coding agents do. Everything here is MIT-licensed; the destination and world packs carry their own licence in their manifest.
+Thanks for stopping by. VibeHabitat is a VS Code extension, a browser companion display and a CLI that turn a coding session into a journey: an ambient world above a dashboard that reacts to what your editor and your coding agents do. Everything here is MIT-licensed; the destination and world packs carry their own licence in their manifest.
 
 ## What we are looking for
 

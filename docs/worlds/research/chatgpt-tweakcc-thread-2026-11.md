@@ -2,7 +2,7 @@
 
 Source: a ChatGPT share the user sent on 28 November 2026 (`https://chatgpt.com/share/6b0b690f-795c-83e8-9a4d-722ff003bff4`). 
 Cleaned by Claude Code: tool-call stubs, inline SVG and the interactive demo were removed, and a duplicated partial reply was dropped. The words are the thread's own. 
-Treat its claims as leads to verify, not facts about VibeTour.
+Treat its claims as leads to verify, not facts about VibeHabitat.
 
 
 ## User

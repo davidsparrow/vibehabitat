@@ -7,8 +7,8 @@
 // out on arrival. A wall lamp is the only attention cue: amber when someone is waiting for you,
 // red when blocked. No words anywhere: the display's HUD says what is going on.
 //
-// A world pack page: it runs in a sandboxed frame inside a VibeTour display and hears the
-// session through VibeTourWorld (vibetour-world.js). Themes come from the pack's variants: the
+// A world pack page: it runs in a sandboxed frame inside a VibeHabitat display and hears the
+// session through VibeHabitatWorld (vibehabitat-world.js). Themes come from the pack's variants: the
 // same line can make nuts and bolts or skateboards.
 (function () {
   'use strict';
@@ -72,7 +72,7 @@
     it.stage = STATIONS.filter(function (s) { return s.x < it.x; }).reduce(function (m, s) { return Math.max(m, s.stage); }, 0);
   });
 
-  var vt = VibeTourWorld.connect({
+  var vt = VibeHabitatWorld.connect({
     onInit: function (init) {
       manifest = init.manifest;
       prefs = init.prefs;

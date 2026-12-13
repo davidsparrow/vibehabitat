@@ -16,12 +16,12 @@ let project: string;
 let home: string;
 
 test.beforeAll(async () => {
-  project = mkdtempSync(join(tmpdir(), 'vibetour-project-'));
-  home = mkdtempSync(join(tmpdir(), 'vibetour-home-'));
+  project = mkdtempSync(join(tmpdir(), 'vibehabitat-project-'));
+  home = mkdtempSync(join(tmpdir(), 'vibehabitat-home-'));
   spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: project });
   writeFileSync(join(project, 'README.md'), '# demo\n');
   cli = spawn(process.execPath, [join(root, 'dist/cli.js'), project, '--port', '0', '--no-open'], {
-    env: { ...process.env, VIBETOUR_HOME: home },
+    env: { ...process.env, VIBEHABITAT_HOME: home },
   });
   url = await new Promise<string>((ok, fail) => {
     let out = '';
@@ -64,9 +64,9 @@ test('a browser companion follows a project and its coding agent', async ({ page
   await expect(page.locator('.recent-list')).toContainText('feature.ts', { timeout: 15_000 });
 
   // A Claude Code hook reports the agent waiting for approval; the forwarder strips content.
-  const hook = spawnSync(process.execPath, [join(root, 'bin/vibetour-hook.js')], {
+  const hook = spawnSync(process.execPath, [join(root, 'bin/vibehabitat-hook.js')], {
     input: JSON.stringify({ hook_event_name: 'Notification', session_id: 'abc12345', notification_type: 'permission_prompt', message: 'secret prompt text' }),
-    env: { ...process.env, VIBETOUR_HOME: home },
+    env: { ...process.env, VIBEHABITAT_HOME: home },
   });
   expect(hook.status).toBe(0);
   expect(String(hook.stdout)).toBe('');

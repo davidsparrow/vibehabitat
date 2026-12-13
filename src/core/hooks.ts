@@ -56,7 +56,7 @@ const STOP_FAILURES = new Map<string, string>([
   ['unknown', 'API error'],
 ]);
 
-/** Keeps only the metadata fields VibeTour uses. */
+/** Keeps only the metadata fields VibeHabitat uses. */
 export function sanitizeHookPayload(raw: unknown): AgentHookPayload {
   const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const out: AgentHookPayload = {};

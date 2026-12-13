@@ -4,11 +4,11 @@ import type { JourneyPack } from '../../../src/core/packs';
 import type { RendererStats } from '../../../src/core/renderState';
 
 /**
- * The world-side half of the VibeTour world protocol, for a world page running inside a
- * VibeTour display. No dependencies; built as the global `VibeTourWorld` (sdk/world/dist) and
+ * The world-side half of the VibeHabitat world protocol, for a world page running inside a
+ * VibeHabitat display. No dependencies; built as the global `VibeHabitatWorld` (sdk/world/dist) and
  * vendored into each world pack. A world calls `connect` once; the display drives it from there.
  *
- *   const vt = VibeTourWorld.connect({ onState, onSnapshot, onStart, onStop, onCapture: () => canvas });
+ *   const vt = VibeHabitatWorld.connect({ onState, onSnapshot, onStart, onStop, onCapture: () => canvas });
  *   vt.sendStats({ fps, pixelRatio, speed });
  */
 

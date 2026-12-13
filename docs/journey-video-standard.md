@@ -1,8 +1,8 @@
 # Journey Video Standard
 
-**Status: draft 0.2, proposed.** Today every built-in pack is procedural (see [journey-packs.md](journey-packs.md)). VibeTour can't play video packs yet. This standard says what a video Journey Pack must contain, so the packs we and creators make now will play once the video renderer lands. [Engine work this assumes](#engine-work-this-standard-assumes) lists what has to be built first.
+**Status: draft 0.2, proposed.** Today every built-in pack is procedural (see [journey-packs.md](journey-packs.md)). VibeHabitat can't play video packs yet. This standard says what a video Journey Pack must contain, so the packs we and creators make now will play once the video renderer lands. [Engine work this assumes](#engine-work-this-standard-assumes) lists what has to be built first.
 
-It applies to every video pack: VibeTour Originals, community packs and packs sold in the marketplace (PRD §50).
+It applies to every video pack: VibeHabitat Originals, community packs and packs sold in the marketplace (PRD §50).
 
 Draft 0.2 is based on a bake-off run on 12 October 2026: 40 generated clips across five models, two cockpit designs and three composited test sessions. The evidence is in [the Footage Study](site/footage-study.html). A realism pass on 13 October added [World detail](#world-detail), the glass, light and rain in the cockpit, and the 45% horizon: 25 stills (30 takes) and 6 clips of a lived-in California coast, judged through the cockpit.
 
@@ -24,7 +24,7 @@ Draft 0.2 is based on a bake-off run on 12 October 2026: 40 generated clips acro
 
 **A journey is not a movie.** A ticket says "about 90 minutes", but that time is *productive coding time*, set by the Journey Engine (`approxMinutes` in the manifest). The footage doesn't have to last 90 minutes.
 
-A video pack is a **vocabulary of short clips** that share one look. VibeTour chains them with dissolves for as long as the session lasts:
+A video pack is a **vocabulary of short clips** that share one look. VibeHabitat chains them with dissolves for as long as the session lasts:
 
 - cruise clips shuffle endlessly while you work
 - a stop sequence plays when the car has to stop
@@ -40,8 +40,8 @@ What the user sees is three layers composited by the renderer:
 | Layer | What | Made by |
 | --- | --- | --- |
 | **Plate** | The footage through the glass: road, landscape, weather. No car. | The pack, from a video model |
-| **Cockpit** | Dash, A-pillars, roof lining, mirror housings, and a separate wheel-and-hands cutout that rotates with the road. Mirrors show the road behind. | VibeTour's car library, one generated still per car |
-| **Instruments** | Gauges, crew agents in the mirrors, rain on the glass, the your-turn light | VibeTour's existing renderer |
+| **Cockpit** | Dash, A-pillars, roof lining, mirror housings, and a separate wheel-and-hands cutout that rotates with the road. Mirrors show the road behind. | VibeHabitat's car library, one generated still per car |
+| **Instruments** | Gauges, crew agents in the mirrors, rain on the glass, the your-turn light | VibeHabitat's existing renderer |
 
 A pack ships **plates only**. Cars are chosen by the user, work with every pack, and are described in [The cockpit layer](#the-cockpit-layer). Keeping the car out of the footage is what lets the dashboard react to the IDE, keeps every clip consistent, and makes "pick your car" a product axis.
 
@@ -74,16 +74,16 @@ Footage never reacts to anything else. These stay **dashboard only**:
 
 That is the rule from the PRD discussion, *"most IDE events change the dashboard, not the scenery"*. It's also what keeps the number of extra scenes small.
 
-**Speed** is playback rate. VibeTour plays clips at `0.5 + 0.5 × speed`, so a 35% crawl plays at 0.68× and never falls into slow motion. Below that, the car stops instead (*proposed*).
+**Speed** is playback rate. VibeHabitat plays clips at `0.5 + 0.5 × speed`, so a 35% crawl plays at 0.68× and never falls into slow motion. Below that, the car stops instead (*proposed*).
 
-**Timing.** The dashboard reacts within 250 ms. Footage changes at the next clip boundary. If that boundary is more than 6 s away, VibeTour dissolves early. Keep cruise clips 12 to 15 s long: long enough that a session has few dissolves, short enough that the scenery never lags far behind.
+**Timing.** The dashboard reacts within 250 ms. Footage changes at the next clip boundary. If that boundary is more than 6 s away, VibeHabitat dissolves early. Keep cruise clips 12 to 15 s long: long enough that a session has few dissolves, short enough that the scenery never lags far behind.
 
 ## Building blocks
 
 | Term | Meaning |
 | --- | --- |
 | **Shot** | One generation from a video model, usually 8 to 15 s |
-| **Clip** | A finished file in the pack, made from one or more shots. The unit VibeTour plays. |
+| **Clip** | A finished file in the pack, made from one or more shots. The unit VibeHabitat plays. |
 | **Anchor** | A still that sets the look of a scene: light, palette, lens, road. Every clip in the scene starts from it or from a still made from it. The anchor still is also the poster. |
 | **Scene** | A node of the pack's scene graph (PRD §40): one stretch of road with its own look, such as *Carmel coast* or *Big Sur cliffs* |
 | **Slot** | The job a clip does: `cruise`, `checkpoint-in`, `stop-hold`… |
@@ -185,7 +185,7 @@ These rules are what make clips join and what makes the cockpit sit on them. Eve
   The rain stills looked the most real of the 13 October set; sunny ones look too clean next to them, so ask for haze in the distance. Only `approach` and `arrival-hold` may move towards the variant's `arrivalTimeOfDay`.
 - **Details that sell a place:** name them, and describe the moving ones as events. "A corrugated steel guardrail on wooden posts slides past on the right" and "every few seconds a wave hits the rocks and white spray explodes upward" both animate; "a scenic coast" doesn't.
 - **Never mirror footage horizontally.** It flips the driving side.
-- **Weather on the glass:** VibeTour draws windshield rain and the wipers (step 7 of [The cockpit layer](#the-cockpit-layer)). Bake rain, fog or snow into the landscape only, and ask for no drops on the lens.
+- **Weather on the glass:** VibeHabitat draws windshield rain and the wipers (step 7 of [The cockpit layer](#the-cockpit-layer)). Bake rain, fog or snow into the landscape only, and ask for no drops on the lens.
 
 ## World detail
 
@@ -240,7 +240,7 @@ Count these across the scene's stills before making clips: image models put an o
 | Frame rate | 24 fps constant (30 allowed), the same for every clip in the pack |
 | Video | H.264 High profile, `yuv420p`, in `.mp4` with `faststart`. About 4 Mbps at 1080p and 2 Mbps at 720p. |
 | Keyframes | Every 2 s, with no scene-cut keyframes, so loops and seeks are clean |
-| Audio | **None.** Strip any audio the model makes. VibeTour's own soundscape follows the car. The engine's pitch rises with speed and idles when stopped, road noise fades out at a stop, and wind drops to a breeze. Pick ambience such as ocean or city with `audio.ambience` in the manifest. |
+| Audio | **None.** Strip any audio the model makes. VibeHabitat's own soundscape follows the car. The engine's pitch rises with speed and idles when stopped, road noise fades out at a stop, and wind drops to a breeze. Pick ambience such as ocean or city with `audio.ambience` in the manifest. |
 | Joins | Don't bake crossfades or fades into files. The player dissolves joins and loop seams. |
 | Stills | One `.webp` per anchor and stop still, at the pack's resolution. They are the posters while clips load, and the *Static scenery* and *Reduced motion* modes show them instead of video. Generate them at 2K (see below). |
 | Steering track | Optional `.json` per clip with the camera yaw per frame, for the cockpit's wheel. The validator derives it from the footage if the pack doesn't ship it. |
@@ -291,7 +291,7 @@ Loops that will play for a long time (`stop-hold`, `checkpoint-hold`, `arrival-h
 
 ## The cockpit layer
 
-For maintainers and car designers. Packs don't ship cockpits; VibeTour does, one per car, and the user picks one.
+For maintainers and car designers. Packs don't ship cockpits; VibeHabitat does, one per car, and the user picks one.
 
 **Generate the cockpit square to the car.** The camera is at the driver's eye, looking straight ahead: wheel hub at the horizontal centre, windshield symmetric, an A-pillar at each edge, the rear-view mirror housing top centre-right, a sliver of the door mirror at the far left. Asking for an off-centre framing in the prompt *turns the cabin*, which points the car at the shoulder; if an off-centre crop is ever wanted, crop a wider straight-ahead still. Generate at 4:3 and crop 16:9 from the top, so the forearms run out of the bottom of the frame and the rotated wheel cutout never shows its edge.
 
@@ -351,9 +351,9 @@ The PRD's Creator Studio steps (§52), with the tools to use today:
 | 5 | **Finish**: trim, conform, encode, strip audio, make the 720p rendition | `clips/*.mp4` | FFmpeg; optionally Topaz Video AI or Real-ESRGAN to upscale |
 | 6 | **Assemble** the manifest: scene graph, anchors, clips, stops | `manifest.json` | A text editor; `validatePack()` |
 | 7 | **Test drive** every behaviour, fast-forwarded | — | `npm run demo` with `?speed=20` and the Demo controls |
-| 8 | **Cover, ticket, preview, provenance**; publish | `.vibetour` package | An image model for the cover; HeyGen Video for the preview |
+| 8 | **Cover, ticket, preview, provenance**; publish | `.vibehabitat` package | An image model for the cover; HeyGen Video for the preview |
 
-Only steps 2, 3 and 5 need tools from outside VibeTour. In step 3, generation is the cost. In step 4, rejection is the time. The scripts used for the bake-off (submit and poll, steering track, masks, flare, composite) are in [`tools/footage/`](../tools/footage/README.md). For Claude Code there is a project skill, [`journey-footage`](../.claude/skills/journey-footage/SKILL.md), that walks through the whole workflow with these tools.
+Only steps 2, 3 and 5 need tools from outside VibeHabitat. In step 3, generation is the cost. In step 4, rejection is the time. The scripts used for the bake-off (submit and poll, steering track, masks, flare, composite) are in [`tools/footage/`](../tools/footage/README.md). For Claude Code there is a project skill, [`journey-footage`](../.claude/skills/journey-footage/SKILL.md), that walks through the whole workflow with these tools.
 
 ### Prompt templates
 
@@ -601,12 +601,12 @@ From PRD §53, §54 and §79:
 
 What the marketplace (the "IDE Travel Agency", PRD §50) would ask of a submission:
 
-1. The validator passes. That earns the **VibeTour Verified** badge (PRD §53).
+1. The validator passes. That earns the **VibeHabitat Verified** badge (PRD §53).
 2. At least the Economy tier: every required slot, at 720p or better. A 1080p pack also ships its 720p rendition.
 3. Provenance filled in, and the creator confirms their rights and their model's commercial terms.
 4. A cover, a ticket image and a 20–30 s preview. The preview may show a cockpit: HeyGen's reference-to-video can keep one across a few shots, and cuts are fine there.
 5. A test drive through every behaviour with no checklist failures.
-6. One `.vibetour` file (a zip of the pack folder, PRD §81) under the tier's size limit.
+6. One `.vibehabitat` file (a zip of the pack folder, PRD §81) under the tier's size limit.
 
 ## Engine work this standard assumes
 
@@ -623,10 +623,10 @@ For maintainers. None of this exists yet:
    - one-second dissolves at every join and loop seam, early when the next boundary is far away
 
    It plays through two `<video>` elements so joins can be blended. It's chosen when `media.kind === "video"`, and the procedural renderer stays for everything else.
-2. **Cockpit layer.** A car library and a compositor that draws plate, mirrors, cabin, wheel, bloom, glass and grain as in [The cockpit layer](#the-cockpit-layer), with the wheel driven by each clip's steering track and held through dissolves, and the cabin lit at the variant's `cabinLight`. The library has started: [cars/](../cars/README.md) holds the first car (the still, the no-wheel edit, the wheel cutout, the masks, the glass dirt and a `car.json` with the hub and cluster), and `tools/footage/car-build.sh` derives the assets. Still to build: the compositor in the renderer, a car picker, and a `vibetour car build` command.
+2. **Cockpit layer.** A car library and a compositor that draws plate, mirrors, cabin, wheel, bloom, glass and grain as in [The cockpit layer](#the-cockpit-layer), with the wheel driven by each clip's steering track and held through dissolves, and the cabin lit at the variant's `cabinLight`. The library has started: [cars/](../cars/README.md) holds the first car (the still, the no-wheel edit, the wheel cutout, the masks, the glass dirt and a `car.json` with the hub and cluster), and `tools/footage/car-build.sh` derives the assets. Still to build: the compositor in the renderer, a car picker, and a `vibehabitat car build` command.
 3. **Steering tracks.** Derive camera yaw per frame from each clip at pack-build time (`tools/footage/steer.py` is the reference), ship it as `*.steer.json`, and fall back to deriving it on first play.
 4. **Packs from disk.** Today packs are bundled at build time (`src/packs/index.ts`). Video packs need a user pack folder, `localResourceRoots` for the webview, and a static route on the companion server.
-5. **Schema and validator.** Add the `media` block to `JourneyPack`, plus the checks above in `validatePack()` and a `vibetour pack validate <dir>` command for creators.
+5. **Schema and validator.** Add the `media` block to `JourneyPack`, plus the checks above in `validatePack()` and a `vibehabitat pack validate <dir>` command for creators.
 6. **Codec check.** Confirm H.264 `.mp4` plays in VS Code webviews on Windows and Linux. Fall back to VP9 `.webm` if it doesn't.
 7. **Static scenery with stills.** Use anchor stills for *Static scenery*, *Reduced motion* and *No camera motion*.
-8. **Later: Journey Studio.** A `vibetour studio` command that runs the workflow above with the creator's own API keys (BYOK, PRD §43). One adapter per provider, all behind one call: `generateClip({ firstFrame, prompt, seconds, model })`. Start with OpenRouter and HeyGen, since between them they reach every model above.
+8. **Later: Journey Studio.** A `vibehabitat studio` command that runs the workflow above with the creator's own API keys (BYOK, PRD §43). One adapter per provider, all behind one call: `generateClip({ firstFrame, prompt, seconds, model })`. Start with OpenRouter and HeyGen, since between them they reach every model above.

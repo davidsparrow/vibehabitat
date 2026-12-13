@@ -3,7 +3,7 @@ import { SCOPES, scopeInfo, type ScopeInfo } from '../core/journey';
 import type { JourneyPack, Mood } from '../core/packs';
 import { pickSurprise, scopeForDuration, type DurationChoice } from '../core/passport';
 import { MOOD_LABELS } from '../core/protocol';
-import type { VibeTourSession } from '../core/session';
+import type { VibeHabitatSession } from '../core/session';
 import { claudeHooksConfig, hookCommand } from './helpers';
 
 /**
@@ -14,7 +14,7 @@ import { claudeHooksConfig, hookCommand } from './helpers';
 
 export interface CommandHost {
   readonly context: vscode.ExtensionContext;
-  readonly session: VibeTourSession;
+  readonly session: VibeHabitatSession;
   openTour(): void;
   toggleWork(): Promise<void>;
   cycleDisplayMode(): void;
@@ -40,26 +40,26 @@ const DURATIONS: Array<{ label: string; id: DurationChoice }> = [
 export function registerCommands(host: CommandHost): vscode.Disposable[] {
   const reg = (id: string, fn: () => unknown) => vscode.commands.registerCommand(id, fn);
   return [
-    reg('vibetour.open', () => host.openTour()),
-    reg('vibetour.toggleWork', () => host.toggleWork()),
-    reg('vibetour.chooseDestination', () => chooseDestination(host)),
-    reg('vibetour.takeMeSomewhere', () => takeMeSomewhere(host)),
-    reg('vibetour.completeObjective', () => completeObjective(host)),
-    reg('vibetour.setObjective', () => setObjective(host)),
-    reg('vibetour.park', () => withJourney(host, () => host.session.park('user'))),
-    reg('vibetour.resume', () => withJourney(host, () => host.session.resume())),
-    reg('vibetour.endJourney', () => endJourney(host)),
-    reg('vibetour.refuel', () => refuel(host)),
-    reg('vibetour.cycleDisplayMode', () => host.cycleDisplayMode()),
-    reg('vibetour.openCompanion', () => openCompanion(host)),
-    reg('vibetour.copyCompanionUrl', () => copyCompanionUrl(host)),
-    reg('vibetour.openGlovebox', () => openGlovebox()),
-    reg('vibetour.showPassport', () => host.show('passport')),
-    reg('vibetour.openRadio', () => host.show('radio')),
-    reg('vibetour.capture', () => host.show('capture')),
-    reg('vibetour.toggleStreamingMode', () => toggleStreamingMode()),
-    reg('vibetour.copyClaudeHooks', () => copyClaudeHooks(host)),
-    reg('vibetour.connectGitHub', () => host.prs.connect()),
+    reg('vibehabitat.open', () => host.openTour()),
+    reg('vibehabitat.toggleWork', () => host.toggleWork()),
+    reg('vibehabitat.chooseDestination', () => chooseDestination(host)),
+    reg('vibehabitat.takeMeSomewhere', () => takeMeSomewhere(host)),
+    reg('vibehabitat.completeObjective', () => completeObjective(host)),
+    reg('vibehabitat.setObjective', () => setObjective(host)),
+    reg('vibehabitat.park', () => withJourney(host, () => host.session.park('user'))),
+    reg('vibehabitat.resume', () => withJourney(host, () => host.session.resume())),
+    reg('vibehabitat.endJourney', () => endJourney(host)),
+    reg('vibehabitat.refuel', () => refuel(host)),
+    reg('vibehabitat.cycleDisplayMode', () => host.cycleDisplayMode()),
+    reg('vibehabitat.openCompanion', () => openCompanion(host)),
+    reg('vibehabitat.copyCompanionUrl', () => copyCompanionUrl(host)),
+    reg('vibehabitat.openGlovebox', () => openGlovebox()),
+    reg('vibehabitat.showPassport', () => host.show('passport')),
+    reg('vibehabitat.openRadio', () => host.show('radio')),
+    reg('vibehabitat.capture', () => host.show('capture')),
+    reg('vibehabitat.toggleStreamingMode', () => toggleStreamingMode()),
+    reg('vibehabitat.copyClaudeHooks', () => copyClaudeHooks(host)),
+    reg('vibehabitat.connectGitHub', () => host.prs.connect()),
   ];
 }
 
@@ -157,7 +157,7 @@ async function withJourney(host: CommandHost, action: () => void): Promise<void>
     return;
   }
   const pick = await vscode.window.showInformationMessage('No journey in progress.', 'Choose Destination');
-  if (pick) await vscode.commands.executeCommand('vibetour.chooseDestination');
+  if (pick) await vscode.commands.executeCommand('vibehabitat.chooseDestination');
 }
 
 function completeObjective(host: CommandHost): Promise<void> {
@@ -211,11 +211,11 @@ async function refuel(host: CommandHost): Promise<void> {
 async function companionUrlOrOffer(host: CommandHost): Promise<string | undefined> {
   const url = await host.companionUrl();
   if (url) return url;
-  const pick = await vscode.window.showWarningMessage('The VibeTour Companion Display is turned off.', 'Turn On');
+  const pick = await vscode.window.showWarningMessage('The VibeHabitat Companion Display is turned off.', 'Turn On');
   if (!pick) return undefined;
   await host.enableCompanion();
   const started = await host.companionUrl();
-  if (!started) void vscode.window.showErrorMessage('The Companion Display could not start. See the VibeTour output for details.');
+  if (!started) void vscode.window.showErrorMessage('The Companion Display could not start. See the VibeHabitat output for details.');
   return started;
 }
 
@@ -271,11 +271,11 @@ export function updateSetting(cfg: vscode.WorkspaceConfiguration, key: string, v
 // -------------------------------------------------------------- privacy
 
 async function toggleStreamingMode(): Promise<void> {
-  const cfg = vscode.workspace.getConfiguration('vibetour');
+  const cfg = vscode.workspace.getConfiguration('vibehabitat');
   const on = !cfg.get<boolean>('privacy.streamingMode', false);
   await updateSetting(cfg, 'privacy.streamingMode', on);
   vscode.window.setStatusBarMessage(
-    on ? '$(eye-closed) VibeTour Streaming Mode on — private details hidden' : '$(eye) VibeTour Streaming Mode off',
+    on ? '$(eye-closed) VibeHabitat Streaming Mode on — private details hidden' : '$(eye) VibeHabitat Streaming Mode off',
     4_000,
   );
 }

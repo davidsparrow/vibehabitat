@@ -6,8 +6,8 @@
 // blocked. Arrival is the harvest: the baskets fill and the cart rolls out of the gate.
 // No words anywhere: the display's HUD says what is going on.
 //
-// A world pack page: it runs in a sandboxed frame inside a VibeTour display and hears the
-// session through VibeTourWorld (vibetour-world.js). Themes are the pack's variants.
+// A world pack page: it runs in a sandboxed frame inside a VibeHabitat display and hears the
+// session through VibeHabitatWorld (vibehabitat-world.js). Themes are the pack's variants.
 (function () {
   'use strict';
   var W = 1600;
@@ -66,7 +66,7 @@
 
   for (var i = 0; i < 3; i++) butterflies.push({ x: 300 + i * 400, y: 300 + i * 40, t: i * 2 });
 
-  var vt = VibeTourWorld.connect({
+  var vt = VibeHabitatWorld.connect({
     onInit: function (init) { manifest = init.manifest; prefs = init.prefs; mode = init.mode; },
     onState: function (st) {
       state = st;

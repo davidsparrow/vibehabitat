@@ -1,6 +1,6 @@
 ---
 name: journey-footage
-description: Make realistic driving footage for a VibeTour video Journey Pack (a "tour" or "journey"), from route research to anchor stills, video clips and cockpit review. Use when someone wants to create, extend or retake a video journey, generate anchor stills or plates, add variants (sunset, night, rain), or make tour footage look more real-world.
+description: Make realistic driving footage for a VibeHabitat video Journey Pack (a "tour" or "journey"), from route research to anchor stills, video clips and cockpit review. Use when someone wants to create, extend or retake a video journey, generate anchor stills or plates, add variants (sunset, night, rain), or make tour footage look more real-world.
 ---
 
 # Journey footage

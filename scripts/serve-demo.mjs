@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'webvie
 const footage = process.env.FOOTAGE ? resolve(process.env.FOOTAGE) : undefined;
 const port = Number(process.env.PORT || 5177);
 const worldArg = process.argv.indexOf('--world');
-const devWorld = worldArg >= 0 ? resolve(process.argv[worldArg + 1] ?? '') : process.env.VIBETOUR_WORLD ? resolve(process.env.VIBETOUR_WORLD) : undefined;
+const devWorld = worldArg >= 0 ? resolve(process.argv[worldArg + 1] ?? '') : process.env.VIBEHABITAT_WORLD ? resolve(process.env.VIBEHABITAT_WORLD) : undefined;
 if (devWorld && !existsSync(join(devWorld, 'manifest.json'))) {
   console.error(`--world: no manifest.json in ${devWorld}`);
   process.exit(1);
@@ -56,4 +56,4 @@ createServer((req, res) => {
   if (devWorld && rel.startsWith('dev-world/')) return serve(req, res, devWorld, rel.slice('dev-world/'.length));
   if (footage && rel.startsWith('footage/')) return serve(req, res, footage, rel.slice('footage/'.length));
   serve(req, res, root, rel || 'index.html');
-}).listen(port, '127.0.0.1', () => console.log(`VibeTour demo: http://127.0.0.1:${port}/${devWorld ? `?world=dev&fresh  (world pack: ${devWorld})` : footage ? `?footage=footage/footage.json  (footage: ${footage})` : ''}`));
+}).listen(port, '127.0.0.1', () => console.log(`VibeHabitat demo: http://127.0.0.1:${port}/${devWorld ? `?world=dev&fresh  (world pack: ${devWorld})` : footage ? `?footage=footage/footage.json  (footage: ${footage})` : ''}`));
