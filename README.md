@@ -2,7 +2,11 @@
 
 **See the world while you code.** VibeHabitat turns a coding session into a journey. While you write code, run tests and supervise coding agents, you travel through a destination of your choice: the California coast at golden hour, Tokyo in the rain, an Alpine valley, Tuscan vineyards. The car's instruments show what is actually happening in your project.
 
-![The destination board: "Where do you want to go today?"](docs/images/picker.jpg)
+![VibeHabitat in VS Code: the car drives the California coast, pulls into the Bixby Bridge overlook when Claude asks to run a command, and drives on once it is approved](docs/images/hero.gif)
+
+**[vibehabitat.net](https://vibehabitat.net)** · **[Download v0.1](https://github.com/davidsparrow/vibehabitat/releases/latest)** · [Report a bug](https://github.com/davidsparrow/vibehabitat/issues)
+
+*Above: the experimental California Coast video tour in VS Code. v0.1 ships seven drawn journeys.*
 
 This repository builds the V0/V1 product from the [PRD](vibehabitat-PRD):
 
@@ -14,7 +18,7 @@ All three share one procedural Three.js renderer and one activity/journey engine
 
 | Dashboard Mode | Tour Mode (Tokyo Rain) |
 | --- | --- |
-| ![Dashboard Mode on the California coast, stopped at a scenic stop while Claude waits for approval](docs/images/dashboard.jpg) | ![Tour Mode in Tokyo at night in the rain](docs/images/tokyo-tour.jpg) |
+| ![Dashboard Mode on the California coast, stopped while Claude has a question](docs/images/dashboard.jpg) | ![Tour Mode in Tokyo at night in the rain](docs/images/tokyo-tour.jpg) |
 | **Tour Mode (Swiss Alps)** | **Work Mode** |
 | ![Tour Mode in the Swiss Alps](docs/images/alps-tour.jpg) | ![Work Mode: explorer, problems, agents, terminal and journey panels](docs/images/work.jpg) |
 
@@ -93,6 +97,9 @@ Not in the standard yet:
 
 - **Coding remains primary.** `Ctrl+Alt+V` (`⌘⌥V`) toggles between the tour and your full IDE. Every immersive action has a command-palette equivalent, and Work Mode hides the view and drops rendering to a trickle.
 - **Opening experience.** "Where do you want to go today?", boarding-pass tickets, *Take me somewhere* (mood + duration), saved tickets, ticket stubs, favourites, and travel memories ("You last visited Big Sur while building Atlas — Return to Big Sur").
+
+  ![The destination board: "Where do you want to go today?"](docs/images/picker.jpg)
+
 - **Capture my workplace.** One keystroke makes a share card ("Coding near Bixby Creek Bridge this evening."). File names never appear in it, and the project name is opt-in.
 - **Accessible and light.**
   - Comfort: reduced motion, static scenery (a rotating series of scenic stops, no simulated motion), no camera movement, no weather.
@@ -122,6 +129,8 @@ npm run demo          # browser demo with a simulated coding session → http://
 The demo runs the real engine with a scripted session that follows the PRD's core story: you code, Claude edits files, tests run in a tunnel, the agent asks a question at a scenic stop, and you commit. Open **Demo controls** (top left) to trigger events yourself. Add `?speed=20` to the URL to fast-forward time.
 
 ### VS Code extension
+
+The quickest way: download `vibehabitat-0.1.0.vsix` from the [latest release](https://github.com/davidsparrow/vibehabitat/releases/latest), then in VS Code open the Extensions view, choose **…** › **Install from VSIX…** and pick the file. To build it yourself:
 
 ```bash
 npm run package       # builds dist/ and writes vibehabitat-<version>.vsix
