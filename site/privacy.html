@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · VibeHabitat</title>
+    <meta name="description" content="What VibeHabitat reads, what stays on your machine, and what this website collects." />
+    <link rel="canonical" href="https://vibehabitat.net/privacy.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0d13" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="26" height="26" />VibeHabitat</a>
+        <a class="btn btn-small" href="./#install">Install</a>
+      </div>
+    </header>
+
+    <main id="main" class="wrap doc">
+      <h1>Privacy</h1>
+      <p class="updated">Last updated 12 December 2026</p>
+
+      <p>VibeHabitat is an open-source extension that runs on your own computer. It has no account, no analytics and no telemetry, so we receive nothing about you or your project when you use it. This page explains what it reads, what it keeps, and the few optional features that connect to the internet.</p>
+
+      <h2>What VibeHabitat reads</h2>
+      <p>To drive the car, VibeHabitat reads activity <strong>metadata</strong> from your editor, Git and your coding agents: event types, file names, counts, exit codes, and whether an agent is working, waiting or stopped. It never reads your source code.</p>
+      <p>Coding agents such as Claude Code report to VibeHabitat through a small hook script that sends each event to the extension on your own computer (<code>127.0.0.1</code>), never to us or anyone else.</p>
+
+      <h2>What it keeps, and where</h2>
+      <p>Your settings, Passport stamps, saved tickets and travel memories are stored on your computer, in VS Code's own storage and in a <code>.vibehabitat</code> folder in your home folder. Share cards you capture are saved where you choose. The Companion Display runs a server bound to <code>127.0.0.1</code> that needs a private token, so other devices on your network cannot read it.</p>
+
+      <h2>Optional features that go online</h2>
+      <p>These connect to outside services only when you use them. Each service sees your IP address and what is needed to answer, and its own privacy policy applies.</p>
+      <ul>
+        <li><strong>Internet radio.</strong> The FM band streams from SomaFM and the stations you pick, and searches the Radio Browser directory. To suggest local stations, it asks for the country and region of the journey you are on, not your own location. Turn the radio off with the <code>vibehabitat.radio.enabled</code> setting.</li>
+        <li><strong>Map Drive and street photos.</strong> These worlds fetch map tiles from OpenFreeMap, Esri World Imagery or MapTiler (with your own key), terrain from the AWS Terrain Tiles, and street photos from Mapillary (with your own token). They send the coordinates of the road you are driving in the journey. Keys and tokens stay on that display.</li>
+        <li><strong>GitHub pull requests.</strong> If you connect GitHub, VibeHabitat uses VS Code's GitHub sign-in to ask the GitHub API for your repository's open pull requests: numbers, titles, branches, checks and review state. No code is read or sent.</li>
+      </ul>
+      <p><strong>Streaming Mode</strong> removes file names, paths, branches, PR titles, commands and messages at the source, for when you share your screen.</p>
+
+      <h2>Worlds and packs from others</h2>
+      <p>A world from another author runs in a sandboxed frame and receives a redacted snapshot of the session: no file names, no code, no diagnostics text and no agent words. Install packs from people you trust; their authors are responsible for them.</p>
+
+      <h2>This website</h2>
+      <p>vibehabitat.net is a static site hosted on GitHub Pages. It sets no cookies and uses no analytics, trackers, third-party fonts or third-party scripts. GitHub, as the host, may log your IP address when you visit; see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub General Privacy Statement</a>. Downloads are served by GitHub Releases.</p>
+
+      <h2>Email and GitHub Issues</h2>
+      <p>If you write to <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>, we use your address and message only to reply to you and keep the conversation. We do not sell or share them.</p>
+      <p>GitHub Issues are public. Please don't post private information, tokens or code you can't share.</p>
+
+      <h2>Children</h2>
+      <p>VibeHabitat is made for developers and is not directed at children under 13. We do not knowingly collect information from them.</p>
+
+      <h2>Your choices</h2>
+      <p>Everything VibeHabitat keeps is on your computer, and uninstalling it and deleting the <code>.vibehabitat</code> folder removes it. To have an email conversation with us deleted, write to <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, we will update this page and its date. Material changes will also be noted in the release notes on GitHub.</p>
+
+      <h2>Contact</h2>
+      <p>Questions about privacy: <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>.</p>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <nav class="foot-links" aria-label="Site">
+          <a href="./">Home</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="https://github.com/davidsparrow/vibehabitat/issues">Support</a>
+          <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>
+        </nav>
+        <p>© 2026 VibeHabitat. The code is MIT licensed.</p>
+      </div>
+    </footer>
+  </body>
+</html>

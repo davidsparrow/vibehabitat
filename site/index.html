@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VibeHabitat: see the world while you code</title>
+    <meta name="description" content="VibeHabitat is a free, open-source VS Code extension that turns your coding session into a drive. The car moves while you and your agents work, and pulls over when Claude needs you." />
+    <link rel="canonical" href="https://vibehabitat.net/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0b0d13" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VibeHabitat" />
+    <meta property="og:title" content="VibeHabitat: see the world while you code" />
+    <meta property="og:description" content="A free VS Code extension that turns your coding session into a drive, and pulls over when Claude needs you." />
+    <meta property="og:url" content="https://vibehabitat.net/" />
+    <meta property="og:image" content="https://vibehabitat.net/media/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A car stopped at the Bixby Bridge overlook in VS Code, with the card 'Claude needs approval · Bash'." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="26" height="26" />VibeHabitat</a>
+        <nav class="site-nav" aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#journeys">Journeys</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#worlds">Build a world</a>
+          <a href="https://github.com/davidsparrow/vibehabitat">GitHub</a>
+        </nav>
+        <a class="btn btn-primary btn-small" href="#install">Install</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Free and open source · for VS Code</p>
+          <h1>See the world while you code.</h1>
+          <p class="lede">VibeHabitat turns a coding session into a journey. The car drives while you and your coding agents work, and pulls over the moment Claude needs you.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/davidsparrow/vibehabitat/releases/latest">Download v0.1</a>
+            <a class="btn" href="https://github.com/davidsparrow/vibehabitat">View on GitHub</a>
+          </div>
+          <p class="fine">VS Code 1.93 or newer, Cursor and Windsurf. MIT licence.</p>
+
+          <figure class="film">
+            <div class="film-frame">
+              <video id="film" poster="media/hero-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="The VibeHabitat tour in VS Code: the car drives the California coast, pulls into the Bixby Bridge overlook when Claude asks to run a command, and drives on once it is approved.">
+                <source src="media/hero.mp4" type="video/mp4" />
+                <source src="media/hero.webm" type="video/webm" />
+              </video>
+              <button class="film-toggle" type="button" id="film-toggle" aria-controls="film">Pause</button>
+            </div>
+            <figcaption>Recorded in VS Code. Claude Code asks to run a command, so the car pulls into the Bixby Bridge overlook and the bell lights red. Approve it and you drive on. This is the experimental California Coast video tour; v0.1 also ships seven drawn journeys.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <section id="how" aria-labelledby="how-title">
+        <div class="wrap split">
+          <img src="media/dashboard.jpg" width="1440" height="860" loading="lazy" alt="Dashboard Mode on the drawn California coast at golden hour. The car has stopped, the bell on the mirror is lit red, and a card reads 'Claude has a question. Answer to resume your journey.'" />
+          <div>
+            <h2 id="how-title">It pulls over when you're needed</h2>
+            <p class="section-lede">Agents work best with someone watching the road. VibeHabitat stops the car the moment one of them is waiting on you, and says why.</p>
+            <ul class="ticks">
+              <li><strong>A question</strong> from an agent</li>
+              <li><strong>A plan</strong> ready for you to approve</li>
+              <li><strong>A permission request</strong> to run a command or use a tool</li>
+              <li><strong>An error</strong> that ends a turn, such as a rate limit</li>
+              <li><strong>A failing build</strong> left alone</li>
+            </ul>
+            <p class="note">The bell on the mirror lights up, and one click takes you to the agent. Claude Code connects through its hooks; Codex and other agents through a small local API.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="road-title">
+        <div class="wrap">
+          <h2 id="road-title">The road follows your work</h2>
+          <p class="section-lede">VibeHabitat listens to what happens in your editor and your agents, never to your code, and turns it into the drive.</p>
+          <div class="cards">
+            <div class="card">
+              <h3>Activity, not keystrokes</h3>
+              <p>Thinking is gentle cruising. Tests run in a tunnel, and the road opens up when they pass. Leave it idle and you park somewhere nice.</p>
+            </div>
+            <div class="card">
+              <h3>Instruments that mean something</h3>
+              <p>Dials for activity, agents and tool calls. Gauges for the context left, the prompt cache, warnings and uncommitted files. Your open PRs and branches are one tab away.</p>
+            </div>
+            <div class="card">
+              <h3>Arrive somewhere</h3>
+              <p>Set an objective when you leave. Mark it complete and you arrive at sunset, with a stamp in your Passport and a card to share.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="journeys" aria-labelledby="journeys-title">
+        <div class="wrap">
+          <h2 id="journeys-title">Seven journeys to start with</h2>
+          <p class="section-lede">v0.1 draws its scenery live: the California coast, Tokyo after dark, a Swiss Alpine morning, Tuscany at golden hour, Iceland's south coast, the Scottish Highlands and a clearly labelled Mars colony. Each has its own landmarks, weather and time of day, and plays a little differently every trip.</p>
+          <div class="gallery">
+            <figure>
+              <img src="media/tokyo-tour.jpg" width="1440" height="860" loading="lazy" alt="Driving through Tokyo at night in the rain, between towers lit with neon signs." />
+              <figcaption>Tokyo after dark, in Tour Mode</figcaption>
+            </figure>
+            <figure>
+              <img src="media/alps-tour.jpg" width="1440" height="860" loading="lazy" alt="A road through a green Alpine valley past chalets, with mountains ahead." />
+              <figcaption>A Swiss Alpine morning, in Tour Mode</figcaption>
+            </figure>
+            <figure>
+              <img src="media/picker.jpg" width="1440" height="860" loading="lazy" alt="The destination board, titled 'Where do you want to go today?', with a ticket for each journey." />
+              <figcaption>The destination board</figcaption>
+            </figure>
+          </div>
+          <p class="note">Video tours, like the coast drive at the top of this page, are experimental. The Map Drive puts the car on the real road on a 3D map.</p>
+        </div>
+      </section>
+
+      <section id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap">
+          <h2 id="privacy-title">Your code stays yours</h2>
+          <p class="section-lede">VibeHabitat runs on your machine. There is no account to make and nothing to sign in to.</p>
+          <ul class="ticks calm">
+            <li><strong>Metadata only.</strong> It reads event types, file names, counts and exit codes, never your source code.</li>
+            <li><strong>No analytics, no telemetry.</strong> Nothing about you or your project is collected.</li>
+            <li><strong>Nothing leaves your machine</strong> unless you turn it on: internet radio, map tiles for the Map Drive, or your repository's open pull requests from GitHub.</li>
+            <li><strong>Streaming Mode</strong> hides file names, branches, PR titles and commands at the source, for when you share your screen.</li>
+          </ul>
+          <p class="note"><a href="privacy.html">Read the privacy policy</a></p>
+        </div>
+      </section>
+
+      <section id="worlds" aria-labelledby="worlds-title">
+        <div class="wrap">
+          <h2 id="worlds-title">Build your own world</h2>
+          <p class="section-lede">A tour is one kind of world. A world is a folder, a manifest and a web page. It runs in a sandbox and hears a redacted snapshot of the session: no file names, no code, no agent words. Two come built in, the Widget Factory and the Harvest Garden.</p>
+          <div class="cta-row">
+            <a class="btn" href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/worlds/build-your-own.md">Build a world guide</a>
+            <a class="btn" href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/journey-video-standard.md">Journey Video Standard</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-title">
+        <div class="wrap">
+          <h2 id="install-title">Install v0.1</h2>
+          <p class="section-lede">v0.1 is an early release. For now it installs from a file.</p>
+          <ol class="steps">
+            <li><strong>Download</strong> <code>vibehabitat-0.1.0.vsix</code> from the <a href="https://github.com/davidsparrow/vibehabitat/releases/latest">latest release</a> on GitHub.</li>
+            <li><strong>Install it.</strong> In VS Code, open the Extensions view, choose <strong>…</strong> › <strong>Install from VSIX…</strong> and pick the file. Or run <code>code --install-extension vibehabitat-0.1.0.vsix</code>.</li>
+            <li><strong>Set off.</strong> Run <strong>VibeHabitat: Open Tour</strong> from the Command Palette and choose a destination.</li>
+            <li><strong>Using Claude Code?</strong> Run <strong>VibeHabitat: Copy Claude Code Hook Configuration</strong> and paste it into <code>.claude/settings.json</code>. The hooks need Node.js.</li>
+          </ol>
+          <p class="note">Stuck, or found a bug? <a href="https://github.com/davidsparrow/vibehabitat/issues">Open an issue on GitHub</a>. For anything private, write to <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <nav class="foot-links" aria-label="Site">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="https://github.com/davidsparrow/vibehabitat/issues">Support</a>
+          <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>
+          <a href="https://github.com/davidsparrow/vibehabitat">GitHub</a>
+        </nav>
+        <p>© 2026 VibeHabitat. The code is MIT licensed.</p>
+        <p>VibeHabitat is an independent project, not affiliated with or endorsed by Anthropic, Microsoft or GitHub. Claude is a trademark of Anthropic; VS Code is a trademark of Microsoft.</p>
+      </div>
+    </footer>
+
+    <script src="site.js"></script>
+  </body>
+</html>
