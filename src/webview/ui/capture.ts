@@ -100,7 +100,7 @@ export function composeCapture(
   g.fillText('V I B E H A B I T A T', W / 2, H - 40);
   g.font = '400 16px "Inter", system-ui, sans-serif';
   g.fillStyle = 'rgba(255,255,255,0.6)';
-  g.fillText('Every IDE deserves a habitat.', W / 2, H - 16);
+  g.fillText('Every IDE deserves a Habitat.', W / 2, H - 16);
   return c;
 }
 

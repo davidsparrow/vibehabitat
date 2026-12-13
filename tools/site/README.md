@@ -10,7 +10,7 @@ The clip at the top of the page is the real extension, recorded in VS Code:
    opens a clean VS Code with this checkout, plays the video tour in Tour Mode and plays a short Claude Code session through the real hook script. The car drives, stops for "Claude needs approval · Bash", and drives on after the approval. Frames come from Chrome's screencast at about 30 fps.
 2. Check the recording on a contact sheet before cutting. AI footage can carry flaws, such as signs with garbled text.
 3. `tools/site/make-media.sh <dir>` cuts and encodes the hero video, poster, overlook still and README GIF. The cut points at the top of the script suit the December 2026 recording.
-4. `node tools/site/og-card.mjs` renders the social card (`site/media/og.jpg`): the garden, factory and Mars stills and the overlook still side by side, over the line "Every IDE deserves a habitat."
+4. `node tools/site/og-card.mjs` renders the social card (`site/media/og.jpg`): the garden, factory and Mars stills and the overlook still side by side, over the line "Every IDE deserves a Habitat."
 
 ## The habitat stills
 

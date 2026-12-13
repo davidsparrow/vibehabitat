@@ -1,6 +1,6 @@
 # VibeHabitat
 
-**Every IDE deserves a habitat.** VibeHabitat surrounds your coding session with a living world: a garden growing toward harvest, a factory shipping while you work, a rover crossing Mars, or the California coast at golden hour. While you write code, run tests and supervise coding agents, your habitat keeps pace with you, its instruments show what is actually happening in your project, and it calls you back the moment an agent needs you.
+**Every IDE deserves a Habitat.** VibeHabitat surrounds your coding session with a living world: a garden growing toward harvest, a factory shipping while you work, a rover crossing Mars, or the California coast at golden hour. While you write code, run tests and supervise coding agents, your habitat keeps pace with you, its instruments show what is actually happening in your project, and it calls you back the moment an agent needs you.
 
 ![VibeHabitat in VS Code: the car drives the California coast, pulls into the Bixby Bridge overlook when Claude asks to run a command, and drives on once it is approved](docs/images/hero.gif)
 
