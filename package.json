@@ -3,7 +3,7 @@
   "displayName": "VibeTour",
   "description": "See the world while you code. Turn coding sessions into journeys.",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "publisher": "vibetour",
   "repository": {
     "type": "git",
@@ -210,6 +210,11 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "Show this repository's open pull requests in the PRs tab, with alerts for yours that need you. Uses your GitHub sign-in in VS Code and asks GitHub for PR numbers, titles, branches and CI, review and merge status (no code). Turned on by **VibeTour: Show Pull Requests**."
+        },
+        "vibetour.footage.dir": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Experimental: a folder of video tour footage (clips with the cockpit composited in, and a `footage.json` naming them). Set, the tour panel plays the footage instead of the drawn world: the drive while the car moves, a stop scene while it is stopped. Empty: the drawn world."
         }
       }
     }
@@ -225,7 +230,7 @@
     "demo": "node scripts/build.mjs && node scripts/serve-demo.mjs",
     "companion": "node scripts/build.mjs && node dist/cli.js",
     "cockpit-map": "node scripts/build.mjs && node tools/cockpit-map/capture.mjs",
-    "package": "npm run build && npx --yes @vscode/vsce@3.6.0 package --no-dependencies --skip-license"
+    "package": "npm run build && npx --yes @vscode/vsce@3.6.0 package --no-dependencies"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
@@ -236,5 +241,8 @@
     "three": "0.185.1",
     "typescript": "5.9.3",
     "vitest": "4.1.11"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.20.0"
   }
 }

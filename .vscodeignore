@@ -5,8 +5,10 @@
 !dist/webview/app.css
 !dist/webview/favicon.svg
 !dist/webview/index.html
+!dist/webview/packs/**
 !bin/vibetour-hook.js
 !docs/*.md
 !media/**
 !package.json
 !README.md
+!LICENSE

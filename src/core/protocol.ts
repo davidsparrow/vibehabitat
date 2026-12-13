@@ -1,6 +1,7 @@
 import type { ActivityState } from './activity';
 import { ALERT_KINDS, severityOf, type AlertKind, type AlertSeverity, type Attention } from './attention';
 import type { AgentAsk, AgentStatus, AgentRole, BranchRef, ProcessKind, PullRequestFeedState } from './events';
+import type { FootageManifest } from './footage';
 import type { LocationInfo, ScopeId, ScopeInfo } from './journey';
 import type { Moment } from './moments';
 import { isStationId, normalizeDeck, type DeckPrefs, type MusicState, type RadioStation } from './music';
@@ -52,10 +53,14 @@ export interface AgentSnapshot {
   /** While waiting for approval: the tool. Hidden in streaming mode. */
   tool?: string;
   since: number;
+  /** When the agent last said something; the CB band's talk light flashes on each change. */
+  lastOutputAt?: number;
   parentId?: string;
   context?: number;
   /** The session's prompt cache, when the agent reports it. */
   cache?: CacheSnapshot;
+  /** True while the agent compacts its context window: the Context gauge sweeps. */
+  compacting?: boolean;
 }
 
 export interface PullRequestSnapshot {
@@ -217,6 +222,11 @@ export interface HostInfo {
   radioStreamBase?: string;
   /** Why there is no radio on this display, in a sentence. */
   radioNote?: string;
+  /** Where this display loads each world pack's files from, by pack id: `<base>world/index.html`. */
+  packBase?: Record<string, string>;
+  /** Video tour footage, its clip names replaced by URLs this display can play: road packs show it in place of
+   *  the chosen stage. Absent: the chosen stage. */
+  footage?: FootageManifest;
 }
 
 export interface AudioPrefs {
@@ -257,6 +267,23 @@ export interface ClientPrefs {
   audio: AudioPrefs;
   /** The car radio's band, station, tone controls and presets. */
   deck: DeckPrefs;
+  /** What fills the stage: the procedural drive, a map of the real road, or street-level photos. */
+  world: WorldId;
+  /** The Map Drive's imagery. */
+  mapImagery: MapImagery;
+  /** Bring-your-own keys for worlds that need one; kept on this display only. */
+  worldKeys: WorldKeys;
+}
+
+/** `html` is a world a pack brings along (its `world` page in a sandboxed frame); `video` plays footage the host
+ *  brings (`HostInfo.footage`); the rest are compiled in. */
+export type WorldId = 'procedural' | 'map' | 'street' | 'html' | 'video';
+export type MapImagery = 'streets' | 'satellite';
+export interface WorldKeys {
+  /** A Mapillary client token (dashboard › developers), for the street photo drive. */
+  mapillary?: string;
+  /** A MapTiler key, for satellite imagery on the Map Drive. Without it the Map Drive uses free tiles. */
+  maptiler?: string;
 }
 
 /** Everything in the Alerts tab that can light the bells: each kind of alert, then the changed files, open PRs and branches. */
@@ -309,6 +336,9 @@ export const DEFAULT_PREFS: ClientPrefs = {
   cacheHitWarn: 50,
   cacheTimerWarn: 15,
   batteryGauge: true,
+  world: 'procedural',
+  mapImagery: 'streets',
+  worldKeys: {},
   changesGauge: true,
   bells: { ...DEFAULT_BELLS },
   captureIncludeProject: false,
@@ -327,6 +357,7 @@ export function mergePrefs(saved: (Partial<ClientPrefs> & LegacyAlertPrefs) | un
     audio: { ...DEFAULT_PREFS.audio, ...(saved?.audio ?? {}) },
     bells: mergeBells(saved),
     deck: normalizeDeck({ ...DEFAULT_PREFS.deck, ...(saved?.deck ?? {}) }),
+    worldKeys: { ...(saved?.worldKeys ?? {}) },
   };
 }
 

@@ -725,9 +725,11 @@ export class VibeTourSession {
           ask: ag.ask,
           tool: s ? undefined : ag.tool,
           since: ag.since,
+          lastOutputAt: ag.lastOutputAt,
           parentId: ag.parentId,
           context: ag.context,
           cache: ag.cache ? cacheSnapshot(ag.cache) : undefined,
+          compacting: ag.compactingSince !== undefined ? true : undefined,
         })),
         pullRequests: { state: feed.state, items: pullRequests, fetchedAt: feed.fetchedAt },
         branches: ws.branches
