@@ -1,8 +1,8 @@
 // Takes the site's stills from the browser demo, which runs the real engine on a simulated coding
-// session: the destination board, Tokyo in the rain, the Harvest Garden well on its way to harvest,
-// the Widget Factory at work, the Mars rover near the colony domes, the Map Drive on the real coast
-// road, and the factory halted while Claude asks a question. Variants are pinned so each still keeps
-// its look. Some shots run the demo clock faster so the journey is further on.
+// session: the destination board, Tokyo in the rain, the Mars rover near the colony domes and the
+// Map Drive on the real coast road. Variants are pinned so each still keeps its look. Some shots run
+// the demo clock faster so the journey is further on. The Harvest Garden and the Widget Factory have
+// placeholder art, so they have no stills: only finished art goes on the site.
 //
 //   npm run build && node tools/site/stills.mjs [name ...]     (all stills, or only those named)
 //
@@ -51,25 +51,7 @@ const drive = (packId, variantId, mode, objective, scope = 'day-trip') => `(() =
 
 await shoot('picker', () => {}, 2500);
 await shoot('tokyo-tour', drive('tokyo-night', 'neon-rain', 'tour', 'Search filters'), 9000);
-// A short journey at the demo's top speed, so most beds have grown before the shot.
-await shoot('garden-tour', drive('harvest-garden', 'vegetables', 'tour', 'Ship the landing page', 'coffee-run'), 65000, undefined, '&speed=200');
-await shoot('factory-tour', drive('widget-factory', 'skateboards', 'tour', 'Checkout flow'), 20000, undefined, '&speed=30');
 await shoot('mars-tour', drive('mars-colony', 'sol-day', 'tour', 'Colony status page'), 20000, undefined, '&speed=10');
 await shoot('map-tour', drive('california-coast', '', 'tour', 'Search filters'), 35000, undefined, '&speed=20&world=map');
-await shoot(
-  'factory-stop',
-  `(() => {
-    const app = window.vibehabitat;
-    app.send({ type: 'startJourney', packId: 'widget-factory', variantId: 'skateboards', scope: 'day-trip', objective: 'Checkout flow' });
-    app.close();
-    app.setMode('dashboard');
-    const demo = app.transport.demo;
-    for (const a of ['type', 'agent', 'agent', 'agent']) demo.trigger(a);
-    setTimeout(() => demo.trigger('ask'), 8000);
-  })()`,
-  2500,
-  '.stop-card.show',
-  '&speed=30',
-);
 await browser.close();
 server.kill();

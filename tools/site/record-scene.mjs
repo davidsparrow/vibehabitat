@@ -12,7 +12,7 @@
 // journey, only further along, as it would be after a long session.
 //
 // Writes <out>/frames/*.jpg, <out>/frames.txt (an ffmpeg concat list with each frame's duration)
-// and <out>/scene.json. tools/site/make-montage.sh cuts the scenes into the site's video.
+// and <out>/scene.json. Cut scenes with ffmpeg, as make-media.sh does for the coast.
 // Needs the Playwright dev dependency, sqlite3 and VS Code in /Applications. The paths are short
 // on purpose: VS Code's IPC socket path fails over 103 characters.
 import { _electron as electron } from '@playwright/test';
