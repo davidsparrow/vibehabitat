@@ -193,6 +193,16 @@ h1 {
   max-width: 14ch;
 }
 
+/* "Every IDE deserves / a habitat.": the last two words stay together. */
+.hero h1 {
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
 .lede {
   font-size: clamp(1.1rem, 2.1vw, 1.3rem);
   color: var(--ink-dim);
@@ -349,6 +359,22 @@ h3 {
   font-size: 16px;
 }
 
+.cards.cards-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+kbd {
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.86em;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -370,6 +396,11 @@ h3 {
   color: var(--ink-faint);
   font-size: 14.5px;
   margin-top: 10px;
+}
+
+.gallery figcaption strong,
+.note strong {
+  color: var(--ink-dim);
 }
 
 .note {
@@ -498,7 +529,8 @@ h3 {
     grid-template-columns: 1fr;
   }
 
-  .cards {
+  .cards,
+  .cards.cards-2 {
     grid-template-columns: 1fr;
   }
 
