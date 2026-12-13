@@ -4,7 +4,7 @@ The website lives in [`site/`](../../site): plain HTML and CSS with no build ste
 
 ## Only finished art
 
-Everything on the site, the README and the social card must show finished art. The Harvest Garden and the Widget Factory still have placeholder art, so they stay off the page until their real art lands.
+Everything on the site, the README and the social card must show finished art. The worlds (Harvest Garden, Widget Factory) and the drawn journeys (Tokyo, Mars and the rest) still have placeholder art, so they stay off the page and the README until their real art lands.
 
 ## The hero video
 
@@ -20,6 +20,6 @@ The clip at the top of the page is the real extension, recorded in VS Code:
 
 ## The habitat stills
 
-`npm run build && node tools/site/stills.mjs [name ...]` takes the page's other pictures from the browser demo, which runs the real engine on a simulated session: the destination board, Tokyo, the Mars rover and the Map Drive. Name stills to take only those. It starts its own demo server on `PORT` (default 5177); pick another port if a test run is using that one. The Map Drive needs the internet for its map tiles.
+`npm run build && node tools/site/stills.mjs [name ...]` takes the page's other pictures from the browser demo, which runs the real engine on a simulated session: the destination board and the Map Drive. Name stills to take only those. It starts its own demo server on `PORT` (default 5177); pick another port if a test run is using that one. The Map Drive needs the internet for its map tiles.
 
 Needs ffmpeg, gifsicle, sqlite3 (for `record-scene.mjs`), the Playwright dev dependency and VS Code in `/Applications`.

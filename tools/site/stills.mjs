@@ -1,8 +1,7 @@
 // Takes the site's stills from the browser demo, which runs the real engine on a simulated coding
-// session: the destination board, Tokyo in the rain, the Mars rover near the colony domes and the
-// Map Drive on the real coast road. Variants are pinned so each still keeps its look. Some shots run
-// the demo clock faster so the journey is further on. The Harvest Garden and the Widget Factory have
-// placeholder art, so they have no stills: only finished art goes on the site.
+// session: the destination board and the Map Drive on the real coast road. Some shots run the demo
+// clock faster so the journey is further on. The worlds and drawn journeys have placeholder art, so
+// they have no stills: only finished art goes on the site.
 //
 //   npm run build && node tools/site/stills.mjs [name ...]     (all stills, or only those named)
 //
@@ -50,8 +49,6 @@ const drive = (packId, variantId, mode, objective, scope = 'day-trip') => `(() =
 })()`;
 
 await shoot('picker', () => {}, 2500);
-await shoot('tokyo-tour', drive('tokyo-night', 'neon-rain', 'tour', 'Search filters'), 9000);
-await shoot('mars-tour', drive('mars-colony', 'sol-day', 'tour', 'Colony status page'), 20000, undefined, '&speed=10');
 await shoot('map-tour', drive('california-coast', '', 'tour', 'Search filters'), 35000, undefined, '&speed=20&world=map');
 await browser.close();
 server.kill();

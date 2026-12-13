@@ -16,11 +16,9 @@ This repository builds the V0/V1 product from the [PRD](vibehabitat-PRD):
 
 All three share one procedural Three.js renderer and one activity/journey engine.
 
-| Dashboard Mode | Tour Mode (Tokyo Rain) |
+| Dashboard Mode | Work Mode |
 | --- | --- |
-| ![Dashboard Mode on the California coast, stopped while Claude has a question](docs/images/dashboard.jpg) | ![Tour Mode in Tokyo at night in the rain](docs/images/tokyo-tour.jpg) |
-| **Tour Mode (Swiss Alps)** | **Work Mode** |
-| ![Tour Mode in the Swiss Alps](docs/images/alps-tour.jpg) | ![Work Mode: explorer, problems, agents, terminal and journey panels](docs/images/work.jpg) |
+| ![Dashboard Mode on the California Coast video tour, stopped at the Bixby Bridge overlook while Claude needs approval](docs/images/dashboard.jpg) | ![Work Mode: explorer, problems, agents, terminal and journey panels](docs/images/work.jpg) |
 
 ## Journeys: how they work and how to make one
 
