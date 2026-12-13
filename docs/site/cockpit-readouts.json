@@ -170,9 +170,19 @@
           "name": "Stop pins"
         },
         {
+          "screen": "garden",
+          "n": 5,
+          "name": "Lamp by the gate"
+        },
+        {
           "screen": "garden-stopped",
           "n": 3,
           "name": "Stop pill"
+        },
+        {
+          "screen": "garden-stopped",
+          "n": 5,
+          "name": "Lamp by the gate"
         }
       ]
     },

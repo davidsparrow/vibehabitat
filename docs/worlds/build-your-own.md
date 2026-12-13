@@ -96,11 +96,12 @@ Every readout has a stable ID that names the information, not the widget: `agent
 1. **No words on the stage.** Not a label, not a counter, not a caption. The user reads the HUD; your world is what they feel. The one exception a world may make is a credit line for licensed art, small and at the bottom.
 2. **Quiet while things go well.** The user's rule: "the less distractions the better, so users can just sit back and enjoy the scenery, only interrupted when their input is required." Cruising should be calm and regular. Save motion for a change of state.
 3. **Slow down and stop with the car.** `targetSpeed` 0 means stopped: hold still, let the attention lamp blink. Nothing else.
-4. **Honour `onStop`, hidden tabs and Work Mode.** Stop your frame loop on `onStop` and when `document.hidden`. In `mode === 'work'` draw almost nothing (a few frames a second at most). A world that keeps drawing fast in Work Mode is stopped by the display.
-5. **Send stats once a second.** The display reads `speed` for its engine sound and `fps` for Settings, and takes six seconds of silence as a hang: it will give your world up and show the scenic drive instead.
-6. **Say ready quickly.** `connect` posts `ready` as soon as it runs. A page that takes more than eight seconds to get there is given up.
-7. **Stay in your folder.** Fetch nothing from the network unless you declared the origin in the manifest. Everything in the folder is yours by `asset()`.
-8. **Capture is optional** but nice: return your canvas from `onCapture` and the user's "Capture my workplace" shows your world.
+4. **Keep your attention cue in view.** The frame can be any shape: a wide editor, a square split, a tall side panel. Scale your drawing to cover it and the edges are cut off; a lamp drawn near an edge disappears exactly when it matters. Work out what the frame shows and keep the cue inside it, and below the top 72 px, where the display keeps its top bar. Both reference worlds do this: see `LAMP_X` in `packs/harvest-garden/world/garden.js`.
+5. **Honour `onStop`, hidden tabs and Work Mode.** Stop your frame loop on `onStop` and when `document.hidden`. In `mode === 'work'` draw almost nothing (a few frames a second at most). A world that keeps drawing fast in Work Mode is stopped by the display.
+6. **Send stats once a second.** The display reads `speed` for its engine sound and `fps` for Settings, and takes six seconds of silence as a hang: it will give your world up and show the scenic drive instead.
+7. **Say ready quickly.** `connect` posts `ready` as soon as it runs. A page that takes more than eight seconds to get there is given up.
+8. **Stay in your folder.** Fetch nothing from the network unless you declared the origin in the manifest. Everything in the folder is yours by `asset()`.
+9. **Capture is optional** but nice: return your canvas from `onCapture` and the user's "Capture my workplace" shows your world.
 
 ## Try it
 

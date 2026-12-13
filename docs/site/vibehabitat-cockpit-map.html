@@ -144,7 +144,7 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
       <div class="ro" id="ro-attention.stop">
         <div class="id"><code>attention.stop</code></div>
         <div class="what"><b>Stopped for you</b>The car stopped, why, and what resumes the drive. A click goes where you act.<span class="set">Your turn: keep driving or pull over (the VS Code setting vibehabitat.yourTurn.pullOver, one per window).</span></div>
-        <div class="places"><span class="lbl">On the pictures</span><a href="#stopped-2">Stopped 2</a>, <a href="#stopped-3">Stopped 3</a>, <a href="#garden-stopped-3">Garden, stopped 3</a></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#stopped-2">Stopped 2</a>, <a href="#stopped-3">Stopped 3</a>, <a href="#garden-5">Harvest Garden 5</a>, <a href="#garden-stopped-3">Garden, stopped 3</a>, <a href="#garden-stopped-5">Garden, stopped 5</a></div>
         <div class="hears"><span class="lbl">A world hears</span><code>motion.stopped</code> <code>motion.stopReason</code> <code>activity.state</code> <code>activity.waitingAsk</code><span class="set">That it stopped and the kind of reason, never the words.</span></div>
       </div>
     </div>
@@ -385,7 +385,7 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
     <p class="intro">A habitat is what fills the stage: the drawn car journeys, the video tour, or a pack world such as the Widget Factory or the Harvest Garden. Every habitat today shares the car's HUD, folded over a pack world. What changes is how its stage shows the session. Read across a row to see one readout in each habitat. A dash means that habitat leaves it to the HUD.</p>
     <p class="intro">Whatever a habitat looks like, and wherever its maker puts things, it keeps these rules:</p>
     <ol class="rules">
-      <li><strong>Attention stays in view.</strong> The bell, the alert badges and the stop pill show over any world, even with the HUD folded, and clicking any of them goes where you act (<a class="chip" href="#ro-attention.alerts">attention.alerts</a> <a class="chip" href="#ro-attention.stop">attention.stop</a>).</li>
+      <li><strong>Attention stays in view.</strong> The bell, the alert badges and the stop pill show over any world, even with the HUD folded, and clicking any of them goes where you act (<a class="chip" href="#ro-attention.alerts">attention.alerts</a> <a class="chip" href="#ro-attention.stop">attention.stop</a>). A world's own cue stays in view too: whatever the frame's shape, the Garden's lamp and the Factory's wall lamp step in from a cropped edge and stay below the HUD's top bar.</li>
       <li><strong>Stop with the car.</strong> While <code>motion.stopped</code> holds, the world holds still: nothing builds while someone waits for you.</li>
       <li><strong>No words on the stage.</strong> Names, numbers and text stay on the HUD. The stage shows readouts as motion and things.</li>
       <li><strong>Quiet while things go well.</strong> Calm, regular motion while cruising; save change for a change of state.</li>
@@ -673,12 +673,13 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
       <li id="garden-2"><span class="n">2</span><span class="c">Fold the HUD<span class="ids"><a class="chip" href="#ro-control.hud" title="Fold the HUD">control.hud</a></span></span><span class="f">Folded: over a pack world, it starts that way.</span><span class="k">Brings the dashboard back up, or folds it away again.</span></li>
       <li id="garden-3"><span class="n">3</span><span class="c">Beds<span class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a><a class="chip" href="#ro-agents.working" title="Agents at work">agents.working</a><a class="chip" href="#ro-agents.tools" title="Tool calls">agents.tools</a><a class="chip" href="#ro-code.issues" title="Issues">code.issues</a></span></span><span class="f">The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, and water where they kneel as tool calls come in. Pests sit on the plants while problems are open.</span><span class="k">Nothing to press.</span></li>
       <li id="garden-4"><span class="n">4</span><span class="c">Baskets and cart<span class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a></span></span><span class="f">The harvest: on arrival the baskets fill and the cart rolls out of the gate.</span><span class="k">Nothing to press.</span></li>
+      <li id="garden-5"><span class="n">5</span><span class="c">Lamp by the gate<span class="ids"><a class="chip" href="#ro-attention.stop" title="Stopped for you">attention.stop</a></span></span><span class="f">Blinks amber while someone waits for you, red when blocked.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <section id="garden-stopped">
     <div class="eyebrow">Habitat</div>
     <h2>The Harvest Garden, stopped for you</h2>
-    <p class="intro">The agent asked a question. The garden holds still, and the folded HUD says why: the stop pill in the middle, the bell and a badge at the top. Clicking either one takes you where you answer.</p>
+    <p class="intro">The agent asked a question. The garden holds still, the lamp by the gate blinks, and the folded HUD says why: the stop pill in the middle, the bell and a badge at the top. Clicking either one takes you where you answer.</p>
     <figure>
       <a class="zoom" href="images/controls/garden-stopped.jpg" target="_blank" rel="noopener"><img src="images/controls/garden-stopped.jpg" alt="The Harvest Garden, stopped for you: the VibeHabitat dashboard with its controls numbered" width="2560" height="1520" loading="lazy"></a>
       <figcaption>Demo display, 1280 × 760 at twice the pixels. Open the picture for full size.</figcaption>
@@ -689,6 +690,7 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
       <li id="garden-stopped-2"><span class="n">2</span><span class="c">Alert badges<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">One badge per alert while it holds, in its bell colour. They show whenever the dashboard is away: folded over a pack world, or in Tour mode while the car drives.</span><span class="k">Takes you where you act, like the Alerts tab's pills.</span></li>
       <li id="garden-stopped-3"><span class="n">3</span><span class="c">Stop pill<span class="ids"><a class="chip" href="#ro-attention.stop" title="Stopped for you">attention.stop</a><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">Why it stopped and what resumes it, as over the car.</span><span class="k">Takes you where you act: the agent's terminal, else the editor.</span></li>
       <li id="garden-stopped-4"><span class="n">4</span><span class="c">Fold the HUD<span class="ids"><a class="chip" href="#ro-control.hud" title="Fold the HUD">control.hud</a></span></span><span class="f">Folded.</span><span class="k">Brings the dashboard back up.</span></li>
+      <li id="garden-stopped-5"><span class="n">5</span><span class="c">Lamp by the gate<span class="ids"><a class="chip" href="#ro-attention.stop" title="Stopped for you">attention.stop</a></span></span><span class="f">Blinks amber while someone waits for you, red when blocked.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <footer>

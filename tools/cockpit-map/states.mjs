@@ -397,8 +397,9 @@ export const STATES = [
       { sel: '.hud-toggle', ids: ['control.hud'], name: 'Fold the HUD', fed: 'Folded: over a pack world, it starts that way.', click: 'Brings the dashboard back up, or folds it away again.' },
       { world: [140, 500, 1340, 160], ids: ['journey.progress', 'agents.working', 'agents.tools', 'code.issues'], name: 'Beds', fed: 'The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, and water where they kneel as tool calls come in. Pests sit on the plants while problems are open.', click: NONE },
       { world: [1250, 630, 290, 100], ids: ['journey.progress'], name: 'Baskets and cart', fed: 'The harvest: on arrival the baskets fill and the cart rolls out of the gate.', click: NONE },
-      // To the right of the gate, at the edge of the garden's drawing: a window narrower than 16:9 crops it.
-      { world: [1576, 140, 40, 285], ids: ['attention.stop'], name: 'Lamp by the gate', fed: 'Blinks amber while someone waits for you, red when blocked.', click: NONE },
+      // Left of the gate, its home. In a narrower, taller or much wider frame the lamp steps in from the cropped edge
+      // and below the HUD's top bar (garden.js); the pictures' frame shows it at home.
+      { world: [1390, 140, 40, 285], ids: ['attention.stop'], name: 'Lamp by the gate', fed: 'Blinks amber while someone waits for you, red when blocked.', click: NONE },
     ],
   },
   {
@@ -406,7 +407,7 @@ export const STATES = [
     short: 'Garden, stopped',
     group: 'habitat',
     title: 'The Harvest Garden, stopped for you',
-    intro: 'The agent asked a question. The garden holds still, and the folded HUD says why: the stop pill in the middle, the bell and a badge at the top. Clicking either one takes you where you answer.',
+    intro: 'The agent asked a question. The garden holds still, the lamp by the gate blinks, and the folded HUD says why: the stop pill in the middle, the bell and a badge at the top. Clicking either one takes you where you answer.',
     scene: 'world',
     query: '?fresh&autopilot=0&speed=200',
     async setup(page) {
@@ -421,7 +422,7 @@ export const STATES = [
       { sel: '.hud-badges', ids: ['attention.alerts'], name: 'Alert badges', fed: 'One badge per alert while it holds, in its bell colour. They show whenever the dashboard is away: folded over a pack world, or in Tour mode while the car drives.', click: "Takes you where you act, like the Alerts tab's pills." },
       { sel: '.stop-card.show .alert', ids: ['attention.stop', 'attention.alerts'], name: 'Stop pill', fed: 'Why it stopped and what resumes it, as over the car.', click: "Takes you where you act: the agent's terminal, else the editor." },
       { sel: '.hud-toggle', ids: ['control.hud'], name: 'Fold the HUD', fed: 'Folded.', click: 'Brings the dashboard back up.' },
-      { world: [1576, 140, 40, 285], ids: ['attention.stop'], name: 'Lamp by the gate', fed: 'Blinks amber while someone waits for you, red when blocked.', click: NONE },
+      { world: [1390, 140, 40, 285], ids: ['attention.stop'], name: 'Lamp by the gate', fed: 'Blinks amber while someone waits for you, red when blocked.', click: NONE },
     ],
   },
 ];
