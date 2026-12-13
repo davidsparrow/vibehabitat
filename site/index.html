@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>VibeHabitat: see the world while you code</title>
-    <meta name="description" content="VibeHabitat is a free, open-source VS Code extension that turns your coding session into a drive. The car moves while you and your agents work, and pulls over when Claude needs you." />
+    <title>VibeHabitat: every IDE deserves a habitat</title>
+    <meta name="description" content="VibeHabitat is a free, open-source VS Code extension that surrounds your coding session with a living world: a garden, a factory, a Mars colony or a coast road. It keeps pace with you and your agents, and calls you back the moment Claude needs you." />
     <link rel="canonical" href="https://vibehabitat.net/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0b0d13" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VibeHabitat" />
-    <meta property="og:title" content="VibeHabitat: see the world while you code" />
-    <meta property="og:description" content="A free VS Code extension that turns your coding session into a drive, and pulls over when Claude needs you." />
+    <meta property="og:title" content="VibeHabitat: every IDE deserves a habitat" />
+    <meta property="og:description" content="A free VS Code extension that surrounds your coding session with a living world, and calls you back the moment Claude needs you." />
     <meta property="og:url" content="https://vibehabitat.net/" />
     <meta property="og:image" content="https://vibehabitat.net/media/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A car stopped at the Bixby Bridge overlook in VS Code, with the card 'Claude needs approval · Bash'." />
+    <meta property="og:image:alt" content="Four VibeHabitat habitats side by side: the Harvest Garden, the Widget Factory, the Mars rover near the colony domes and the Bixby Bridge overlook, above the line 'Every IDE deserves a habitat.'" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -27,7 +27,7 @@
         <a class="brand" href="./"><img src="favicon.svg" alt="" width="26" height="26" />VibeHabitat</a>
         <nav class="site-nav" aria-label="Sections">
           <a href="#how">How it works</a>
-          <a href="#journeys">Journeys</a>
+          <a href="#habitats">Habitats</a>
           <a href="#privacy">Privacy</a>
           <a href="#worlds">Build a world</a>
           <a href="https://github.com/davidsparrow/vibehabitat">GitHub</a>
@@ -40,8 +40,8 @@
       <div class="hero">
         <div class="wrap">
           <p class="eyebrow">Free and open source · for VS Code</p>
-          <h1>See the world while you code.</h1>
-          <p class="lede">VibeHabitat turns a coding session into a journey. The car drives while you and your coding agents work, and pulls over the moment Claude needs you.</p>
+          <h1>Every IDE deserves <span class="nowrap">a habitat.</span></h1>
+          <p class="lede">Truly enjoy your coding sessions without losing productivity. VibeHabitat surrounds your editor with a living world that keeps pace with you and your coding agents, and calls you back the moment one of them needs you.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/davidsparrow/vibehabitat/releases/latest">Download v0.1</a>
             <a class="btn" href="https://github.com/davidsparrow/vibehabitat">View on GitHub</a>
@@ -56,17 +56,17 @@
               </video>
               <button class="film-toggle" type="button" id="film-toggle" aria-controls="film">Pause</button>
             </div>
-            <figcaption>Recorded in VS Code. Claude Code asks to run a command, so the car pulls into the Bixby Bridge overlook and the bell lights red. Approve it and you drive on. This is the experimental California Coast video tour; v0.1 also ships seven drawn journeys.</figcaption>
+            <figcaption>Recorded in VS Code: the experimental California Coast video tour, a <a href="https://github.com/davidsparrow/vibehabitat/releases/tag/v0.1.0">separate 36 MB download</a>. Claude Code asks to run a command, so the car pulls into the Bixby Bridge overlook and the bell lights red. Approve it and you’re back on the road.</figcaption>
           </figure>
         </div>
       </div>
 
       <section id="how" aria-labelledby="how-title">
         <div class="wrap split">
-          <img src="media/dashboard.jpg" width="1440" height="860" loading="lazy" alt="Dashboard Mode on the drawn California coast at golden hour. The car has stopped, the bell on the mirror is lit red, and a card reads 'Claude has a question. Answer to resume your journey.'" />
+          <img src="media/factory-stop.jpg" width="1440" height="860" loading="lazy" alt="The Widget Factory with its line halted and the wall lamp lit, and a card reading 'Claude has a question. Answer to resume your journey.'" />
           <div>
-            <h2 id="how-title">It pulls over when you're needed</h2>
-            <p class="section-lede">Agents work best with someone watching the road. VibeHabitat stops the car the moment one of them is waiting on you, and says why.</p>
+            <h2 id="how-title">It calls you back when you’re needed</h2>
+            <p class="section-lede">Agents work best with someone keeping an eye on them. The moment one is waiting on you, your habitat pauses and says why: the car pulls over, the factory line halts, the gardeners stop work.</p>
             <ul class="ticks">
               <li><strong>A question</strong> from an agent</li>
               <li><strong>A plan</strong> ready for you to approve</li>
@@ -74,51 +74,67 @@
               <li><strong>An error</strong> that ends a turn, such as a rate limit</li>
               <li><strong>A failing build</strong> left alone</li>
             </ul>
-            <p class="note">The bell on the mirror lights up, and one click takes you to the agent. Claude Code connects through its hooks; Codex and other agents through a small local API.</p>
+            <p class="note">A bell or a lamp lights up, and one click takes you to the agent. Claude Code connects through its hooks; Codex and other agents through a small local API.</p>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="road-title">
+      <section aria-labelledby="pace-title">
         <div class="wrap">
-          <h2 id="road-title">The road follows your work</h2>
-          <p class="section-lede">VibeHabitat listens to what happens in your editor and your agents, never to your code, and turns it into the drive.</p>
-          <div class="cards">
+          <h2 id="pace-title">Your world keeps pace with your work</h2>
+          <p class="section-lede">VibeHabitat listens to what happens in your editor and your agents, never to your code, and turns it into the world around you.</p>
+          <div class="cards cards-2">
             <div class="card">
               <h3>Activity, not keystrokes</h3>
-              <p>Thinking is gentle cruising. Tests run in a tunnel, and the road opens up when they pass. Leave it idle and you park somewhere nice.</p>
+              <p>Busy agents keep your habitat busy. Running tests bring a tunnel on the road and rain in the garden, and open problems show up as warnings, or as pests among the plants. Step away and everything settles.</p>
+            </div>
+            <div class="card">
+              <h3>Back to work in one keystroke</h3>
+              <p><kbd>⌘⌥V</kbd> on a Mac, <kbd>Ctrl+Alt+V</kbd> on Windows and Linux, switches between your habitat and your full editor. Work Mode hides the view and drops rendering to a trickle.</p>
             </div>
             <div class="card">
               <h3>Instruments that mean something</h3>
-              <p>Dials for activity, agents and tool calls. Gauges for the context left, the prompt cache, warnings and uncommitted files. Your open PRs and branches are one tab away.</p>
+              <p>Gauges for activity, agents and tool calls, the context left, the prompt cache, warnings and uncommitted files. Your open PRs and branches are one tab away.</p>
             </div>
             <div class="card">
-              <h3>Arrive somewhere</h3>
-              <p>Set an objective when you leave. Mark it complete and you arrive at sunset, with a stamp in your Passport and a card to share.</p>
+              <h3>Build toward something</h3>
+              <p>Set an objective when you start. Mark it complete and you arrive: a sunset at the end of the road, the harvest carted out of the garden, the last truck leaving the factory. You get a stamp in your Passport and a card to share.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="journeys" aria-labelledby="journeys-title">
+      <section id="habitats" aria-labelledby="habitats-title">
         <div class="wrap">
-          <h2 id="journeys-title">Seven journeys to start with</h2>
-          <p class="section-lede">v0.1 draws its scenery live: the California coast, Tokyo after dark, a Swiss Alpine morning, Tuscany at golden hour, Iceland's south coast, the Scottish Highlands and a clearly labelled Mars colony. Each has its own landmarks, weather and time of day, and plays a little differently every trip.</p>
+          <h2 id="habitats-title">Pick your habitat</h2>
+          <p class="section-lede">v0.1 comes with two worlds that build toward something, seven journeys on Earth and off it, and the Map Drive. Each one has themes to change its look, from flowers in the garden to a dust storm on Mars.</p>
           <div class="gallery">
             <figure>
+              <img src="media/garden-tour.jpg" width="1440" height="860" loading="lazy" alt="The Harvest Garden: six raised beds inside a brick wall, five of them full of vegetables, a gardener at work and a cart by the gate." />
+              <figcaption><strong>Harvest Garden.</strong> Beds fill as you work and rain passes while tests run. The harvest is your finish line.</figcaption>
+            </figure>
+            <figure>
+              <img src="media/factory-tour.jpg" width="1440" height="860" loading="lazy" alt="The Widget Factory: skateboard decks moving along a conveyor between robot arms, from a delivery truck to a shipping truck." />
+              <figcaption><strong>Widget Factory.</strong> Raw stock comes in, finished goods ship out, and every station keeps time with your session.</figcaption>
+            </figure>
+            <figure>
+              <img src="media/mars-tour.jpg" width="1440" height="860" loading="lazy" alt="Driving a rover on Mars along a lit road between orange dunes, past the domes of a colony." />
+              <figcaption><strong>Mars Colony.</strong> A pressurised rover from Jezero Crater to the domes of a fictional colony.</figcaption>
+            </figure>
+            <figure>
+              <img src="media/map-tour.jpg" width="1440" height="860" loading="lazy" alt="The Map Drive: a 3D map of the Monterey coast with the route marked in orange." />
+              <figcaption><strong>Map Drive.</strong> Any of the Earth journeys on the real road, on a 3D map.</figcaption>
+            </figure>
+            <figure>
               <img src="media/tokyo-tour.jpg" width="1440" height="860" loading="lazy" alt="Driving through Tokyo at night in the rain, between towers lit with neon signs." />
-              <figcaption>Tokyo after dark, in Tour Mode</figcaption>
+              <figcaption><strong>Tokyo after dark.</strong> Each journey has its own landmarks, weather and time of day.</figcaption>
             </figure>
             <figure>
-              <img src="media/alps-tour.jpg" width="1440" height="860" loading="lazy" alt="A road through a green Alpine valley past chalets, with mountains ahead." />
-              <figcaption>A Swiss Alpine morning, in Tour Mode</figcaption>
-            </figure>
-            <figure>
-              <img src="media/picker.jpg" width="1440" height="860" loading="lazy" alt="The destination board, titled 'Where do you want to go today?', with a ticket for each journey." />
-              <figcaption>The destination board</figcaption>
+              <img src="media/picker.jpg" width="1440" height="860" loading="lazy" alt="The destination board, titled 'Where do you want to go today?', with a ticket for each habitat." />
+              <figcaption><strong>The destination board.</strong> Every habitat is a ticket.</figcaption>
             </figure>
           </div>
-          <p class="note">Video tours, like the coast drive at the top of this page, are experimental. The Map Drive puts the car on the real road on a 3D map.</p>
+          <p class="note"><strong>Worlds:</strong> Harvest Garden, Widget Factory. <strong>Journeys:</strong> California Coast, Tokyo After Dark, Swiss Alpine Morning, Tuscany Golden Hour, Iceland South Coast, Scottish Highlands, Mars Colony Drive. <strong>Video tours:</strong> experimental, like the coast drive at the top of this page.</p>
         </div>
       </section>
 
@@ -139,7 +155,7 @@
       <section id="worlds" aria-labelledby="worlds-title">
         <div class="wrap">
           <h2 id="worlds-title">Build your own world</h2>
-          <p class="section-lede">A tour is one kind of world. A world is a folder, a manifest and a web page. It runs in a sandbox and hears a redacted snapshot of the session: no file names, no code, no agent words. Two come built in, the Widget Factory and the Harvest Garden.</p>
+          <p class="section-lede">A habitat can be anything you can draw on a web page. A world is a folder, a manifest and a page. It runs in a sandbox and hears a redacted snapshot of the session: no file names, no code, no agent words. The Widget Factory and the Harvest Garden are built this way.</p>
           <div class="cta-row">
             <a class="btn" href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/worlds/build-your-own.md">Build a world guide</a>
             <a class="btn" href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/journey-video-standard.md">Journey Video Standard</a>
@@ -154,7 +170,7 @@
           <ol class="steps">
             <li><strong>Download</strong> <code>vibehabitat-0.1.0.vsix</code> from the <a href="https://github.com/davidsparrow/vibehabitat/releases/latest">latest release</a> on GitHub.</li>
             <li><strong>Install it.</strong> In VS Code, open the Extensions view, choose <strong>…</strong> › <strong>Install from VSIX…</strong> and pick the file. Or run <code>code --install-extension vibehabitat-0.1.0.vsix</code>.</li>
-            <li><strong>Set off.</strong> Run <strong>VibeHabitat: Open Tour</strong> from the Command Palette and choose a destination.</li>
+            <li><strong>Pick a habitat.</strong> Run <strong>VibeHabitat: Open Tour</strong> from the Command Palette and choose where to go.</li>
             <li><strong>Using Claude Code?</strong> Run <strong>VibeHabitat: Copy Claude Code Hook Configuration</strong> and paste it into <code>.claude/settings.json</code>. The hooks need Node.js.</li>
           </ol>
           <p class="note">Stuck, or found a bug? <a href="https://github.com/davidsparrow/vibehabitat/issues">Open an issue on GitHub</a>. For anything private, write to <a href="mailto:hello@vibehabitat.net">hello@vibehabitat.net</a>.</p>

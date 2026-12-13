@@ -97,10 +97,10 @@ export function composeCapture(
   g.textAlign = 'center';
   g.font = '700 22px "Inter", system-ui, sans-serif';
   g.fillStyle = 'rgba(255,255,255,0.92)';
-  g.fillText('V I B E T O U R', W / 2, H - 40);
+  g.fillText('V I B E H A B I T A T', W / 2, H - 40);
   g.font = '400 16px "Inter", system-ui, sans-serif';
   g.fillStyle = 'rgba(255,255,255,0.6)';
-  g.fillText('See the world while you code.', W / 2, H - 16);
+  g.fillText('Every IDE deserves a habitat.', W / 2, H - 16);
   return c;
 }
 
