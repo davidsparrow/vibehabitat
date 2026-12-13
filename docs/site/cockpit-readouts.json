@@ -1,0 +1,1027 @@
+{
+  "about": "VibeHabitat readouts by stable ID. `world`: the fields a pack world hears (worldProtocol.ts; state.* is the render state). `in`: how each habitat shows it on its stage. `places`: where the Cockpit Map numbers it.",
+  "generated": "2026-12-13",
+  "habitats": [
+    {
+      "id": "car",
+      "name": "Car",
+      "note": "The seven drawn journeys. The reference layout: the full dashboard is the HUD."
+    },
+    {
+      "id": "video",
+      "name": "Video tour",
+      "note": "Experimental: driving footage with the car in it. It only cruises or stops."
+    },
+    {
+      "id": "factory",
+      "name": "Widget Factory",
+      "note": "A pack world. The HUD folds to the bell, the badges and the stop pill."
+    },
+    {
+      "id": "garden",
+      "name": "Harvest Garden",
+      "note": "A pack world. The HUD folds to the bell, the badges and the stop pill."
+    }
+  ],
+  "families": [
+    {
+      "id": "attention",
+      "name": "Attention",
+      "note": "What needs you. Every habitat keeps these in view, even with the HUD folded away."
+    },
+    {
+      "id": "motion",
+      "name": "Motion",
+      "note": "How the habitat moves: the car drives, the belt runs, the garden grows."
+    },
+    {
+      "id": "agents",
+      "name": "Agents",
+      "note": "Your coding agents and how hard they work."
+    },
+    {
+      "id": "you",
+      "name": "You",
+      "note": "Your own coding."
+    },
+    {
+      "id": "code",
+      "name": "Code",
+      "note": "The project on disk: problems, changes, runs."
+    },
+    {
+      "id": "repo",
+      "name": "Repository",
+      "note": "GitHub and Git: pull requests and branches."
+    },
+    {
+      "id": "journey",
+      "name": "Journey",
+      "note": "Where the session is going and how far it has come."
+    },
+    {
+      "id": "screen",
+      "name": "This screen",
+      "note": "Read or played by each screen on its own."
+    },
+    {
+      "id": "control",
+      "name": "Controls",
+      "note": "Things you press. They name an action, not a place."
+    }
+  ],
+  "readouts": [
+    {
+      "id": "attention.alerts",
+      "family": "attention",
+      "name": "Alerts",
+      "tells": "What needs you, by kind: a question, a plan, an approval, an agent that stopped, a build left failing, your turn, a PR that needs you. With a colour you give them, changed files, open PRs and branches too. Shown as the loudest colour lit.",
+      "world": [
+        "alerts"
+      ],
+      "worldNote": "The kinds only, never the text.",
+      "setting": "Settings › Alerts: a bell colour per kind (Off, Blue, Orange, Red), on each screen.",
+      "places": [
+        {
+          "screen": "dash",
+          "n": 8,
+          "name": "Alerts bell"
+        },
+        {
+          "screen": "stopped",
+          "n": 1,
+          "name": "Alerts bell"
+        },
+        {
+          "screen": "stopped",
+          "n": 2,
+          "name": "Stop pill"
+        },
+        {
+          "screen": "prs",
+          "n": 4,
+          "name": "Needs you"
+        },
+        {
+          "screen": "alerts",
+          "n": 1,
+          "name": "Alerts tab"
+        },
+        {
+          "screen": "alerts",
+          "n": 2,
+          "name": "Needs you"
+        },
+        {
+          "screen": "tour",
+          "n": 2,
+          "name": "Alerts bell"
+        },
+        {
+          "screen": "garden",
+          "n": 1,
+          "name": "Alerts bell"
+        },
+        {
+          "screen": "garden-stopped",
+          "n": 1,
+          "name": "Alerts bell"
+        },
+        {
+          "screen": "garden-stopped",
+          "n": 2,
+          "name": "Alert badges"
+        },
+        {
+          "screen": "garden-stopped",
+          "n": 3,
+          "name": "Stop pill"
+        }
+      ]
+    },
+    {
+      "id": "attention.stop",
+      "family": "attention",
+      "name": "Stopped for you",
+      "tells": "The car stopped, why, and what resumes the drive. A click goes where you act.",
+      "world": [
+        "motion.stopped",
+        "motion.stopReason",
+        "activity.state",
+        "activity.waitingAsk"
+      ],
+      "worldNote": "That it stopped and the kind of reason, never the words.",
+      "setting": "Your turn: keep driving or pull over (the VS Code setting vibehabitat.yourTurn.pullOver, one per window).",
+      "in": {
+        "car": "Pulls over at a scenic stop or onto the shoulder.",
+        "video": "Dissolves to the stop scene, and back to the drive when you answer.",
+        "factory": "The belt halts; the wall lamp blinks amber while someone waits for you, red when blocked.",
+        "garden": "Nothing grows; the lamp by the gate blinks amber while someone waits for you, red when blocked."
+      },
+      "places": [
+        {
+          "screen": "stopped",
+          "n": 2,
+          "name": "Stop pill"
+        },
+        {
+          "screen": "stopped",
+          "n": 3,
+          "name": "Stop pins"
+        },
+        {
+          "screen": "garden-stopped",
+          "n": 3,
+          "name": "Stop pill"
+        }
+      ]
+    },
+    {
+      "id": "motion.pace",
+      "family": "motion",
+      "name": "Pace",
+      "tells": "How the habitat moves: cruise, an easy pace while you review, gentle, slow, a checkpoint, the final approach, or stopped.",
+      "world": [
+        "state.behavior",
+        "state.targetSpeed",
+        "motion.behavior",
+        "motion.targetSpeed"
+      ],
+      "in": {
+        "car": "The speed of the drive, and the engine and road sound.",
+        "video": "Two speeds only: cruise or stopped.",
+        "factory": "The belt runs at the journey’s speed.",
+        "garden": "The plants sway and grow only while it moves."
+      },
+      "places": [
+        {
+          "screen": "tour",
+          "n": 3,
+          "name": "The view"
+        }
+      ]
+    },
+    {
+      "id": "motion.gear",
+      "family": "motion",
+      "name": "Gear",
+      "tells": "The kind of moment: *P* stopped, *R* reviewing a diff, *N* thinking, *D* coding or an agent at work.",
+      "world": [
+        "activity.gear",
+        "activity.state"
+      ],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 19,
+          "name": "Gear"
+        },
+        {
+          "screen": "stopped",
+          "n": 4,
+          "name": "Gear"
+        }
+      ]
+    },
+    {
+      "id": "agents.working",
+      "family": "agents",
+      "name": "Agents at work",
+      "tells": "How many agents are at work now: your agent and the sub-agents it starts, until each reports back.",
+      "world": [
+        "activity.agentsWorking",
+        "activity.agentActivity",
+        "agents.working"
+      ],
+      "in": {
+        "factory": "The assembly arms work.",
+        "garden": "Gardeners come out, one per agent, and tend the bed that is growing."
+      },
+      "places": [
+        {
+          "screen": "dash",
+          "n": 10,
+          "name": "Agents"
+        },
+        {
+          "screen": "garden",
+          "n": 3,
+          "name": "Beds"
+        }
+      ]
+    },
+    {
+      "id": "agents.tools",
+      "family": "agents",
+      "name": "Tool calls",
+      "tells": "Tool calls and commands started in the last minute.",
+      "world": [
+        "activity.toolCalls"
+      ],
+      "in": {
+        "factory": "Sparks fly at the arms.",
+        "garden": "The kneeling gardeners water."
+      },
+      "places": [
+        {
+          "screen": "dash",
+          "n": 11,
+          "name": "Tools"
+        },
+        {
+          "screen": "garden",
+          "n": 3,
+          "name": "Beds"
+        }
+      ]
+    },
+    {
+      "id": "agents.context",
+      "family": "agents",
+      "name": "Context left",
+      "tells": "How much of the agent's context window is left, and a refuel sweep while it compacts.",
+      "world": [
+        "activity.context",
+        "activity.compacting"
+      ],
+      "setting": "Settings › Display: show or hide it, on each screen.",
+      "places": [
+        {
+          "screen": "dash",
+          "n": 13,
+          "name": "Context"
+        }
+      ]
+    },
+    {
+      "id": "agents.cache",
+      "family": "agents",
+      "name": "Prompt cache",
+      "tells": "The share of Claude's input read from its prompt cache, and the minutes until the cache goes cold.",
+      "world": [],
+      "setting": "Settings › Display: the two thresholds (50%, 15 min), on each screen.",
+      "places": [
+        {
+          "screen": "dash",
+          "n": 18,
+          "name": "Prompt cache"
+        }
+      ]
+    },
+    {
+      "id": "agents.crew",
+      "family": "agents",
+      "name": "Crew",
+      "tells": "Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits.",
+      "world": [
+        "agents.waiting",
+        "agents.blocked",
+        "agents.total"
+      ],
+      "worldNote": "Counts by status only. Names and words stay on the HUD.",
+      "places": [
+        {
+          "screen": "radio-fm",
+          "n": 1,
+          "name": "Band: FM and CB"
+        },
+        {
+          "screen": "radio-cb",
+          "n": 1,
+          "name": "CB band"
+        },
+        {
+          "screen": "radio-cb",
+          "n": 2,
+          "name": "Agent"
+        },
+        {
+          "screen": "work",
+          "n": 4,
+          "name": "Agents"
+        }
+      ]
+    },
+    {
+      "id": "you.activity",
+      "family": "you",
+      "name": "Your activity",
+      "tells": "How busy your own coding is: edits, saves, moving around and focus. Reads 0 while stopped.",
+      "world": [
+        "activity.devActivity"
+      ],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 9,
+          "name": "Activity"
+        }
+      ]
+    },
+    {
+      "id": "code.issues",
+      "family": "code",
+      "name": "Issues",
+      "tells": "Errors and warnings in Problems, and failing checks: here, or the CI and deployment of your branch’s PR.",
+      "world": [
+        "diagnostics.errors",
+        "diagnostics.warnings",
+        "activity.errorIntensity",
+        "activity.warning"
+      ],
+      "worldNote": "Counts only, never the messages.",
+      "in": {
+        "factory": "A bad part drops into the reject chute.",
+        "garden": "Pests sit on the plants, and fly off when the problems clear."
+      },
+      "places": [
+        {
+          "screen": "dash",
+          "n": 14,
+          "name": "Issues"
+        },
+        {
+          "screen": "work",
+          "n": 3,
+          "name": "Problems"
+        },
+        {
+          "screen": "garden",
+          "n": 3,
+          "name": "Beds"
+        }
+      ]
+    },
+    {
+      "id": "code.runs",
+      "family": "code",
+      "name": "Runs",
+      "tells": "Commands running now, and the last test, build and lint results.",
+      "world": [
+        "results.test",
+        "results.build",
+        "results.lint",
+        "activity.state"
+      ],
+      "worldNote": "Pass or fail, and that a check is running (*VERIFYING*). Never the command.",
+      "in": {
+        "car": "A checkpoint: a tunnel, rock gallery or long straight is staged ahead.",
+        "factory": "The scanner sweeps the line.",
+        "garden": "A shower passes over the beds."
+      },
+      "places": [
+        {
+          "screen": "console",
+          "n": 1,
+          "name": "Running"
+        },
+        {
+          "screen": "console",
+          "n": 2,
+          "name": "Last results"
+        },
+        {
+          "screen": "work",
+          "n": 5,
+          "name": "Terminal"
+        }
+      ]
+    },
+    {
+      "id": "code.changes",
+      "family": "code",
+      "name": "Changes",
+      "tells": "How many files are changed and not committed, and commits to push.",
+      "world": [],
+      "setting": "Settings › Display: show or hide it. Settings › Alerts: a bell colour for changed files.",
+      "places": [
+        {
+          "screen": "dash",
+          "n": 15,
+          "name": "Changes"
+        },
+        {
+          "screen": "alerts",
+          "n": 4,
+          "name": "Changed"
+        },
+        {
+          "screen": "work",
+          "n": 2,
+          "name": "Explorer"
+        }
+      ]
+    },
+    {
+      "id": "code.files",
+      "family": "code",
+      "name": "Files",
+      "tells": "The file you are in, and the changed files by name. Names are hidden in Streaming Mode.",
+      "world": [],
+      "places": [
+        {
+          "screen": "alerts",
+          "n": 3,
+          "name": "Editing"
+        },
+        {
+          "screen": "alerts",
+          "n": 4,
+          "name": "Changed"
+        },
+        {
+          "screen": "work",
+          "n": 2,
+          "name": "Explorer"
+        }
+      ]
+    },
+    {
+      "id": "code.recent",
+      "family": "code",
+      "name": "Recent",
+      "tells": "The last eight events: saves, results, commits, branch switches, your agents’ questions and finishes, PRs opened.",
+      "world": [],
+      "places": [
+        {
+          "screen": "console",
+          "n": 3,
+          "name": "Recent"
+        }
+      ]
+    },
+    {
+      "id": "repo.prs",
+      "family": "repo",
+      "name": "Pull requests",
+      "tells": "The open pull requests once you connect GitHub: CI, review, conflicts, and the ones that need you.",
+      "world": [],
+      "worldNote": "Heard only as the *pr* kind in `alerts`.",
+      "setting": "Settings › Alerts: a bell colour for PRs that need you, and for open PRs.",
+      "places": [
+        {
+          "screen": "prs",
+          "n": 1,
+          "name": "PRs tab"
+        },
+        {
+          "screen": "prs",
+          "n": 2,
+          "name": "On your branch"
+        },
+        {
+          "screen": "prs",
+          "n": 3,
+          "name": "CI"
+        },
+        {
+          "screen": "prs",
+          "n": 4,
+          "name": "Needs you"
+        },
+        {
+          "screen": "prs",
+          "n": 5,
+          "name": "Pull request"
+        },
+        {
+          "screen": "alerts-repo",
+          "n": 1,
+          "name": "Open PRs"
+        }
+      ]
+    },
+    {
+      "id": "repo.branches",
+      "family": "repo",
+      "name": "Branches",
+      "tells": "The branch checked out and each branch with commits main lacks, with how far behind and ahead.",
+      "world": [],
+      "setting": "Settings › Alerts: a bell colour for branches (Off to start).",
+      "places": [
+        {
+          "screen": "alerts-repo",
+          "n": 2,
+          "name": "Your branch"
+        },
+        {
+          "screen": "alerts-repo",
+          "n": 3,
+          "name": "Branch ahead of main"
+        },
+        {
+          "screen": "work",
+          "n": 2,
+          "name": "Explorer"
+        }
+      ]
+    },
+    {
+      "id": "journey.progress",
+      "family": "journey",
+      "name": "Progress",
+      "tells": "How far along the journey is, and the arrival.",
+      "world": [
+        "state.progress",
+        "journey.progress",
+        "journey.phase"
+      ],
+      "in": {
+        "car": "The road goes by; the arrival scene at 100%.",
+        "video": "The arrival clip.",
+        "factory": "The truck fills, and pulls out on arrival.",
+        "garden": "The beds fill bed by bed, seed to fruit; the harvest fills the baskets and rolls the cart out."
+      },
+      "places": [
+        {
+          "screen": "dash",
+          "n": 16,
+          "name": "Journey"
+        },
+        {
+          "screen": "nav",
+          "n": 1,
+          "name": "Route map"
+        },
+        {
+          "screen": "nav",
+          "n": 5,
+          "name": "Trip and progress"
+        },
+        {
+          "screen": "work",
+          "n": 6,
+          "name": "Journey"
+        },
+        {
+          "screen": "garden",
+          "n": 3,
+          "name": "Beds"
+        },
+        {
+          "screen": "garden",
+          "n": 4,
+          "name": "Baskets and cart"
+        }
+      ]
+    },
+    {
+      "id": "journey.place",
+      "family": "journey",
+      "name": "Place",
+      "tells": "The route with its towns and scenic stops, where you are, and the light and weather.",
+      "world": [
+        "journey.scene",
+        "journey.timeOfDay",
+        "journey.weather",
+        "state.timeOfDay",
+        "state.weather",
+        "state.variantId"
+      ],
+      "worldNote": "The scene kind, light, weather and theme; town names stay on the HUD.",
+      "in": {
+        "car": "The landscape, the time of day and the weather.",
+        "video": "The footage.",
+        "factory": "The sky in the windows; the theme picks what the line makes.",
+        "garden": "The sky; the theme picks vegetables, flowers, an orchard or a night garden."
+      },
+      "places": [
+        {
+          "screen": "nav",
+          "n": 1,
+          "name": "Route map"
+        },
+        {
+          "screen": "nav",
+          "n": 2,
+          "name": "Scenic stops"
+        },
+        {
+          "screen": "nav",
+          "n": 3,
+          "name": "Route"
+        },
+        {
+          "screen": "nav",
+          "n": 4,
+          "name": "Where you are"
+        },
+        {
+          "screen": "tour",
+          "n": 3,
+          "name": "The view"
+        },
+        {
+          "screen": "work",
+          "n": 6,
+          "name": "Journey"
+        }
+      ]
+    },
+    {
+      "id": "journey.objective",
+      "family": "journey",
+      "name": "Objective",
+      "tells": "What you said you would get done, on your ticket.",
+      "world": [],
+      "places": [
+        {
+          "screen": "nav",
+          "n": 6,
+          "name": "Objective"
+        }
+      ]
+    },
+    {
+      "id": "journey.trip",
+      "family": "journey",
+      "name": "Trip log",
+      "tells": "This journey's numbers: coding time, time on the road, sessions, files touched, test runs passed, commits, agent time.",
+      "world": [
+        "journey.productiveMs",
+        "journey.travelMs"
+      ],
+      "worldNote": "Time worked and time travelled only.",
+      "places": [
+        {
+          "screen": "trip",
+          "n": 1,
+          "name": "Coding time"
+        },
+        {
+          "screen": "trip",
+          "n": 2,
+          "name": "Time on the road"
+        },
+        {
+          "screen": "trip",
+          "n": 3,
+          "name": "Sessions"
+        },
+        {
+          "screen": "trip",
+          "n": 4,
+          "name": "Files touched"
+        },
+        {
+          "screen": "trip",
+          "n": 5,
+          "name": "Test runs passed"
+        },
+        {
+          "screen": "trip",
+          "n": 6,
+          "name": "Commits"
+        },
+        {
+          "screen": "trip",
+          "n": 7,
+          "name": "Agent time"
+        }
+      ]
+    },
+    {
+      "id": "screen.battery",
+      "family": "screen",
+      "name": "Battery",
+      "tells": "This computer's battery, where the browser reports one.",
+      "world": [],
+      "setting": "Settings › Display: show or hide it.",
+      "places": [
+        {
+          "screen": "dash",
+          "n": 17,
+          "name": "Battery"
+        }
+      ]
+    },
+    {
+      "id": "screen.radio",
+      "family": "screen",
+      "name": "Radio",
+      "tells": "Internet radio on FM, played through VibeHabitat’s local server; the CB band is the crew.",
+      "world": [],
+      "setting": "Its own power and volume; Settings › Sound for the equalizer lights.",
+      "places": [
+        {
+          "screen": "radio-fm",
+          "n": 1,
+          "name": "Band: FM and CB"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 2,
+          "name": "Equalizer lights"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 3,
+          "name": "LIVE"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 4,
+          "name": "Station"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 5,
+          "name": "Song"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 6,
+          "name": "Stream"
+        },
+        {
+          "screen": "radio-fm-local",
+          "n": 1,
+          "name": "Local stations"
+        },
+        {
+          "screen": "radio-fm-search",
+          "n": 2,
+          "name": "SomaFM channels"
+        }
+      ]
+    },
+    {
+      "id": "control.mode",
+      "family": "control",
+      "name": "Display mode",
+      "tells": "Tour, Dash or Work. Keys `T` `D` `W`.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 1,
+          "name": "Display mode"
+        },
+        {
+          "screen": "work",
+          "n": 1,
+          "name": "Back to the view"
+        }
+      ]
+    },
+    {
+      "id": "control.topbar",
+      "family": "control",
+      "name": "Top bar",
+      "tells": "The six buttons: display mode, destinations, passport, capture, sound and settings.",
+      "world": [],
+      "places": [
+        {
+          "screen": "tour",
+          "n": 1,
+          "name": "Top bar"
+        }
+      ]
+    },
+    {
+      "id": "control.destinations",
+      "family": "control",
+      "name": "Destinations",
+      "tells": "Pick or change a journey. Key `G`.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 2,
+          "name": "Destinations"
+        }
+      ]
+    },
+    {
+      "id": "control.passport",
+      "family": "control",
+      "name": "Passport",
+      "tells": "Your trips, stamps and travel memories. Key `P`.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 3,
+          "name": "Passport"
+        }
+      ]
+    },
+    {
+      "id": "control.capture",
+      "family": "control",
+      "name": "Capture",
+      "tells": "Saves a picture of the habitat, private details left out. Key `C`.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 4,
+          "name": "Capture my workplace"
+        }
+      ]
+    },
+    {
+      "id": "control.sound",
+      "family": "control",
+      "name": "Sound",
+      "tells": "The habitat's sound on or off. Key `M`.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 5,
+          "name": "Sound"
+        }
+      ]
+    },
+    {
+      "id": "control.settings",
+      "family": "control",
+      "name": "Settings",
+      "tells": "This screen's settings. Key `S`; `?` lists every key.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 6,
+          "name": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "control.screens",
+      "family": "control",
+      "name": "Screen tabs",
+      "tells": "Nav, Radio, PRs, Trip, Console and Alerts.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 12,
+          "name": "Screen tabs"
+        },
+        {
+          "screen": "prs",
+          "n": 1,
+          "name": "PRs tab"
+        },
+        {
+          "screen": "alerts",
+          "n": 1,
+          "name": "Alerts tab"
+        }
+      ]
+    },
+    {
+      "id": "control.hud",
+      "family": "control",
+      "name": "Fold the HUD",
+      "tells": "Folds the dashboard away over a pack world, leaving the bell, the badges and the stop pill; unfolds it again.",
+      "world": [],
+      "places": [
+        {
+          "screen": "garden",
+          "n": 2,
+          "name": "Fold the HUD"
+        },
+        {
+          "screen": "garden-stopped",
+          "n": 4,
+          "name": "Fold the HUD"
+        }
+      ]
+    },
+    {
+      "id": "control.arrive",
+      "family": "control",
+      "name": "Arrive",
+      "tells": "Marks the objective done: the final approach, then the arrival. Key `A`.",
+      "world": [],
+      "places": [
+        {
+          "screen": "nav",
+          "n": 7,
+          "name": "Arrive"
+        }
+      ]
+    },
+    {
+      "id": "control.docs",
+      "family": "control",
+      "name": "Project docs",
+      "tells": "Your project's README, CONTRIBUTING, CHANGELOG and docs/, opened in the editor.",
+      "world": [],
+      "places": [
+        {
+          "screen": "dash",
+          "n": 20,
+          "name": "Glovebox"
+        }
+      ]
+    },
+    {
+      "id": "control.radio",
+      "family": "control",
+      "name": "Radio controls",
+      "tells": "Power, play, presets, tuning, volume and tone.",
+      "world": [],
+      "places": [
+        {
+          "screen": "radio-fm",
+          "n": 7,
+          "name": "Power"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 8,
+          "name": "Previous preset"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 9,
+          "name": "Play / stop"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 10,
+          "name": "Next preset"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 11,
+          "name": "Volume"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 12,
+          "name": "Presets 1–6"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 13,
+          "name": "SET"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 14,
+          "name": "Tone"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 15,
+          "name": "Surround"
+        },
+        {
+          "screen": "radio-fm",
+          "n": 16,
+          "name": "ST MIX"
+        },
+        {
+          "screen": "radio-fm-search",
+          "n": 1,
+          "name": "Search"
+        }
+      ]
+    }
+  ]
+}

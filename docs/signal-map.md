@@ -4,7 +4,7 @@ Every signal VibeHabitat listens to, the moment it turns into, and what that mom
 
 `test/docs.test.ts` keeps this page in step with the code: it fails if a moment or a timing here no longer matches. Captions use the California Coast journey as an example.
 
-To see where each object is, the [Cockpit Map](site/vibehabitat-cockpit-map.html) has a numbered picture of every screen, with what feeds each control and what a click or a key does.
+To see where each object is, the [Cockpit Map](site/vibehabitat-cockpit-map.html) has a numbered picture of every screen, with what feeds each control, what a click or a key does, and the stable readout ID it shows (`agents.working`, `attention.stop`…), the same in every habitat.
 
 ## The path of a signal
 

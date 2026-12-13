@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Makes the Cockpit Map: sets each dashboard state, numbers its controls, takes a
-// screenshot, and writes docs/site/vibehabitat-cockpit-map.html with a key under each picture.
+// screenshot, and writes docs/site/vibehabitat-cockpit-map.html with a key under each picture,
+// and docs/site/cockpit-readouts.json: every readout ID and where the car shows it.
 //
 //   npm run cockpit-map                 # builds first, then this script
 //   node tools/cockpit-map/capture.mjs [--fragment <file>] [--no-radio] [--only <id,id>]
@@ -15,11 +16,15 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { renderPage } from './page.mjs';
+import { FAMILIES, HABITATS, IDS, READOUTS } from './readouts.mjs';
 import { STATES } from './states.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const IMG_DIR = join(ROOT, 'docs/site/images/controls');
 const PAGE = join(ROOT, 'docs/site/vibehabitat-cockpit-map.html');
+const CATALOGUE = join(ROOT, 'docs/site/cockpit-readouts.json');
+/** The size pack worlds draw at; each scales its drawing to cover its frame. */
+const WORLD = { width: 1600, height: 900 };
 const VIEW = { width: 1280, height: 760 };
 /** Close-ups of the screen: a taller window gives the dash, and so the screen, its full height. */
 const CLOSE_VIEW = { width: 1280, height: 980 };
@@ -85,15 +90,27 @@ async function startCompanion() {
  * Draws a numbered badge and a thin outline on each control that is on screen, in
  * key order. A control counts as on screen when most of it shows inside every
  * scrolling or clipping box around it; the rest are left out of the key, with a
- * warning. Selectors are plain CSS.
+ * warning. Selectors are plain CSS. An item with `world: [x, y, w, h]` is a place in
+ * a pack world's drawing instead, in its 1600 × 900 units, scaled to cover the frame.
  */
 async function mark(page, items, close) {
-  const rects = await page.evaluate((sels) => {
+  const rects = await page.evaluate(({ targets, world }) => {
     const shown = (el) => {
       const cs = getComputedStyle(el);
       return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05;
     };
-    return sels.map((sel) => {
+    return targets.map(({ sel, box }) => {
+      if (box) {
+        const f = document.querySelector('.world-frame')?.getBoundingClientRect();
+        if (!f) return null;
+        const k = Math.max(f.width / world.width, f.height / world.height);
+        const ox = f.left + (f.width - world.width * k) / 2;
+        const oy = f.top + (f.height - world.height * k) / 2;
+        const [x1, y1] = [Math.max(f.left, 0, ox + box[0] * k), Math.max(f.top, 0, oy + box[1] * k)];
+        const [x2, y2] = [Math.min(f.right, innerWidth, ox + (box[0] + box[2]) * k), Math.min(f.bottom, innerHeight, oy + (box[1] + box[3]) * k)];
+        const [w, h] = [x2 - x1, y2 - y1];
+        return w * h < 0.5 * box[2] * box[3] * k * k ? null : { x: x1, y: y1, width: w, height: h };
+      }
       const el = document.querySelector(sel);
       if (!el || !shown(el)) return null;
       const r = el.getBoundingClientRect();
@@ -113,11 +130,11 @@ async function mark(page, items, close) {
       if (w < 4 || h < 4 || (w * h < 0.3 * r.width * r.height && (w < 48 || h < 48))) return null;
       return { x: x1, y: y1, width: w, height: h };
     });
-  }, items.map((i) => i.sel));
+  }, { targets: items.map((i) => ({ sel: i.sel, box: i.world })), world: WORLD });
   const found = [];
   items.forEach((item, i) => {
     if (rects[i]) found.push({ ...item, box: rects[i] });
-    else console.warn(`  not on screen, left out: ${item.name} (${item.sel})`);
+    else console.warn(`  not on screen, left out: ${item.name} (${item.sel ?? `world ${item.world.join(' ')}`})`);
   });
   await page.evaluate(
     ({ boxes, view, close }) => {
@@ -233,8 +250,8 @@ async function main() {
       await state.init?.(page);
       await page.goto(state.needs === 'companion' ? companion.url : `${demo.url}${state.query ?? '?fresh&autopilot=0'}`);
       await state.setup(page);
-      // The real coast behind the glass, not the low-poly scene the demo draws.
-      await page.addStyleTag({ content: `.scene-canvas,.scene-fallback{visibility:hidden}.scene{background:#05070c url("${BACKDROP}") center / cover no-repeat}` });
+      // The real coast behind the glass, not the low-poly scene the demo draws. A habitat keeps its own stage.
+      if (state.scene !== 'world') await page.addStyleTag({ content: `.scene-canvas,.scene-fallback{visibility:hidden}.scene{background:#05070c url("${BACKDROP}") center / cover no-repeat}` });
       // The demo's own pill and panel aren't part of the product, and a click leaves a focus ring.
       await page.evaluate(() => {
         for (const el of document.querySelectorAll('.demo-panel, .demo-pill')) el.style.display = 'none';
@@ -269,10 +286,37 @@ async function main() {
   const generated = new Date().toISOString().slice(0, 10);
   writeFileSync(PAGE, renderPage(done, { generated, wrap: true }));
   console.log(`wrote ${PAGE}`);
+  writeFileSync(CATALOGUE, `${JSON.stringify(catalogue(done, generated), null, 2)}\n`);
+  console.log(`wrote ${CATALOGUE}`);
   const fragment = value('--fragment');
   if (fragment) {
     writeFileSync(fragment, renderPage(done, { generated, wrap: false }));
     console.log(`wrote ${fragment}`);
+  }
+}
+
+/** The readouts as data: each with the fields a world hears and every numbered place the car (or a habitat) shows it. */
+function catalogue(done, generated) {
+  const places = new Map([...IDS].map((id) => [id, []]));
+  for (const state of done) {
+    state.items.forEach((item, i) => {
+      for (const id of item.ids ?? []) places.get(id).push({ screen: state.id, n: i + 1, name: item.name });
+    });
+  }
+  return {
+    about: 'VibeHabitat readouts by stable ID. `world`: the fields a pack world hears (worldProtocol.ts; state.* is the render state). `in`: how each habitat shows it on its stage. `places`: where the Cockpit Map numbers it.',
+    generated,
+    habitats: HABITATS,
+    families: FAMILIES,
+    readouts: READOUTS.map((r) => ({ ...r, places: places.get(r.id) })),
+  };
+}
+
+/** Every ID a control is tagged with must be in readouts.mjs. */
+for (const state of STATES) {
+  for (const item of state.items) {
+    for (const id of item.ids ?? []) if (!IDS.has(id)) throw new Error(`${state.id} › ${item.name}: no readout ${id} in readouts.mjs`);
+    if (!item.ids) throw new Error(`${state.id} › ${item.name}: no ids (use [] for a part of the car with nothing to read)`);
   }
 }
 

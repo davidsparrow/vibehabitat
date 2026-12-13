@@ -52,9 +52,42 @@ ol.key li{display:grid;grid-template-columns:30px minmax(0,1.1fr) minmax(0,1.5fr
 kbd{font-family:var(--mono);font-size:.8em;background:var(--chip);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
 em{font-style:italic}
 footer{border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:.92rem;max-width:68ch;display:flex;flex-direction:column;gap:8px}
-footer a{color:var(--amber)}
+footer a,.intro a,.way a{color:var(--amber)}
 code{font-family:var(--mono);font-size:.85em}
+/* Readout IDs: one chip per ID, linking to the index. */
+.ids{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chip{font-family:var(--mono);font-size:.7rem;font-weight:500;line-height:1.5;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:4px;padding:0 6px;text-decoration:none;white-space:nowrap}
+a.chip:hover,a.chip:focus-visible{border-color:var(--amber);color:var(--amber);outline:none}
+.chip.none{color:var(--mute);font-style:italic;font-family:var(--body)}
+ol.key li:target,.ro:target{background:color-mix(in srgb,var(--amber) 12%,transparent)}
+h3{font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:.04em;margin:14px 0 0}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.way{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.way b{font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.way p{margin:0;font-size:.95rem}
+.family{display:flex;flex-direction:column;gap:0}
+.family .note{margin:2px 0 8px;color:var(--mute);font-size:.92rem}
+.ro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.3fr);gap:6px 18px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem;scroll-margin-top:16px}
+.ro:last-child{border-bottom:1px solid var(--line)}
+.ro .id code{font-size:.8rem;color:var(--amber);font-weight:500;word-break:break-word}
+.ro .what b{display:block}
+.ro .lbl{display:block;font-family:var(--display);font-weight:600;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.ro .places a{color:var(--fg);text-decoration:none;border-bottom:1px dotted var(--mute);white-space:nowrap}
+.ro .places a:hover{color:var(--amber);border-color:var(--amber)}
+.ro .hud{color:var(--mute)}
+.ro .set{display:block;margin-top:4px;color:var(--mute)}
+.rules{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.rosetta{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+table.rosetta th,table.rosetta td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+table.rosetta thead th{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--panel)}
+table.rosetta thead th small{display:block;text-transform:none;letter-spacing:0;font-family:var(--body);font-weight:400;font-size:.74rem;line-height:1.3;margin-top:2px}
+table.rosetta tbody th{font-weight:600;white-space:nowrap}
+table.rosetta tbody th a{display:block;margin-top:3px}
+table.rosetta td.no{color:var(--mute)}
+table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
 @media (max-width:720px){
+  .ro{grid-template-columns:minmax(0,1fr)}
   .head{display:none}
   ol.key li{grid-template-columns:30px minmax(0,1fr)}
   .f,.k{grid-column:2}
@@ -67,10 +100,17 @@ code{font-family:var(--mono);font-size:.85em}
   <header>
     <div class="brand">VibeHabitat</div>
     <h1>Cockpit Map</h1>
-    <p class="lede">Every control on the dashboard, screen by screen. The numbers on each picture match its key: what feeds the control, and what a click or a key does.</p>
-    <div class="meta"><span>Made 2026-10-23</span><span>1280 × 760, 2× pixels</span><span>Re-make: npm run cockpit-map</span></div>
+    <p class="lede">Every readout and control in VibeHabitat, with a stable ID, what feeds it, and where each habitat shows it. The car's dashboard is the reference layout: the numbers on each picture match its key, and every key row carries the IDs it shows.</p>
+    <div class="meta"><span>Made 2026-12-13</span><span>35 IDs</span><span>1280 × 760, 2× pixels</span><span>Re-make: npm run cockpit-map</span></div>
   </header>
-  <nav aria-label="Screens">
+  <div class="ways">
+    <div class="way"><b>By picture</b><p>Each screen below has its controls numbered. The key says what feeds each one, what a click or a key does, and its IDs.</p></div>
+    <div class="way"><b>By ID</b><p><code>agents.working</code> is the Agents dial in the car and the gardeners in the Garden. The <a href="#index">index</a> lists every place an ID shows.</p></div>
+    <div class="way"><b>Across habitats</b><p>How the car, the video tour, the Factory and the Garden each show the same readout, and the <a href="#habitats">rules</a> every habitat keeps.</p></div>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#index">Index</a>
+    <a href="#habitats">Habitats</a>
     <a href="#dash">Dashboard</a>
     <a href="#stopped">Stopped</a>
     <a href="#nav">Nav</a>
@@ -85,7 +125,289 @@ code{font-family:var(--mono);font-size:.85em}
     <a href="#alerts-repo">Alerts: PRs, branches</a>
     <a href="#tour">Tour mode</a>
     <a href="#work">Work mode</a>
+    <a href="#garden">Harvest Garden</a>
+    <a href="#garden-stopped">Garden, stopped</a>
   </nav>
+  <section id="index">
+    <div class="eyebrow">Index</div>
+    <h2>Every readout and control by ID</h2>
+    <p class="intro">An ID names the information, not the widget, so it stays the same in every habitat and every layout. Each row links to every numbered place it shows on the pictures below, and says what a pack world hears of it. The <a href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/signal-map.md">Signal Map</a> has the signals behind each one.</p>
+    <div class="family">
+      <h3>Attention</h3>
+      <p class="note">What needs you. Every habitat keeps these in view, even with the HUD folded away.</p>
+      <div class="ro" id="ro-attention.alerts">
+        <div class="id"><code>attention.alerts</code></div>
+        <div class="what"><b>Alerts</b>What needs you, by kind: a question, a plan, an approval, an agent that stopped, a build left failing, your turn, a PR that needs you. With a colour you give them, changed files, open PRs and branches too. Shown as the loudest colour lit.<span class="set">Settings › Alerts: a bell colour per kind (Off, Blue, Orange, Red), on each screen.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-8">Dashboard 8</a>, <a href="#stopped-1">Stopped 1</a>, <a href="#stopped-2">Stopped 2</a>, <a href="#prs-4">PRs 4</a>, <a href="#alerts-1">Alerts 1</a>, <a href="#alerts-2">Alerts 2</a>, <a href="#tour-2">Tour mode 2</a>, <a href="#garden-1">Harvest Garden 1</a>, <a href="#garden-stopped-1">Garden, stopped 1</a>, <a href="#garden-stopped-2">Garden, stopped 2</a>, <a href="#garden-stopped-3">Garden, stopped 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>alerts</code><span class="set">The kinds only, never the text.</span></div>
+      </div>
+      <div class="ro" id="ro-attention.stop">
+        <div class="id"><code>attention.stop</code></div>
+        <div class="what"><b>Stopped for you</b>The car stopped, why, and what resumes the drive. A click goes where you act.<span class="set">Your turn: keep driving or pull over (the VS Code setting vibehabitat.yourTurn.pullOver, one per window).</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#stopped-2">Stopped 2</a>, <a href="#stopped-3">Stopped 3</a>, <a href="#garden-stopped-3">Garden, stopped 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>motion.stopped</code> <code>motion.stopReason</code> <code>activity.state</code> <code>activity.waitingAsk</code><span class="set">That it stopped and the kind of reason, never the words.</span></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>Motion</h3>
+      <p class="note">How the habitat moves: the car drives, the belt runs, the garden grows.</p>
+      <div class="ro" id="ro-motion.pace">
+        <div class="id"><code>motion.pace</code></div>
+        <div class="what"><b>Pace</b>How the habitat moves: cruise, an easy pace while you review, gentle, slow, a checkpoint, the final approach, or stopped.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#tour-3">Tour mode 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>state.behavior</code> <code>state.targetSpeed</code> <code>motion.behavior</code> <code>motion.targetSpeed</code></div>
+      </div>
+      <div class="ro" id="ro-motion.gear">
+        <div class="id"><code>motion.gear</code></div>
+        <div class="what"><b>Gear</b>The kind of moment: <em>P</em> stopped, <em>R</em> reviewing a diff, <em>N</em> thinking, <em>D</em> coding or an agent at work.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-19">Dashboard 19</a>, <a href="#stopped-4">Stopped 4</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.gear</code> <code>activity.state</code></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>Agents</h3>
+      <p class="note">Your coding agents and how hard they work.</p>
+      <div class="ro" id="ro-agents.working">
+        <div class="id"><code>agents.working</code></div>
+        <div class="what"><b>Agents at work</b>How many agents are at work now: your agent and the sub-agents it starts, until each reports back.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-10">Dashboard 10</a>, <a href="#garden-3">Harvest Garden 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.agentsWorking</code> <code>activity.agentActivity</code> <code>agents.working</code></div>
+      </div>
+      <div class="ro" id="ro-agents.tools">
+        <div class="id"><code>agents.tools</code></div>
+        <div class="what"><b>Tool calls</b>Tool calls and commands started in the last minute.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-11">Dashboard 11</a>, <a href="#garden-3">Harvest Garden 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.toolCalls</code></div>
+      </div>
+      <div class="ro" id="ro-agents.context">
+        <div class="id"><code>agents.context</code></div>
+        <div class="what"><b>Context left</b>How much of the agent's context window is left, and a refuel sweep while it compacts.<span class="set">Settings › Display: show or hide it, on each screen.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-13">Dashboard 13</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.context</code> <code>activity.compacting</code></div>
+      </div>
+      <div class="ro" id="ro-agents.cache">
+        <div class="id"><code>agents.cache</code></div>
+        <div class="what"><b>Prompt cache</b>The share of Claude's input read from its prompt cache, and the minutes until the cache goes cold.<span class="set">Settings › Display: the two thresholds (50%, 15 min), on each screen.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-18">Dashboard 18</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-agents.crew">
+        <div class="id"><code>agents.crew</code></div>
+        <div class="what"><b>Crew</b>Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#radio-fm-1">Radio FM 1</a>, <a href="#radio-cb-1">Radio CB 1</a>, <a href="#radio-cb-2">Radio CB 2</a>, <a href="#work-4">Work mode 4</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>agents.waiting</code> <code>agents.blocked</code> <code>agents.total</code><span class="set">Counts by status only. Names and words stay on the HUD.</span></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>You</h3>
+      <p class="note">Your own coding.</p>
+      <div class="ro" id="ro-you.activity">
+        <div class="id"><code>you.activity</code></div>
+        <div class="what"><b>Your activity</b>How busy your own coding is: edits, saves, moving around and focus. Reads 0 while stopped.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-9">Dashboard 9</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.devActivity</code></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>Code</h3>
+      <p class="note">The project on disk: problems, changes, runs.</p>
+      <div class="ro" id="ro-code.issues">
+        <div class="id"><code>code.issues</code></div>
+        <div class="what"><b>Issues</b>Errors and warnings in Problems, and failing checks: here, or the CI and deployment of your branch’s PR.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-14">Dashboard 14</a>, <a href="#work-3">Work mode 3</a>, <a href="#garden-3">Harvest Garden 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>diagnostics.errors</code> <code>diagnostics.warnings</code> <code>activity.errorIntensity</code> <code>activity.warning</code><span class="set">Counts only, never the messages.</span></div>
+      </div>
+      <div class="ro" id="ro-code.runs">
+        <div class="id"><code>code.runs</code></div>
+        <div class="what"><b>Runs</b>Commands running now, and the last test, build and lint results.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#console-1">Console 1</a>, <a href="#console-2">Console 2</a>, <a href="#work-5">Work mode 5</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>results.test</code> <code>results.build</code> <code>results.lint</code> <code>activity.state</code><span class="set">Pass or fail, and that a check is running (<em>VERIFYING</em>). Never the command.</span></div>
+      </div>
+      <div class="ro" id="ro-code.changes">
+        <div class="id"><code>code.changes</code></div>
+        <div class="what"><b>Changes</b>How many files are changed and not committed, and commits to push.<span class="set">Settings › Display: show or hide it. Settings › Alerts: a bell colour for changed files.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-15">Dashboard 15</a>, <a href="#alerts-4">Alerts 4</a>, <a href="#work-2">Work mode 2</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-code.files">
+        <div class="id"><code>code.files</code></div>
+        <div class="what"><b>Files</b>The file you are in, and the changed files by name. Names are hidden in Streaming Mode.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#alerts-3">Alerts 3</a>, <a href="#alerts-4">Alerts 4</a>, <a href="#work-2">Work mode 2</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-code.recent">
+        <div class="id"><code>code.recent</code></div>
+        <div class="what"><b>Recent</b>The last eight events: saves, results, commits, branch switches, your agents’ questions and finishes, PRs opened.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#console-3">Console 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>Repository</h3>
+      <p class="note">GitHub and Git: pull requests and branches.</p>
+      <div class="ro" id="ro-repo.prs">
+        <div class="id"><code>repo.prs</code></div>
+        <div class="what"><b>Pull requests</b>The open pull requests once you connect GitHub: CI, review, conflicts, and the ones that need you.<span class="set">Settings › Alerts: a bell colour for PRs that need you, and for open PRs.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#prs-1">PRs 1</a>, <a href="#prs-2">PRs 2</a>, <a href="#prs-3">PRs 3</a>, <a href="#prs-4">PRs 4</a>, <a href="#prs-5">PRs 5</a>, <a href="#alerts-repo-1">Alerts: PRs, branches 1</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span><span class="set">Heard only as the <em>pr</em> kind in <kbd>alerts</kbd>.</span></div>
+      </div>
+      <div class="ro" id="ro-repo.branches">
+        <div class="id"><code>repo.branches</code></div>
+        <div class="what"><b>Branches</b>The branch checked out and each branch with commits main lacks, with how far behind and ahead.<span class="set">Settings › Alerts: a bell colour for branches (Off to start).</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#alerts-repo-2">Alerts: PRs, branches 2</a>, <a href="#alerts-repo-3">Alerts: PRs, branches 3</a>, <a href="#work-2">Work mode 2</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>Journey</h3>
+      <p class="note">Where the session is going and how far it has come.</p>
+      <div class="ro" id="ro-journey.progress">
+        <div class="id"><code>journey.progress</code></div>
+        <div class="what"><b>Progress</b>How far along the journey is, and the arrival.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-16">Dashboard 16</a>, <a href="#nav-1">Nav 1</a>, <a href="#nav-5">Nav 5</a>, <a href="#work-6">Work mode 6</a>, <a href="#garden-3">Harvest Garden 3</a>, <a href="#garden-4">Harvest Garden 4</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>state.progress</code> <code>journey.progress</code> <code>journey.phase</code></div>
+      </div>
+      <div class="ro" id="ro-journey.place">
+        <div class="id"><code>journey.place</code></div>
+        <div class="what"><b>Place</b>The route with its towns and scenic stops, where you are, and the light and weather.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#nav-1">Nav 1</a>, <a href="#nav-2">Nav 2</a>, <a href="#nav-3">Nav 3</a>, <a href="#nav-4">Nav 4</a>, <a href="#tour-3">Tour mode 3</a>, <a href="#work-6">Work mode 6</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>journey.scene</code> <code>journey.timeOfDay</code> <code>journey.weather</code> <code>state.timeOfDay</code> <code>state.weather</code> <code>state.variantId</code><span class="set">The scene kind, light, weather and theme; town names stay on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-journey.objective">
+        <div class="id"><code>journey.objective</code></div>
+        <div class="what"><b>Objective</b>What you said you would get done, on your ticket.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#nav-6">Nav 6</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-journey.trip">
+        <div class="id"><code>journey.trip</code></div>
+        <div class="what"><b>Trip log</b>This journey's numbers: coding time, time on the road, sessions, files touched, test runs passed, commits, agent time.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#trip-1">Trip 1</a>, <a href="#trip-2">Trip 2</a>, <a href="#trip-3">Trip 3</a>, <a href="#trip-4">Trip 4</a>, <a href="#trip-5">Trip 5</a>, <a href="#trip-6">Trip 6</a>, <a href="#trip-7">Trip 7</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>journey.productiveMs</code> <code>journey.travelMs</code><span class="set">Time worked and time travelled only.</span></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>This screen</h3>
+      <p class="note">Read or played by each screen on its own.</p>
+      <div class="ro" id="ro-screen.battery">
+        <div class="id"><code>screen.battery</code></div>
+        <div class="what"><b>Battery</b>This computer's battery, where the browser reports one.<span class="set">Settings › Display: show or hide it.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-17">Dashboard 17</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-screen.radio">
+        <div class="id"><code>screen.radio</code></div>
+        <div class="what"><b>Radio</b>Internet radio on FM, played through VibeHabitat’s local server; the CB band is the crew.<span class="set">Its own power and volume; Settings › Sound for the equalizer lights.</span></div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#radio-fm-1">Radio FM 1</a>, <a href="#radio-fm-2">Radio FM 2</a>, <a href="#radio-fm-3">Radio FM 3</a>, <a href="#radio-fm-4">Radio FM 4</a>, <a href="#radio-fm-5">Radio FM 5</a>, <a href="#radio-fm-6">Radio FM 6</a>, <a href="#radio-fm-local-1">FM nearby 1</a>, <a href="#radio-fm-search-2">FM search 2</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">Nothing: it stays on the HUD.</span></div>
+      </div>
+    </div>
+    <div class="family">
+      <h3>Controls</h3>
+      <p class="note">Things you press. They name an action, not a place.</p>
+      <div class="ro" id="ro-control.mode">
+        <div class="id"><code>control.mode</code></div>
+        <div class="what"><b>Display mode</b>Tour, Dash or Work. Keys <kbd>T</kbd> <kbd>D</kbd> <kbd>W</kbd>.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-1">Dashboard 1</a>, <a href="#work-1">Work mode 1</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.topbar">
+        <div class="id"><code>control.topbar</code></div>
+        <div class="what"><b>Top bar</b>The six buttons: display mode, destinations, passport, capture, sound and settings.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#tour-1">Tour mode 1</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.destinations">
+        <div class="id"><code>control.destinations</code></div>
+        <div class="what"><b>Destinations</b>Pick or change a journey. Key <kbd>G</kbd>.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-2">Dashboard 2</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.passport">
+        <div class="id"><code>control.passport</code></div>
+        <div class="what"><b>Passport</b>Your trips, stamps and travel memories. Key <kbd>P</kbd>.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-3">Dashboard 3</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.capture">
+        <div class="id"><code>control.capture</code></div>
+        <div class="what"><b>Capture</b>Saves a picture of the habitat, private details left out. Key <kbd>C</kbd>.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-4">Dashboard 4</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.sound">
+        <div class="id"><code>control.sound</code></div>
+        <div class="what"><b>Sound</b>The habitat's sound on or off. Key <kbd>M</kbd>.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-5">Dashboard 5</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.settings">
+        <div class="id"><code>control.settings</code></div>
+        <div class="what"><b>Settings</b>This screen's settings. Key <kbd>S</kbd>; <kbd>?</kbd> lists every key.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-6">Dashboard 6</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.screens">
+        <div class="id"><code>control.screens</code></div>
+        <div class="what"><b>Screen tabs</b>Nav, Radio, PRs, Trip, Console and Alerts.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-12">Dashboard 12</a>, <a href="#prs-1">PRs 1</a>, <a href="#alerts-1">Alerts 1</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.hud">
+        <div class="id"><code>control.hud</code></div>
+        <div class="what"><b>Fold the HUD</b>Folds the dashboard away over a pack world, leaving the bell, the badges and the stop pill; unfolds it again.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#garden-2">Harvest Garden 2</a>, <a href="#garden-stopped-4">Garden, stopped 4</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.arrive">
+        <div class="id"><code>control.arrive</code></div>
+        <div class="what"><b>Arrive</b>Marks the objective done: the final approach, then the arrival. Key <kbd>A</kbd>.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#nav-7">Nav 7</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.docs">
+        <div class="id"><code>control.docs</code></div>
+        <div class="what"><b>Project docs</b>Your project's README, CONTRIBUTING, CHANGELOG and docs/, opened in the editor.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#dash-20">Dashboard 20</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+      <div class="ro" id="ro-control.radio">
+        <div class="id"><code>control.radio</code></div>
+        <div class="what"><b>Radio controls</b>Power, play, presets, tuning, volume and tone.</div>
+        <div class="places"><span class="lbl">On the pictures</span><a href="#radio-fm-7">Radio FM 7</a>, <a href="#radio-fm-8">Radio FM 8</a>, <a href="#radio-fm-9">Radio FM 9</a>, <a href="#radio-fm-10">Radio FM 10</a>, <a href="#radio-fm-11">Radio FM 11</a>, <a href="#radio-fm-12">Radio FM 12</a>, <a href="#radio-fm-13">Radio FM 13</a>, <a href="#radio-fm-14">Radio FM 14</a>, <a href="#radio-fm-15">Radio FM 15</a>, <a href="#radio-fm-16">Radio FM 16</a>, <a href="#radio-fm-search-1">FM search 1</a></div>
+        <div class="hears"><span class="lbl">A world hears</span><span class="hud">A control: it stays on the HUD.</span></div>
+      </div>
+    </div>
+  </section>
+  <section id="habitats">
+    <div class="eyebrow">Habitats</div>
+    <h2>One set of readouts, many habitats</h2>
+    <p class="intro">A habitat is what fills the stage: the drawn car journeys, the video tour, or a pack world such as the Widget Factory or the Harvest Garden. Every habitat today shares the car's HUD, folded over a pack world. What changes is how its stage shows the session. Read across a row to see one readout in each habitat. A dash means that habitat leaves it to the HUD.</p>
+    <p class="intro">Whatever a habitat looks like, and wherever its maker puts things, it keeps these rules:</p>
+    <ol class="rules">
+      <li><strong>Attention stays in view.</strong> The bell, the alert badges and the stop pill show over any world, even with the HUD folded, and clicking any of them goes where you act (<a class="chip" href="#ro-attention.alerts">attention.alerts</a> <a class="chip" href="#ro-attention.stop">attention.stop</a>).</li>
+      <li><strong>Stop with the car.</strong> While <code>motion.stopped</code> holds, the world holds still: nothing builds while someone waits for you.</li>
+      <li><strong>No words on the stage.</strong> Names, numbers and text stay on the HUD. The stage shows readouts as motion and things.</li>
+      <li><strong>Quiet while things go well.</strong> Calm, regular motion while cruising; save change for a change of state.</li>
+      <li><strong>Only what it hears.</strong> A pack world gets the fields in the index's <em>A world hears</em> column and nothing else: never file names, branch names, PR titles or the agent's words.</li>
+    </ol>
+    <div class="scroll">
+      <table class="rosetta">
+        <thead><tr><th scope="col">Readout</th><th scope="col">Car<small>The seven drawn journeys. The reference layout: the full dashboard is the HUD.</small></th><th scope="col">Video tour<small>Experimental: driving footage with the car in it. It only cruises or stops.</small></th><th scope="col">Widget Factory<small>A pack world. The HUD folds to the bell, the badges and the stop pill.</small></th><th scope="col">Harvest Garden<small>A pack world. The HUD folds to the bell, the badges and the stop pill.</small></th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Stopped for you<a class="chip" href="#ro-attention.stop">attention.stop</a></th><td>Pulls over at a scenic stop or onto the shoulder.</td><td>Dissolves to the stop scene, and back to the drive when you answer.</td><td>The belt halts; the wall lamp blinks amber while someone waits for you, red when blocked.</td><td>Nothing grows; the lamp by the gate blinks amber while someone waits for you, red when blocked.</td></tr>
+        <tr><th scope="row">Pace<a class="chip" href="#ro-motion.pace">motion.pace</a></th><td>The speed of the drive, and the engine and road sound.</td><td>Two speeds only: cruise or stopped.</td><td>The belt runs at the journey’s speed.</td><td>The plants sway and grow only while it moves.</td></tr>
+        <tr><th scope="row">Agents at work<a class="chip" href="#ro-agents.working">agents.working</a></th><td class="no">—</td><td class="no">—</td><td>The assembly arms work.</td><td>Gardeners come out, one per agent, and tend the bed that is growing.</td></tr>
+        <tr><th scope="row">Tool calls<a class="chip" href="#ro-agents.tools">agents.tools</a></th><td class="no">—</td><td class="no">—</td><td>Sparks fly at the arms.</td><td>The kneeling gardeners water.</td></tr>
+        <tr><th scope="row">Issues<a class="chip" href="#ro-code.issues">code.issues</a></th><td class="no">—</td><td class="no">—</td><td>A bad part drops into the reject chute.</td><td>Pests sit on the plants, and fly off when the problems clear.</td></tr>
+        <tr><th scope="row">Runs<a class="chip" href="#ro-code.runs">code.runs</a></th><td>A checkpoint: a tunnel, rock gallery or long straight is staged ahead.</td><td class="no">—</td><td>The scanner sweeps the line.</td><td>A shower passes over the beds.</td></tr>
+        <tr><th scope="row">Progress<a class="chip" href="#ro-journey.progress">journey.progress</a></th><td>The road goes by; the arrival scene at 100%.</td><td>The arrival clip.</td><td>The truck fills, and pulls out on arrival.</td><td>The beds fill bed by bed, seed to fruit; the harvest fills the baskets and rolls the cart out.</td></tr>
+        <tr><th scope="row">Place<a class="chip" href="#ro-journey.place">journey.place</a></th><td>The landscape, the time of day and the weather.</td><td>The footage.</td><td>The sky in the windows; the theme picks what the line makes.</td><td>The sky; the theme picks vegetables, flowers, an orchard or a night garden.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="intro">Making a habitat? Add your own column: for each row, what in your world shows it. <a href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/worlds/build-your-own.md">Build your own world</a> has the page, the helper and the rules; <a href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/site/cockpit-readouts.json">cockpit-readouts.json</a> has every ID with its world fields and places as data.</p>
+  </section>
   <section id="dash">
     <div class="eyebrow">Dashboard</div>
     <h2>The dashboard</h2>
@@ -96,26 +418,26 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Display mode</span><span class="f">Your choice. Each screen remembers its own.</span><span class="k"><em>Tour</em>: the view, with nothing in front of it. <em>Dash</em>: this dashboard. <em>Work</em>: your work panels; in VS Code it takes you back to the editor. Keys <kbd>T</kbd> <kbd>D</kbd> <kbd>W</kbd>.</span></li>
-      <li><span class="n">2</span><span class="c">Destinations</span><span class="f">The journey packs.</span><span class="k">Opens the destination board, to pick or change a journey. Key <kbd>G</kbd>.</span></li>
-      <li><span class="n">3</span><span class="c">Passport</span><span class="f">Your trips, stamps and travel memories.</span><span class="k">Opens your Passport. Key <kbd>P</kbd>.</span></li>
-      <li><span class="n">4</span><span class="c">Capture my workplace</span><span class="f">The view and the dashboard as they are now.</span><span class="k">Saves a picture, with private details left out. Key <kbd>C</kbd>.</span></li>
-      <li><span class="n">5</span><span class="c">Sound</span><span class="f">Your sound setting.</span><span class="k">Turns the tour's sound on or off: engine, road, weather and the Focus Mix. The radio has its own power and volume. Key <kbd>M</kbd>.</span></li>
-      <li><span class="n">6</span><span class="c">Settings</span><span class="f">This screen’s settings.</span><span class="k">Opens Settings: display, alerts (a bell colour for each), sound, accessibility and performance. Key <kbd>S</kbd>; <kbd>?</kbd> lists every key.</span></li>
-      <li><span class="n">7</span><span class="c">Rear-view mirror</span><span class="f">Nothing. It is a plain mirror, kept clear of text.</span><span class="k">Only its bell does anything.</span></li>
-      <li><span class="n">8</span><span class="c">Alerts bell</span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
-      <li><span class="n">9</span><span class="c">Activity</span><span class="f">Your coding: edits, saves, moving around and focus. Each one kicks the needle up; with nothing new the reading halves every 15 s. Like a speedometer, it reads 0 while the car is stopped. Red zone from 75%.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">10</span><span class="c">Agents</span><span class="f">How many agents are at work now: your agent and the sub-agents it starts, until each reports back. 0 to 8; six or more at once is the red zone, where your plan’s usage goes fastest.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">11</span><span class="c">Tools</span><span class="f">Tool calls and commands started in the last minute. Full at 30. No red zone: a busy agent is no fault.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">12</span><span class="c">Screen tabs</span><span class="f">Nav, Radio, PRs, Trip, Console, and the bell for Alerts. The PRs count turns amber when one needs you.</span><span class="k">Switches the screen. Each tab has its own section below. <kbd>R</kbd> opens Radio.</span></li>
-      <li><span class="n">13</span><span class="c">Context</span><span class="f">How much of your agent's context window is left, as Claude Code reports it. Red under 25%.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">14</span><span class="c">Issues</span><span class="f">Errors and warnings in Problems, and failing checks. Red past three issues.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">15</span><span class="c">Changes</span><span class="f">Files changed and not committed, from Git, like the Source Control badge. ↑N: commits to push. Red past 20 files.</span><span class="k">Opens Source Control in VS Code.</span></li>
-      <li><span class="n">16</span><span class="c">Journey</span><span class="f">How far along the journey is, with the percent done: empty on the left as you set off, full on the right when you arrive. Empty again after you refuel. ∞ on a free drive.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">17</span><span class="c">Battery</span><span class="f">This computer's battery: five lights, one per fifth of a charge. Amber at 25% and under, red at 10%; the top light pulses while charging. Hidden where the browser reports no battery.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">18</span><span class="c">Prompt cache</span><span class="f">Claude's prompt cache for this session: how much of its input was read from the cache, and the minutes until the cache goes cold. Each dot turns <em>orange</em> under the level you set in Settings (50%, 15 min); the timer turns <em>red</em> at 0, when the next reply writes the cache again.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">19</span><span class="c">Gear</span><span class="f"><em>P</em> stopped, <em>R</em> reviewing a diff, <em>N</em> thinking, <em>D</em> coding, an agent at work or verifying. The hint beside it says which.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">20</span><span class="c">Glovebox</span><span class="f">Your project's docs: README, CONTRIBUTING, CHANGELOG and docs/. Pull the handle.</span><span class="k">Lists the docs; picking one opens it in VS Code, Markdown in its preview. Hidden on a phone.</span></li>
+      <li id="dash-1"><span class="n">1</span><span class="c">Display mode<span class="ids"><a class="chip" href="#ro-control.mode" title="Display mode">control.mode</a></span></span><span class="f">Your choice. Each screen remembers its own.</span><span class="k"><em>Tour</em>: the view, with nothing in front of it. <em>Dash</em>: this dashboard. <em>Work</em>: your work panels; in VS Code it takes you back to the editor. Keys <kbd>T</kbd> <kbd>D</kbd> <kbd>W</kbd>.</span></li>
+      <li id="dash-2"><span class="n">2</span><span class="c">Destinations<span class="ids"><a class="chip" href="#ro-control.destinations" title="Destinations">control.destinations</a></span></span><span class="f">The journey packs.</span><span class="k">Opens the destination board, to pick or change a journey. Key <kbd>G</kbd>.</span></li>
+      <li id="dash-3"><span class="n">3</span><span class="c">Passport<span class="ids"><a class="chip" href="#ro-control.passport" title="Passport">control.passport</a></span></span><span class="f">Your trips, stamps and travel memories.</span><span class="k">Opens your Passport. Key <kbd>P</kbd>.</span></li>
+      <li id="dash-4"><span class="n">4</span><span class="c">Capture my workplace<span class="ids"><a class="chip" href="#ro-control.capture" title="Capture">control.capture</a></span></span><span class="f">The view and the dashboard as they are now.</span><span class="k">Saves a picture, with private details left out. Key <kbd>C</kbd>.</span></li>
+      <li id="dash-5"><span class="n">5</span><span class="c">Sound<span class="ids"><a class="chip" href="#ro-control.sound" title="Sound">control.sound</a></span></span><span class="f">Your sound setting.</span><span class="k">Turns the tour's sound on or off: engine, road, weather and the Focus Mix. The radio has its own power and volume. Key <kbd>M</kbd>.</span></li>
+      <li id="dash-6"><span class="n">6</span><span class="c">Settings<span class="ids"><a class="chip" href="#ro-control.settings" title="Settings">control.settings</a></span></span><span class="f">This screen’s settings.</span><span class="k">Opens Settings: display, alerts (a bell colour for each), sound, accessibility and performance. Key <kbd>S</kbd>; <kbd>?</kbd> lists every key.</span></li>
+      <li id="dash-7"><span class="n">7</span><span class="c">Rear-view mirror<span class="ids"><span class="chip none">part of the car</span></span></span><span class="f">Nothing. It is a plain mirror, kept clear of text.</span><span class="k">Only its bell does anything.</span></li>
+      <li id="dash-8"><span class="n">8</span><span class="c">Alerts bell<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
+      <li id="dash-9"><span class="n">9</span><span class="c">Activity<span class="ids"><a class="chip" href="#ro-you.activity" title="Your activity">you.activity</a></span></span><span class="f">Your coding: edits, saves, moving around and focus. Each one kicks the needle up; with nothing new the reading halves every 15 s. Like a speedometer, it reads 0 while the car is stopped. Red zone from 75%.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-10"><span class="n">10</span><span class="c">Agents<span class="ids"><a class="chip" href="#ro-agents.working" title="Agents at work">agents.working</a></span></span><span class="f">How many agents are at work now: your agent and the sub-agents it starts, until each reports back. 0 to 8; six or more at once is the red zone, where your plan’s usage goes fastest.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-11"><span class="n">11</span><span class="c">Tools<span class="ids"><a class="chip" href="#ro-agents.tools" title="Tool calls">agents.tools</a></span></span><span class="f">Tool calls and commands started in the last minute. Full at 30. No red zone: a busy agent is no fault.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-12"><span class="n">12</span><span class="c">Screen tabs<span class="ids"><a class="chip" href="#ro-control.screens" title="Screen tabs">control.screens</a></span></span><span class="f">Nav, Radio, PRs, Trip, Console, and the bell for Alerts. The PRs count turns amber when one needs you.</span><span class="k">Switches the screen. Each tab has its own section below. <kbd>R</kbd> opens Radio.</span></li>
+      <li id="dash-13"><span class="n">13</span><span class="c">Context<span class="ids"><a class="chip" href="#ro-agents.context" title="Context left">agents.context</a></span></span><span class="f">How much of your agent's context window is left, as Claude Code reports it. Red under 25%.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-14"><span class="n">14</span><span class="c">Issues<span class="ids"><a class="chip" href="#ro-code.issues" title="Issues">code.issues</a></span></span><span class="f">Errors and warnings in Problems, and failing checks. Red past three issues.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-15"><span class="n">15</span><span class="c">Changes<span class="ids"><a class="chip" href="#ro-code.changes" title="Changes">code.changes</a></span></span><span class="f">Files changed and not committed, from Git, like the Source Control badge. ↑N: commits to push. Red past 20 files.</span><span class="k">Opens Source Control in VS Code.</span></li>
+      <li id="dash-16"><span class="n">16</span><span class="c">Journey<span class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a></span></span><span class="f">How far along the journey is, with the percent done: empty on the left as you set off, full on the right when you arrive. Empty again after you refuel. ∞ on a free drive.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-17"><span class="n">17</span><span class="c">Battery<span class="ids"><a class="chip" href="#ro-screen.battery" title="Battery">screen.battery</a></span></span><span class="f">This computer's battery: five lights, one per fifth of a charge. Amber at 25% and under, red at 10%; the top light pulses while charging. Hidden where the browser reports no battery.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-18"><span class="n">18</span><span class="c">Prompt cache<span class="ids"><a class="chip" href="#ro-agents.cache" title="Prompt cache">agents.cache</a></span></span><span class="f">Claude's prompt cache for this session: how much of its input was read from the cache, and the minutes until the cache goes cold. Each dot turns <em>orange</em> under the level you set in Settings (50%, 15 min); the timer turns <em>red</em> at 0, when the next reply writes the cache again.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-19"><span class="n">19</span><span class="c">Gear<span class="ids"><a class="chip" href="#ro-motion.gear" title="Gear">motion.gear</a></span></span><span class="f"><em>P</em> stopped, <em>R</em> reviewing a diff, <em>N</em> thinking, <em>D</em> coding, an agent at work or verifying. The hint beside it says which.</span><span class="k">Nothing to press.</span></li>
+      <li id="dash-20"><span class="n">20</span><span class="c">Glovebox<span class="ids"><a class="chip" href="#ro-control.docs" title="Project docs">control.docs</a></span></span><span class="f">Your project's docs: README, CONTRIBUTING, CHANGELOG and docs/. Pull the handle.</span><span class="k">Lists the docs; picking one opens it in VS Code, Markdown in its preview. Hidden on a phone.</span></li>
     </ol>
   </section>
   <section id="stopped">
@@ -128,10 +450,10 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Alerts bell</span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
-      <li><span class="n">2</span><span class="c">Stop pill</span><span class="f">Why the car stopped, coloured like the bells, and what resumes the drive: a question, a plan or approval, an agent that stopped, a failing build, your turn, a breather, refuelling, or parked. A long message wraps and the pill grows taller.</span><span class="k">Takes you where you act: the agent's terminal (else the editor), the PR on GitHub, or Problems. When parked, <em>Resume journey</em> sits under it.</span></li>
-      <li><span class="n">3</span><span class="c">Stop pins</span><span class="f">Activity reads 0 while stopped. Each dial on the left leaves a white pin where its needle stood when the car stopped, until the drive resumes.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">4</span><span class="c">Gear</span><span class="f"><em>P</em> while stopped.</span><span class="k">Nothing to press.</span></li>
+      <li id="stopped-1"><span class="n">1</span><span class="c">Alerts bell<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
+      <li id="stopped-2"><span class="n">2</span><span class="c">Stop pill<span class="ids"><a class="chip" href="#ro-attention.stop" title="Stopped for you">attention.stop</a><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">Why the car stopped, coloured like the bells, and what resumes the drive: a question, a plan or approval, an agent that stopped, a failing build, your turn, a breather, refuelling, or parked. A long message wraps and the pill grows taller.</span><span class="k">Takes you where you act: the agent's terminal (else the editor), the PR on GitHub, or Problems. When parked, <em>Resume journey</em> sits under it.</span></li>
+      <li id="stopped-3"><span class="n">3</span><span class="c">Stop pins<span class="ids"><a class="chip" href="#ro-attention.stop" title="Stopped for you">attention.stop</a></span></span><span class="f">Activity reads 0 while stopped. Each dial on the left leaves a white pin where its needle stood when the car stopped, until the drive resumes.</span><span class="k">Nothing to press.</span></li>
+      <li id="stopped-4"><span class="n">4</span><span class="c">Gear<span class="ids"><a class="chip" href="#ro-motion.gear" title="Gear">motion.gear</a></span></span><span class="f"><em>P</em> while stopped.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <section id="nav">
@@ -144,13 +466,13 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Route map</span><span class="f">The journey’s route, its towns, and the car on it.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">2</span><span class="c">Scenic stops</span><span class="f">Where the journey’s scenic stops are on the route (green diamonds). The one the car is stopped at lights up.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">3</span><span class="c">Route</span><span class="f">The journey pack and its road.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">4</span><span class="c">Where you are</span><span class="f">The town you are near, and the scene outside. At a scenic stop, its name: <em>Stopped at Bixby Creek Overlook</em>.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">5</span><span class="c">Trip and progress</span><span class="f">The trip length you picked (Coffee Run to Expedition) and how far along you are.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">6</span><span class="c">Objective</span><span class="f">What you said you would get done, on your ticket.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">7</span><span class="c">Arrive</span><span class="f">Shown until you arrive.</span><span class="k">Marks the objective done: the car takes the final approach and arrives, and you get a stamp. Key <kbd>A</kbd>.</span></li>
+      <li id="nav-1"><span class="n">1</span><span class="c">Route map<span class="ids"><a class="chip" href="#ro-journey.place" title="Place">journey.place</a><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a></span></span><span class="f">The journey’s route, its towns, and the car on it.</span><span class="k">Nothing to press.</span></li>
+      <li id="nav-2"><span class="n">2</span><span class="c">Scenic stops<span class="ids"><a class="chip" href="#ro-journey.place" title="Place">journey.place</a></span></span><span class="f">Where the journey’s scenic stops are on the route (green diamonds). The one the car is stopped at lights up.</span><span class="k">Nothing to press.</span></li>
+      <li id="nav-3"><span class="n">3</span><span class="c">Route<span class="ids"><a class="chip" href="#ro-journey.place" title="Place">journey.place</a></span></span><span class="f">The journey pack and its road.</span><span class="k">Nothing to press.</span></li>
+      <li id="nav-4"><span class="n">4</span><span class="c">Where you are<span class="ids"><a class="chip" href="#ro-journey.place" title="Place">journey.place</a></span></span><span class="f">The town you are near, and the scene outside. At a scenic stop, its name: <em>Stopped at Bixby Creek Overlook</em>.</span><span class="k">Nothing to press.</span></li>
+      <li id="nav-5"><span class="n">5</span><span class="c">Trip and progress<span class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a></span></span><span class="f">The trip length you picked (Coffee Run to Expedition) and how far along you are.</span><span class="k">Nothing to press.</span></li>
+      <li id="nav-6"><span class="n">6</span><span class="c">Objective<span class="ids"><a class="chip" href="#ro-journey.objective" title="Objective">journey.objective</a></span></span><span class="f">What you said you would get done, on your ticket.</span><span class="k">Nothing to press.</span></li>
+      <li id="nav-7"><span class="n">7</span><span class="c">Arrive<span class="ids"><a class="chip" href="#ro-control.arrive" title="Arrive">control.arrive</a></span></span><span class="f">Shown until you arrive.</span><span class="k">Marks the objective done: the car takes the final approach and arrives, and you get a stamp. Key <kbd>A</kbd>.</span></li>
     </ol>
   </section>
   <section id="radio-fm">
@@ -163,22 +485,22 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Band: FM and CB</span><span class="f">Your last choice.</span><span class="k"><em>FM</em> plays internet radio. <em>CB</em> lists your agents; an amber dot on it means one is waiting.</span></li>
-      <li><span class="n">2</span><span class="c">Equalizer lights</span><span class="f">The music playing, this radio or the tour’s Focus Mix: columns rise with the level and the beat.</span><span class="k">Nothing to press. Off in Settings › Sound.</span></li>
-      <li><span class="n">3</span><span class="c">LIVE</span><span class="f">The stream: OFF, tuning, LIVE (pulsing with the beat), or NO SIGNAL.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">4</span><span class="c">Station</span><span class="f">The station you tuned.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">5</span><span class="c">Song</span><span class="f">The song title the station sends inside its stream.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">6</span><span class="c">Stream</span><span class="f">Codec, bitrate and the station’s country.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">7</span><span class="c">Power</span><span class="f">On or off.</span><span class="k">Turns the radio on or off. It plays even with the tour’s sound off.</span></li>
-      <li><span class="n">8</span><span class="c">Previous preset</span><span class="f">Your presets.</span><span class="k">Tunes the previous saved preset.</span></li>
-      <li><span class="n">9</span><span class="c">Play / stop</span><span class="f">Playing or stopped.</span><span class="k">Starts or stops the station.</span></li>
-      <li><span class="n">10</span><span class="c">Next preset</span><span class="f">Your presets.</span><span class="k">Tunes the next saved preset.</span></li>
-      <li><span class="n">11</span><span class="c">Volume</span><span class="f">The radio’s own volume, apart from the tour’s.</span><span class="k">Drag. Saved when you let go.</span></li>
-      <li><span class="n">12</span><span class="c">Presets 1–6</span><span class="f">Six saved stations; SomaFM channels to start.</span><span class="k">Tap to tune. Hold, or Shift-click, to save the station playing.</span></li>
-      <li><span class="n">13</span><span class="c">SET</span><span class="f">Armed or not.</span><span class="k">Press, then press a preset to save the station playing there.</span></li>
-      <li><span class="n">14</span><span class="c">Tone</span><span class="f">Bass, treble, fader (rear to front) and balance (left to right).</span><span class="k">Drag each one.</span></li>
-      <li><span class="n">15</span><span class="c">Surround</span><span class="f">On or off.</span><span class="k">Widens the sound around you.</span></li>
-      <li><span class="n">16</span><span class="c">ST MIX</span><span class="f">Stereo, wide or mono.</span><span class="k">Cycles through the three.</span></li>
+      <li id="radio-fm-1"><span class="n">1</span><span class="c">Band: FM and CB<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a><a class="chip" href="#ro-agents.crew" title="Crew">agents.crew</a></span></span><span class="f">Your last choice.</span><span class="k"><em>FM</em> plays internet radio. <em>CB</em> lists your agents; an amber dot on it means one is waiting.</span></li>
+      <li id="radio-fm-2"><span class="n">2</span><span class="c">Equalizer lights<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">The music playing, this radio or the tour’s Focus Mix: columns rise with the level and the beat.</span><span class="k">Nothing to press. Off in Settings › Sound.</span></li>
+      <li id="radio-fm-3"><span class="n">3</span><span class="c">LIVE<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">The stream: OFF, tuning, LIVE (pulsing with the beat), or NO SIGNAL.</span><span class="k">Nothing to press.</span></li>
+      <li id="radio-fm-4"><span class="n">4</span><span class="c">Station<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">The station you tuned.</span><span class="k">Nothing to press.</span></li>
+      <li id="radio-fm-5"><span class="n">5</span><span class="c">Song<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">The song title the station sends inside its stream.</span><span class="k">Nothing to press.</span></li>
+      <li id="radio-fm-6"><span class="n">6</span><span class="c">Stream<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">Codec, bitrate and the station’s country.</span><span class="k">Nothing to press.</span></li>
+      <li id="radio-fm-7"><span class="n">7</span><span class="c">Power<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">On or off.</span><span class="k">Turns the radio on or off. It plays even with the tour’s sound off.</span></li>
+      <li id="radio-fm-8"><span class="n">8</span><span class="c">Previous preset<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Your presets.</span><span class="k">Tunes the previous saved preset.</span></li>
+      <li id="radio-fm-9"><span class="n">9</span><span class="c">Play / stop<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Playing or stopped.</span><span class="k">Starts or stops the station.</span></li>
+      <li id="radio-fm-10"><span class="n">10</span><span class="c">Next preset<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Your presets.</span><span class="k">Tunes the next saved preset.</span></li>
+      <li id="radio-fm-11"><span class="n">11</span><span class="c">Volume<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">The radio’s own volume, apart from the tour’s.</span><span class="k">Drag. Saved when you let go.</span></li>
+      <li id="radio-fm-12"><span class="n">12</span><span class="c">Presets 1–6<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Six saved stations; SomaFM channels to start.</span><span class="k">Tap to tune. Hold, or Shift-click, to save the station playing.</span></li>
+      <li id="radio-fm-13"><span class="n">13</span><span class="c">SET<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Armed or not.</span><span class="k">Press, then press a preset to save the station playing there.</span></li>
+      <li id="radio-fm-14"><span class="n">14</span><span class="c">Tone<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Bass, treble, fader (rear to front) and balance (left to right).</span><span class="k">Drag each one.</span></li>
+      <li id="radio-fm-15"><span class="n">15</span><span class="c">Surround<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">On or off.</span><span class="k">Widens the sound around you.</span></li>
+      <li id="radio-fm-16"><span class="n">16</span><span class="c">ST MIX<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">Stereo, wide or mono.</span><span class="k">Cycles through the three.</span></li>
     </ol>
   </section>
   <section id="radio-fm-local">
@@ -191,7 +513,7 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Local stations</span><span class="f">Stations near where the journey is, from the Radio Browser directory. Formats the player cannot decode are left out, with a count.</span><span class="k">Click one to tune it. The one playing is marked.</span></li>
+      <li id="radio-fm-local-1"><span class="n">1</span><span class="c">Local stations<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">Stations near where the journey is, from the Radio Browser directory. Formats the player cannot decode are left out, with a count.</span><span class="k">Click one to tune it. The one playing is marked.</span></li>
     </ol>
   </section>
   <section id="radio-fm-search">
@@ -204,8 +526,8 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Search</span><span class="f">The Radio Browser directory.</span><span class="k">Type a name, or #tag for a genre, and press Enter. Click a result to tune it.</span></li>
-      <li><span class="n">2</span><span class="c">SomaFM channels</span><span class="f">SomaFM's curated channels.</span><span class="k">Click one to tune it.</span></li>
+      <li id="radio-fm-search-1"><span class="n">1</span><span class="c">Search<span class="ids"><a class="chip" href="#ro-control.radio" title="Radio controls">control.radio</a></span></span><span class="f">The Radio Browser directory.</span><span class="k">Type a name, or #tag for a genre, and press Enter. Click a result to tune it.</span></li>
+      <li id="radio-fm-search-2"><span class="n">2</span><span class="c">SomaFM channels<span class="ids"><a class="chip" href="#ro-screen.radio" title="Radio">screen.radio</a></span></span><span class="f">SomaFM's curated channels.</span><span class="k">Click one to tune it.</span></li>
     </ol>
   </section>
   <section id="radio-cb">
@@ -218,8 +540,8 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">CB band</span><span class="f">Agents on the air; an amber dot while one waits for you or needs help.</span><span class="k">Shows your agents. <em>FM</em> goes back to the radio.</span></li>
-      <li><span class="n">2</span><span class="c">Agent</span><span class="f">Each agent: its role, name, what it is doing, and its status: Working, Using tools, Waiting for you, Standing by, Finished or Needs help.</span><span class="k">Nothing to press.</span></li>
+      <li id="radio-cb-1"><span class="n">1</span><span class="c">CB band<span class="ids"><a class="chip" href="#ro-agents.crew" title="Crew">agents.crew</a></span></span><span class="f">Agents on the air; an amber dot while one waits for you or needs help.</span><span class="k">Shows your agents. <em>FM</em> goes back to the radio.</span></li>
+      <li id="radio-cb-2"><span class="n">2</span><span class="c">Agent<span class="ids"><a class="chip" href="#ro-agents.crew" title="Crew">agents.crew</a></span></span><span class="f">Each agent: its role, name, what it is doing, and its status: Working, Using tools, Waiting for you, Standing by, Finished or Needs help.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <section id="prs">
@@ -232,11 +554,11 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">PRs tab</span><span class="f">The number of open PRs; amber when one of yours needs you.</span><span class="k">Opens this list.</span></li>
-      <li><span class="n">2</span><span class="c">On your branch</span><span class="f">A lit branch: the PR on the branch you are on, listed first.</span><span class="k">Opens it on GitHub.</span></li>
-      <li><span class="n">3</span><span class="c">CI</span><span class="f">Its checks: passing, failing, running or none.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">4</span><span class="c">Needs you</span><span class="f">Yours, with failing CI, a conflict or changes requested. It also lights the bells, orange by default.</span><span class="k">Opens it on GitHub.</span></li>
-      <li><span class="n">5</span><span class="c">Pull request</span><span class="f">GitHub: number, title, how far ahead and behind, when and by whom it was opened, draft, conflict, review.</span><span class="k">Opens it on GitHub.</span></li>
+      <li id="prs-1"><span class="n">1</span><span class="c">PRs tab<span class="ids"><a class="chip" href="#ro-repo.prs" title="Pull requests">repo.prs</a><a class="chip" href="#ro-control.screens" title="Screen tabs">control.screens</a></span></span><span class="f">The number of open PRs; amber when one of yours needs you.</span><span class="k">Opens this list.</span></li>
+      <li id="prs-2"><span class="n">2</span><span class="c">On your branch<span class="ids"><a class="chip" href="#ro-repo.prs" title="Pull requests">repo.prs</a></span></span><span class="f">A lit branch: the PR on the branch you are on, listed first.</span><span class="k">Opens it on GitHub.</span></li>
+      <li id="prs-3"><span class="n">3</span><span class="c">CI<span class="ids"><a class="chip" href="#ro-repo.prs" title="Pull requests">repo.prs</a></span></span><span class="f">Its checks: passing, failing, running or none.</span><span class="k">Nothing to press.</span></li>
+      <li id="prs-4"><span class="n">4</span><span class="c">Needs you<span class="ids"><a class="chip" href="#ro-repo.prs" title="Pull requests">repo.prs</a><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">Yours, with failing CI, a conflict or changes requested. It also lights the bells, orange by default.</span><span class="k">Opens it on GitHub.</span></li>
+      <li id="prs-5"><span class="n">5</span><span class="c">Pull request<span class="ids"><a class="chip" href="#ro-repo.prs" title="Pull requests">repo.prs</a></span></span><span class="f">GitHub: number, title, how far ahead and behind, when and by whom it was opened, draft, conflict, review.</span><span class="k">Opens it on GitHub.</span></li>
     </ol>
   </section>
   <section id="trip">
@@ -249,13 +571,13 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Coding time</span><span class="f">Time you spent coding on this journey.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">2</span><span class="c">Time on the road</span><span class="f">Time the car was moving.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">3</span><span class="c">Sessions</span><span class="f">Sittings this journey has spanned.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">4</span><span class="c">Files touched</span><span class="f">Files you edited or saved.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">5</span><span class="c">Test runs passed</span><span class="f">Test runs that passed.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">6</span><span class="c">Commits</span><span class="f">Commits on the way.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">7</span><span class="c">Agent time</span><span class="f">Time your agents spent working.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-1"><span class="n">1</span><span class="c">Coding time<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Time you spent coding on this journey.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-2"><span class="n">2</span><span class="c">Time on the road<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Time the car was moving.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-3"><span class="n">3</span><span class="c">Sessions<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Sittings this journey has spanned.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-4"><span class="n">4</span><span class="c">Files touched<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Files you edited or saved.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-5"><span class="n">5</span><span class="c">Test runs passed<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Test runs that passed.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-6"><span class="n">6</span><span class="c">Commits<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Commits on the way.</span><span class="k">Nothing to press.</span></li>
+      <li id="trip-7"><span class="n">7</span><span class="c">Agent time<span class="ids"><a class="chip" href="#ro-journey.trip" title="Trip log">journey.trip</a></span></span><span class="f">Time your agents spent working.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <section id="console">
@@ -268,9 +590,9 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Running</span><span class="f">Commands running in your terminal and tasks, with how long they have run.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">2</span><span class="c">Last results</span><span class="f">The last test, build and lint results: passed or failed.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">3</span><span class="c">Recent</span><span class="f">The last eight events: saves, results, commits, branch switches, your agents' questions, finishes and problems, PRs opened.</span><span class="k">Nothing to press.</span></li>
+      <li id="console-1"><span class="n">1</span><span class="c">Running<span class="ids"><a class="chip" href="#ro-code.runs" title="Runs">code.runs</a></span></span><span class="f">Commands running in your terminal and tasks, with how long they have run.</span><span class="k">Nothing to press.</span></li>
+      <li id="console-2"><span class="n">2</span><span class="c">Last results<span class="ids"><a class="chip" href="#ro-code.runs" title="Runs">code.runs</a></span></span><span class="f">The last test, build and lint results: passed or failed.</span><span class="k">Nothing to press.</span></li>
+      <li id="console-3"><span class="n">3</span><span class="c">Recent<span class="ids"><a class="chip" href="#ro-code.recent" title="Recent">code.recent</a></span></span><span class="f">The last eight events: saves, results, commits, branch switches, your agents' questions, finishes and problems, PRs opened.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <section id="alerts">
@@ -283,10 +605,10 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Alerts tab</span><span class="f">Lit like the mirror’s bell.</span><span class="k">Opens this tab.</span></li>
-      <li><span class="n">2</span><span class="c">Needs you</span><span class="f">One pill per alert while it holds, most urgent first: questions, plans, approvals, stops, your turn, PRs. Each kind has a bell colour in Settings › Alerts, and the pill shows it; <em>Off</em> hides it.</span><span class="k">Takes you where you act: the agent's terminal (else the editor), the PR on GitHub, or Problems.</span></li>
-      <li><span class="n">3</span><span class="c">Editing</span><span class="f">The file open in your editor.</span><span class="k">Opens it in VS Code.</span></li>
-      <li><span class="n">4</span><span class="c">Changed</span><span class="f">Files changed and not committed, from Git. Names are hidden in Streaming Mode. They light the bells blue by default.</span><span class="k">Opens the file in VS Code.</span></li>
+      <li id="alerts-1"><span class="n">1</span><span class="c">Alerts tab<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a><a class="chip" href="#ro-control.screens" title="Screen tabs">control.screens</a></span></span><span class="f">Lit like the mirror’s bell.</span><span class="k">Opens this tab.</span></li>
+      <li id="alerts-2"><span class="n">2</span><span class="c">Needs you<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">One pill per alert while it holds, most urgent first: questions, plans, approvals, stops, your turn, PRs. Each kind has a bell colour in Settings › Alerts, and the pill shows it; <em>Off</em> hides it.</span><span class="k">Takes you where you act: the agent's terminal (else the editor), the PR on GitHub, or Problems.</span></li>
+      <li id="alerts-3"><span class="n">3</span><span class="c">Editing<span class="ids"><a class="chip" href="#ro-code.files" title="Files">code.files</a></span></span><span class="f">The file open in your editor.</span><span class="k">Opens it in VS Code.</span></li>
+      <li id="alerts-4"><span class="n">4</span><span class="c">Changed<span class="ids"><a class="chip" href="#ro-code.files" title="Files">code.files</a><a class="chip" href="#ro-code.changes" title="Changes">code.changes</a></span></span><span class="f">Files changed and not committed, from Git. Names are hidden in Streaming Mode. They light the bells blue by default.</span><span class="k">Opens the file in VS Code.</span></li>
     </ol>
   </section>
   <section id="alerts-repo">
@@ -299,9 +621,9 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Open PRs</span><span class="f">GitHub, once you connect it: the repository's open pull requests, in the PRs tab's order. Titles are hidden in Streaming Mode.</span><span class="k">Opens it on GitHub.</span></li>
-      <li><span class="n">2</span><span class="c">Your branch</span><span class="f">Git: the branch checked out here, in bold and listed first, with how many commits it is behind main (↓) and ahead of it (↑).</span><span class="k">Opens GitHub's comparison with main, once the branch is pushed.</span></li>
-      <li><span class="n">3</span><span class="c">Branch ahead of main</span><span class="f">Git: each local branch with commits main lacks, newest first, as <em>↓behind | ↑ahead</em>. Names are hidden in Streaming Mode.</span><span class="k">Opens GitHub's comparison with main. A branch that was never pushed isn't a button.</span></li>
+      <li id="alerts-repo-1"><span class="n">1</span><span class="c">Open PRs<span class="ids"><a class="chip" href="#ro-repo.prs" title="Pull requests">repo.prs</a></span></span><span class="f">GitHub, once you connect it: the repository's open pull requests, in the PRs tab's order. Titles are hidden in Streaming Mode.</span><span class="k">Opens it on GitHub.</span></li>
+      <li id="alerts-repo-2"><span class="n">2</span><span class="c">Your branch<span class="ids"><a class="chip" href="#ro-repo.branches" title="Branches">repo.branches</a></span></span><span class="f">Git: the branch checked out here, in bold and listed first, with how many commits it is behind main (↓) and ahead of it (↑).</span><span class="k">Opens GitHub's comparison with main, once the branch is pushed.</span></li>
+      <li id="alerts-repo-3"><span class="n">3</span><span class="c">Branch ahead of main<span class="ids"><a class="chip" href="#ro-repo.branches" title="Branches">repo.branches</a></span></span><span class="f">Git: each local branch with commits main lacks, newest first, as <em>↓behind | ↑ahead</em>. Names are hidden in Streaming Mode.</span><span class="k">Opens GitHub's comparison with main. A branch that was never pushed isn't a button.</span></li>
     </ol>
   </section>
   <section id="tour">
@@ -314,8 +636,9 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Top bar</span><span class="f">The same buttons as on the dashboard.</span><span class="k">See <em>The dashboard</em>, 1–6.</span></li>
-      <li><span class="n">2</span><span class="c">Alerts bell</span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
+      <li id="tour-1"><span class="n">1</span><span class="c">Top bar<span class="ids"><a class="chip" href="#ro-control.topbar" title="Top bar">control.topbar</a></span></span><span class="f">The same buttons as on the dashboard.</span><span class="k">See <em>The dashboard</em>, 1–6.</span></li>
+      <li id="tour-2"><span class="n">2</span><span class="c">Alerts bell<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
+      <li id="tour-3"><span class="n">3</span><span class="c">The view<span class="ids"><a class="chip" href="#ro-motion.pace" title="Pace">motion.pace</a><a class="chip" href="#ro-journey.place" title="Place">journey.place</a></span></span><span class="f">The drive itself: its pace follows the moment (cruise, an easy pace while you review, gentle while you think, slow, stopped), and the landscape, light and weather follow the journey. Here, a still from the California Coast footage.</span><span class="k">Nothing to press.</span></li>
     </ol>
   </section>
   <section id="work">
@@ -328,18 +651,50 @@ code{font-family:var(--mono);font-size:.85em}
     </figure>
     <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
     <ol class="key">
-      <li><span class="n">1</span><span class="c">Back to the view</span><span class="f">—</span><span class="k">Back to Tour mode. Key <kbd>T</kbd>.</span></li>
-      <li><span class="n">2</span><span class="c">Explorer</span><span class="f">The active file, branch, changes, sync, last commit and files touched.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">3</span><span class="c">Problems</span><span class="f">Errors and warnings from Problems.</span><span class="k">Opens the file at that line in VS Code.</span></li>
-      <li><span class="n">4</span><span class="c">Agents</span><span class="f">Your agents and their status.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">5</span><span class="c">Terminal</span><span class="f">Running commands and recent results.</span><span class="k">Nothing to press.</span></li>
-      <li><span class="n">6</span><span class="c">Journey</span><span class="f">The route map and where you are.</span><span class="k">Nothing to press.</span></li>
+      <li id="work-1"><span class="n">1</span><span class="c">Back to the view<span class="ids"><a class="chip" href="#ro-control.mode" title="Display mode">control.mode</a></span></span><span class="f">—</span><span class="k">Back to Tour mode. Key <kbd>T</kbd>.</span></li>
+      <li id="work-2"><span class="n">2</span><span class="c">Explorer<span class="ids"><a class="chip" href="#ro-code.files" title="Files">code.files</a><a class="chip" href="#ro-code.changes" title="Changes">code.changes</a><a class="chip" href="#ro-repo.branches" title="Branches">repo.branches</a></span></span><span class="f">The active file, branch, changes, sync, last commit and files touched.</span><span class="k">Nothing to press.</span></li>
+      <li id="work-3"><span class="n">3</span><span class="c">Problems<span class="ids"><a class="chip" href="#ro-code.issues" title="Issues">code.issues</a></span></span><span class="f">Errors and warnings from Problems.</span><span class="k">Opens the file at that line in VS Code.</span></li>
+      <li id="work-4"><span class="n">4</span><span class="c">Agents<span class="ids"><a class="chip" href="#ro-agents.crew" title="Crew">agents.crew</a></span></span><span class="f">Your agents and their status.</span><span class="k">Nothing to press.</span></li>
+      <li id="work-5"><span class="n">5</span><span class="c">Terminal<span class="ids"><a class="chip" href="#ro-code.runs" title="Runs">code.runs</a></span></span><span class="f">Running commands and recent results.</span><span class="k">Nothing to press.</span></li>
+      <li id="work-6"><span class="n">6</span><span class="c">Journey<span class="ids"><a class="chip" href="#ro-journey.place" title="Place">journey.place</a><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a></span></span><span class="f">The route map and where you are.</span><span class="k">Nothing to press.</span></li>
+    </ol>
+  </section>
+  <section id="garden">
+    <div class="eyebrow">Habitat</div>
+    <h2>Another habitat: the Harvest Garden</h2>
+    <p class="intro">A pack world on the stage, an agent at work. Over a pack world the dashboard folds away and leaves the bell, the alert badges and the stop pill. The garden shows the same readouts without a word, and its numbers carry the same IDs as the car’s dials.</p>
+    <figure>
+      <a class="zoom" href="images/controls/garden.jpg" target="_blank" rel="noopener"><img src="images/controls/garden.jpg" alt="Another habitat: the Harvest Garden: the VibeHabitat dashboard with its controls numbered" width="2560" height="1520" loading="lazy"></a>
+      <figcaption>Demo display, 1280 × 760 at twice the pixels. Open the picture for full size.</figcaption>
+    </figure>
+    <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
+    <ol class="key">
+      <li id="garden-1"><span class="n">1</span><span class="c">Alerts bell<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
+      <li id="garden-2"><span class="n">2</span><span class="c">Fold the HUD<span class="ids"><a class="chip" href="#ro-control.hud" title="Fold the HUD">control.hud</a></span></span><span class="f">Folded: over a pack world, it starts that way.</span><span class="k">Brings the dashboard back up, or folds it away again.</span></li>
+      <li id="garden-3"><span class="n">3</span><span class="c">Beds<span class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a><a class="chip" href="#ro-agents.working" title="Agents at work">agents.working</a><a class="chip" href="#ro-agents.tools" title="Tool calls">agents.tools</a><a class="chip" href="#ro-code.issues" title="Issues">code.issues</a></span></span><span class="f">The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, and water where they kneel as tool calls come in. Pests sit on the plants while problems are open.</span><span class="k">Nothing to press.</span></li>
+      <li id="garden-4"><span class="n">4</span><span class="c">Baskets and cart<span class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a></span></span><span class="f">The harvest: on arrival the baskets fill and the cart rolls out of the gate.</span><span class="k">Nothing to press.</span></li>
+    </ol>
+  </section>
+  <section id="garden-stopped">
+    <div class="eyebrow">Habitat</div>
+    <h2>The Harvest Garden, stopped for you</h2>
+    <p class="intro">The agent asked a question. The garden holds still, and the folded HUD says why: the stop pill in the middle, the bell and a badge at the top. Clicking either one takes you where you answer.</p>
+    <figure>
+      <a class="zoom" href="images/controls/garden-stopped.jpg" target="_blank" rel="noopener"><img src="images/controls/garden-stopped.jpg" alt="The Harvest Garden, stopped for you: the VibeHabitat dashboard with its controls numbered" width="2560" height="1520" loading="lazy"></a>
+      <figcaption>Demo display, 1280 × 760 at twice the pixels. Open the picture for full size.</figcaption>
+    </figure>
+    <div class="head" aria-hidden="true"><span></span><span>Control</span><span>Fed by</span><span>Click or key</span></div>
+    <ol class="key">
+      <li id="garden-stopped-1"><span class="n">1</span><span class="c">Alerts bell<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">The loudest colour lit. By default <em>red</em> when something stopped the car, <em>orange</em> when something needs you, <em>blue</em> for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing.</span><span class="k">Opens the dashboard on the Alerts tab.</span></li>
+      <li id="garden-stopped-2"><span class="n">2</span><span class="c">Alert badges<span class="ids"><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">One badge per alert while it holds, in its bell colour. They show whenever the dashboard is away: folded over a pack world, or in Tour mode while the car drives.</span><span class="k">Takes you where you act, like the Alerts tab's pills.</span></li>
+      <li id="garden-stopped-3"><span class="n">3</span><span class="c">Stop pill<span class="ids"><a class="chip" href="#ro-attention.stop" title="Stopped for you">attention.stop</a><a class="chip" href="#ro-attention.alerts" title="Alerts">attention.alerts</a></span></span><span class="f">Why it stopped and what resumes it, as over the car.</span><span class="k">Takes you where you act: the agent's terminal, else the editor.</span></li>
+      <li id="garden-stopped-4"><span class="n">4</span><span class="c">Fold the HUD<span class="ids"><a class="chip" href="#ro-control.hud" title="Fold the HUD">control.hud</a></span></span><span class="f">Folded.</span><span class="k">Brings the dashboard back up.</span></li>
     </ol>
   </section>
   <footer>
     <p>The <a href="vibehabitat-cockpit-guide.html">Cockpit Customization Guide</a> has the design rules behind these controls and where to change each one.</p>
     <p>The <a href="https://github.com/davidsparrow/vibehabitat/blob/main/docs/signal-map.md">Signal Map</a> has the wiring behind these controls: every signal VibeHabitat listens to, the moment it becomes, and what that moment does to each object.</p>
-    <p>Pictures come from the browser demo, which plays a scripted coding session. Behind the glass is a still from the California Coast footage, in place of the live scene the app draws today. The FM radio picture comes from the CLI companion, playing a real station. Made by <code>tools/cockpit-map/</code>.</p>
+    <p>Pictures come from the browser demo, which plays a scripted coding session. Behind the car's glass is a still from the California Coast footage, in place of the live scene the app draws today; the Harvest Garden pictures show the live world. The FM radio picture comes from the CLI companion, playing a real station. Made by <code>tools/cockpit-map/</code>: the IDs live in <code>readouts.mjs</code>, the screens in <code>states.mjs</code>.</p>
   </footer>
 </div>
 </body>
