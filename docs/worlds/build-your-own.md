@@ -87,6 +87,10 @@ Four times a second the display sends the **render state** and the **snapshot**.
 
 The snapshot never carries file names, diagnostics text, branch names, pull-request titles, the agent's words or any key. If you think you need them, you are building a dashboard, not a world; the HUD already is one.
 
+### Map your world to the readouts
+
+Every readout has a stable ID that names the information, not the widget: `agents.working` is the Agents dial in the car, the robot arms in the Widget Factory and the gardeners in the Harvest Garden. The [Cockpit Map](../site/vibehabitat-cockpit-map.html#habitats) has a table with one row per readout a world can show, and a column for each habitat. Before you draw, write your own column: for each row, what in your world shows it, or nothing, and leave it to the HUD. Keep `attention.stop` (hold still while `motion.stopped`) and let the HUD keep `attention.alerts`. [cockpit-readouts.json](../site/cockpit-readouts.json) has the same table as data: each ID with the fields a world hears (`state.*` is the render state, the rest the snapshot).
+
 ### The rules
 
 1. **No words on the stage.** Not a label, not a counter, not a caption. The user reads the HUD; your world is what they feel. The one exception a world may make is a credit line for licensed art, small and at the bottom.
