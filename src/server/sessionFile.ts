@@ -3,9 +3,9 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 /**
- * Files in `~/.vibetour` (or `$VIBETOUR_HOME`) that let agent hooks find a
- * running VibeTour: `companion.json` names the Companion server's port and
- * token, and `bin/vibetour-hook.js` is a stable copy of the hook forwarder
+ * Files in `~/.vibehabitat` (or `$VIBEHABITAT_HOME`) that let agent hooks find a
+ * running VibeHabitat: `companion.json` names the Companion server's port and
+ * token, and `bin/vibehabitat-hook.js` is a stable copy of the hook forwarder
  * that survives extension updates. The directory is private to the user.
  */
 
@@ -17,11 +17,11 @@ export interface CompanionSessionInfo {
   startedAt: number;
 }
 
-export function vibetourHome(): string {
-  return process.env.VIBETOUR_HOME || join(homedir(), '.vibetour');
+export function vibehabitatHome(): string {
+  return process.env.VIBEHABITAT_HOME || join(homedir(), '.vibehabitat');
 }
 
-export function sessionFilePath(home = vibetourHome()): string {
+export function sessionFilePath(home = vibehabitatHome()): string {
   return join(home, 'companion.json');
 }
 
@@ -32,11 +32,11 @@ function writePrivate(file: string, content: string, mode = 0o600): void {
   renameSync(tmp, file);
 }
 
-export function writeSessionFile(info: CompanionSessionInfo, home = vibetourHome()): void {
+export function writeSessionFile(info: CompanionSessionInfo, home = vibehabitatHome()): void {
   writePrivate(sessionFilePath(home), JSON.stringify(info, null, 2));
 }
 
-export function readSessionFile(home = vibetourHome()): CompanionSessionInfo | undefined {
+export function readSessionFile(home = vibehabitatHome()): CompanionSessionInfo | undefined {
   try {
     const raw = JSON.parse(readFileSync(sessionFilePath(home), 'utf8')) as Partial<CompanionSessionInfo>;
     if (typeof raw.port !== 'number' || typeof raw.token !== 'string' || typeof raw.pid !== 'number') return undefined;
@@ -57,7 +57,7 @@ export function processAlive(pid: number): boolean {
 }
 
 /** Removes the session file, but only if this process wrote it (another window may own it now). */
-export function removeSessionFile(pid = process.pid, home = vibetourHome()): boolean {
+export function removeSessionFile(pid = process.pid, home = vibehabitatHome()): boolean {
   const info = readSessionFile(home);
   if (!info || info.pid !== pid) return false;
   try {
@@ -69,12 +69,12 @@ export function removeSessionFile(pid = process.pid, home = vibetourHome()): boo
 }
 
 /**
- * Copies the hook forwarder to `<home>/bin/vibetour-hook.js` (when missing or
+ * Copies the hook forwarder to `<home>/bin/vibehabitat-hook.js` (when missing or
  * changed) and returns its path. Hook configs point at this copy so they keep
  * working when the extension's install directory changes on update.
  */
-export function installHookScript(source: string, home = vibetourHome()): string {
-  const target = join(home, 'bin', 'vibetour-hook.js');
+export function installHookScript(source: string, home = vibehabitatHome()): string {
+  const target = join(home, 'bin', 'vibehabitat-hook.js');
   const wanted = readFileSync(source);
   let current: Buffer | undefined;
   try {

@@ -35,7 +35,7 @@ if (process.argv.includes('--geocode')) {
     for (const query of [`${w.name}, ${pack.region}, ${pack.country}`, `${w.name}, ${pack.country}`]) {
       q = query;
       const u = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: 'json', limit: '1' })}`;
-      const r = await fetch(u, { headers: { 'user-agent': 'vibetour-route-geo/0.1 (journey pack build tool)', accept: 'application/json' } });
+      const r = await fetch(u, { headers: { 'user-agent': 'vibehabitat-route-geo/0.1 (journey pack build tool)', accept: 'application/json' } });
       if (!r.ok) throw new Error(`Nominatim ${r.status} for ${q}`);
       hit = (await r.json())[0];
       await new Promise((res) => setTimeout(res, 1100));
@@ -57,7 +57,7 @@ if (wps.length < 2) {
 }
 const coords = wps.map((w) => `${w.lon},${w.lat}`).join(';');
 const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`;
-const res = await fetch(url, { headers: { 'user-agent': 'vibetour-route-geo/0.1' } });
+const res = await fetch(url, { headers: { 'user-agent': 'vibehabitat-route-geo/0.1' } });
 if (!res.ok) throw new Error(`OSRM ${res.status}`);
 const data = await res.json();
 if (data.code !== 'Ok') throw new Error(`OSRM: ${data.code} ${data.message ?? ''}`);

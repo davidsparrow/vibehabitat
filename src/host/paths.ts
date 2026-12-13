@@ -34,7 +34,7 @@ const IGNORED_DIRS = new Set([
   '.parcel-cache',
   '.gradle',
   '.idea',
-  '.vibetour-dev',
+  '.vibehabitat-dev',
 ]);
 
 /** Editor swap files, OS metadata and temp files. */

@@ -122,7 +122,7 @@ export class Picker {
       h(
         'div',
         { class: 'picker-inner' },
-        h('header', { class: 'picker-head' }, h('div', { class: 'brand' }, 'VIBETOUR'), h('h1', {}, 'Where do you want to go today?'), h('p', { class: 'muted' }, 'Pick a destination. Then start coding — the journey moves with your work.')),
+        h('header', { class: 'picker-head' }, h('div', { class: 'brand' }, 'VIBEHABITAT'), h('h1', {}, 'Where do you want to go today?'), h('p', { class: 'muted' }, 'Pick a destination. Then start coding — the journey moves with your work.')),
         ...banners,
         h('div', { class: 'chips filters' }, ...filters),
         grid,
@@ -259,7 +259,7 @@ export class Picker {
       h(
         'div',
         { class: 'ticket-main' },
-        h('div', { class: 'ticket-brand' }, h('span', {}, 'VIBETOUR'), h('span', {}, 'BOARDING PASS')),
+        h('div', { class: 'ticket-brand' }, h('span', {}, 'VIBEHABITAT'), h('span', {}, 'BOARDING PASS')),
         h('div', { class: 'ticket-title' }, pack.title.toUpperCase()),
         h('div', { class: 'ticket-route' }, h('div', {}, pack.route.from.toUpperCase()), h('div', { class: 'arrow' }, '↓'), h('div', {}, pack.route.to.toUpperCase())),
         h('div', { class: 'ticket-road' }, pack.route.name.toUpperCase()),

@@ -11,7 +11,7 @@ import type { LibraryEntry, PassportStats, Stamp, TravelMemory } from './passpor
 import type { CacheSnapshot, HistoryKind, ResultInfo, SessionCounters } from './workspace';
 
 /**
- * Messages between a VibeTour host (VS Code extension, standalone CLI, or the
+ * Messages between a VibeHabitat host (VS Code extension, standalone CLI, or the
  * in-browser demo) and its displays (webview panel, companion browser tabs).
  * Snapshots carry metadata only; privacy redaction is applied host-side.
  */

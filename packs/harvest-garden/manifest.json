@@ -64,7 +64,7 @@
     "priceLabel": "Free",
     "original": true,
     "badges": [
-      "VibeTour Original",
+      "VibeHabitat Original",
       "World, not a tour"
     ],
     "approxMinutes": 60
@@ -216,9 +216,9 @@
     ]
   },
   "provenance": {
-    "creator": "VibeTour Originals",
+    "creator": "VibeHabitat Originals",
     "generation": "procedural",
-    "license": "Included with VibeTour",
+    "license": "Included with VibeHabitat",
     "sources": [
       "An imaginary walled garden; the second reference world pack"
     ]

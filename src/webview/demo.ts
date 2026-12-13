@@ -2,14 +2,14 @@ import { fileRef, type DevEventBody, type PullRequestRef } from '../core/events'
 import type { FootageManifest } from '../core/footage';
 import type { ClientCommand, HostMessage } from '../core/protocol';
 import type { JourneyPack } from '../core/packs';
-import { MemoryStore, VibeTourSession, type KeyValueStore } from '../core/session';
+import { MemoryStore, VibeHabitatSession, type KeyValueStore } from '../core/session';
 import { VERSION } from '../host/version';
 import { BUILTIN_PACKS } from '../packs';
 import { safeStorage } from './transport';
 
 /**
- * Browser-only demo host: runs the real VibeTour engine with a simulated
- * coding session so anyone can try VibeTour without an IDE (and so the UI can
+ * Browser-only demo host: runs the real VibeHabitat engine with a simulated
+ * coding session so anyone can try VibeHabitat without an IDE (and so the UI can
  * be tested end to end). Nothing here touches real source code.
  */
 
@@ -76,7 +76,7 @@ interface Phase {
 }
 
 export class DemoHost {
-  readonly session: VibeTourSession;
+  readonly session: VibeHabitatSession;
   private listener?: (m: HostMessage) => void;
   private readonly t0 = Date.now();
   /** The autopilot's own intervals; consequences scheduled with later() are not in here. */
@@ -102,8 +102,8 @@ export class DemoHost {
     private readonly footage?: FootageManifest,
   ) {
     this.autopilot = autopilot;
-    const store = (scope: string) => (persist ? new LocalStore(`vibetour.demo.${scope}.`) : new MemoryStore());
-    this.session = new VibeTourSession({
+    const store = (scope: string) => (persist ? new LocalStore(`vibehabitat.demo.${scope}.`) : new MemoryStore());
+    this.session = new VibeHabitatSession({
       packs: devPack ? [devPack, ...BUILTIN_PACKS.filter((p) => p.id !== devPack.id)] : BUILTIN_PACKS,
       globalStore: store('global'),
       projectStore: store('project'),

@@ -6,7 +6,7 @@
 !dist/webview/favicon.svg
 !dist/webview/index.html
 !dist/webview/packs/**
-!bin/vibetour-hook.js
+!bin/vibehabitat-hook.js
 !docs/*.md
 !media/**
 !package.json

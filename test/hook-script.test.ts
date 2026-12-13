@@ -7,7 +7,7 @@ import type { DevEventBody } from '../src/core/events';
 import { CompanionServer, generateToken } from '../src/server/companionServer';
 import { writeSessionFile } from '../src/server/sessionFile';
 
-const HOOK = resolve(__dirname, '../bin/vibetour-hook.js');
+const HOOK = resolve(__dirname, '../bin/vibehabitat-hook.js');
 const SECRET = 'ghp_TOTALLYSECRETTOKEN0123456789';
 
 interface Run {
@@ -20,8 +20,8 @@ interface Run {
 /** Runs the hook like an agent would, with a clean environment pointing at `home`. */
 function runHook(home: string, opts: { stdin?: string; args?: string[]; env?: Record<string, string> } = {}): Promise<Run> {
   const env: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !k.startsWith('VIBETOUR_')) env[k] = v;
-  Object.assign(env, { VIBETOUR_HOME: home }, opts.env);
+  for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !k.startsWith('VIBEHABITAT_')) env[k] = v;
+  Object.assign(env, { VIBEHABITAT_HOME: home }, opts.env);
   const started = Date.now();
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, [HOOK, ...(opts.args ?? [])], { env, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -36,15 +36,15 @@ function runHook(home: string, opts: { stdin?: string; args?: string[]; env?: Re
   });
 }
 
-describe('bin/vibetour-hook.js', () => {
+describe('bin/vibehabitat-hook.js', () => {
   let home: string;
   let server: CompanionServer;
   const received: DevEventBody[][] = [];
   const token = generateToken();
 
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), 'vibetour-hook-'));
-    process.env.VIBETOUR_HOME = home;
+    home = mkdtempSync(join(tmpdir(), 'vibehabitat-hook-'));
+    process.env.VIBEHABITAT_HOME = home;
     server = new CompanionServer({
       port: 0,
       token,
@@ -141,12 +141,12 @@ describe('bin/vibetour-hook.js', () => {
     expect(received).toEqual([[{ type: 'agent', agentId: 'codex', name: 'Codex', role: 'copilot', status: 'done', detail: 'Turn complete — your move' }]]);
   });
 
-  it('prefers VIBETOUR_URL / VIBETOUR_TOKEN from the environment', async () => {
-    const empty = mkdtempSync(join(tmpdir(), 'vibetour-hook-empty-'));
+  it('prefers VIBEHABITAT_URL / VIBEHABITAT_TOKEN from the environment', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'vibehabitat-hook-empty-'));
     try {
       const run = await runHook(empty, {
         stdin: JSON.stringify({ hook_event_name: 'Stop', session_id: 'feedface' }),
-        env: { VIBETOUR_URL: `http://127.0.0.1:${server.port}`, VIBETOUR_TOKEN: token },
+        env: { VIBEHABITAT_URL: `http://127.0.0.1:${server.port}`, VIBEHABITAT_TOKEN: token },
       });
       expect(run).toMatchObject({ code: 0, stdout: '', stderr: '' });
       expect(received[0]?.[0]).toMatchObject({ agentId: 'claude:feedface', status: 'done' });
@@ -159,7 +159,7 @@ describe('bin/vibetour-hook.js', () => {
     // A terminal that kept an old token after the companion restarted.
     const run = await runHook(home, {
       stdin: JSON.stringify({ hook_event_name: 'Stop', session_id: 'feedface' }),
-      env: { VIBETOUR_URL: `http://127.0.0.1:${server.port}`, VIBETOUR_TOKEN: 'stale-token' },
+      env: { VIBEHABITAT_URL: `http://127.0.0.1:${server.port}`, VIBEHABITAT_TOKEN: 'stale-token' },
     });
     expect(run).toMatchObject({ code: 0, stdout: '', stderr: '' });
     expect(received).toHaveLength(1);
@@ -167,7 +167,7 @@ describe('bin/vibetour-hook.js', () => {
   });
 
   it('adds how full the context window is, from the transcript, and nothing else from it', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'vibetour-transcript-'));
+    const dir = mkdtempSync(join(tmpdir(), 'vibehabitat-transcript-'));
     const transcript = (name: string, entries: unknown[]) => {
       const file = join(dir, `${name}.jsonl`);
       writeFileSync(file, `${entries.map((e) => JSON.stringify(e)).join('\n')}\n`);
@@ -193,7 +193,7 @@ describe('bin/vibetour-hook.js', () => {
       // Older models have 200K, unless the session has already gone past it.
       expect((await hook('PostToolUse', transcript('sonnet', [reply('claude-sonnet-4-5-20250929', 50_000)])))?.context).toBe(0.25);
       expect((await hook('PostToolUse', transcript('big', [reply('claude-sonnet-4-5-20250929', 300_000)])))?.context).toBe(0.3);
-      expect((await hook('PostToolUse', opus, { VIBETOUR_CONTEXT_WINDOW: '500000' }))?.context).toBe(0.5);
+      expect((await hook('PostToolUse', opus, { VIBEHABITAT_CONTEXT_WINDOW: '500000' }))?.context).toBe(0.5);
       const opus150 = transcript('opus150', [reply('claude-opus-5-5', 150_000)]);
       expect((await hook('PostToolUse', opus150))?.context).toBe(0.15);
       expect((await hook('PostToolUse', opus150, { CLAUDE_CODE_DISABLE_1M_CONTEXT: '1' }))?.context).toBe(0.75);
@@ -210,7 +210,7 @@ describe('bin/vibetour-hook.js', () => {
   });
 
   it("adds the last reply's cache counts, id, time and lifetime, and on a prompt just the time", async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'vibetour-transcript-'));
+    const dir = mkdtempSync(join(tmpdir(), 'vibehabitat-transcript-'));
     const transcript = (name: string, entries: unknown[]) => {
       const file = join(dir, `${name}.jsonl`);
       writeFileSync(file, `${entries.map((e) => JSON.stringify(e)).join('\n')}\n`);
@@ -280,8 +280,8 @@ describe('bin/vibetour-hook.js', () => {
     expect(received).toHaveLength(0);
   });
 
-  it('exits 0 quickly and silently when VibeTour is not running', async () => {
-    const empty = mkdtempSync(join(tmpdir(), 'vibetour-hook-empty-'));
+  it('exits 0 quickly and silently when VibeHabitat is not running', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'vibehabitat-hook-empty-'));
     try {
       const none = await runHook(empty, { stdin: JSON.stringify({ hook_event_name: 'Stop' }) });
       expect(none).toMatchObject({ code: 0, stdout: '', stderr: '' });

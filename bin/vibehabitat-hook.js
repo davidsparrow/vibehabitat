@@ -2,13 +2,13 @@
 'use strict';
 
 /**
- * VibeTour agent hook forwarder (PRD §15, §26).
+ * VibeHabitat agent hook forwarder (PRD §15, §26).
  *
  * Claude Code runs this as a hook command with the hook JSON on stdin; Codex's
  * `notify` passes the JSON as the last argument (use `--provider codex`). Only
  * metadata — event, session, tool, sub-agent ids and types, what started a
  * compaction, and the kind of API error that ended a turn — is forwarded to
- * the local VibeTour Companion server. Prompts, tool inputs and outputs, reply
+ * the local VibeHabitat Companion server. Prompts, tool inputs and outputs, reply
  * text (MessageDisplay's `delta`, a sub-agent's `last_assistant_message`) and
  * compaction summaries never leave this process.
  *
@@ -26,14 +26,14 @@
  * 5 minutes or an hour. On UserPromptSubmit it sends just the time: a prompt
  * starts a call, and every call keeps the cache warm.
  *
- * Status line: `vibetour-hook.js --statusline [command]` is a Claude Code
+ * Status line: `vibehabitat-hook.js --statusline [command]` is a Claude Code
  * `statusLine` command. It sends Claude Code's own exact context reading and
  * prints a status line: the given command's output (it gets the same JSON on
  * stdin), or the model and how much context is left.
  *
- * Target: VIBETOUR_URL (+ VIBETOUR_TOKEN) from the environment — set by the
+ * Target: VIBEHABITAT_URL (+ VIBEHABITAT_TOKEN) from the environment — set by the
  * VS Code extension in its integrated terminals — else the session file
- * written by the running server: ${VIBETOUR_HOME:-~/.vibetour}/companion.json.
+ * written by the running server: ${VIBEHABITAT_HOME:-~/.vibehabitat}/companion.json.
  *
  * Plain CommonJS with no dependencies, so it runs from anywhere.
  */
@@ -107,7 +107,7 @@ function readStdin() {
   });
 }
 
-/** Keeps only the metadata VibeTour needs (mirrors sanitizeHookPayload in src/core/hooks.ts). */
+/** Keeps only the metadata VibeHabitat needs (mirrors sanitizeHookPayload in src/core/hooks.ts). */
 function sanitize(raw, provider) {
   const out = {};
   for (const key of FIELDS) {
@@ -134,7 +134,7 @@ function count(v) {
  * Opus 4.7 and later) and `[1m]` variants a 1M window, older ones 200K.
  */
 function contextShare(tokens, model) {
-  let window = Number(process.env.VIBETOUR_CONTEXT_WINDOW);
+  let window = Number(process.env.VIBEHABITAT_CONTEXT_WINDOW);
   if (!(window > 0)) {
     const m = typeof model === 'string' ? model.toLowerCase() : '';
     const extended = /\[1m\]/.test(m) || /claude-(fable|opus|sonnet|haiku)-([5-9]|\d\d)/.test(m) || /claude-opus-4-[7-9]/.test(m);
@@ -221,11 +221,11 @@ function processAlive(pid) {
 
 function targets() {
   const list = [];
-  const envUrl = process.env.VIBETOUR_URL;
+  const envUrl = process.env.VIBEHABITAT_URL;
   if (envUrl) {
     try {
       const url = new URL(envUrl);
-      const token = process.env.VIBETOUR_TOKEN || url.searchParams.get('token');
+      const token = process.env.VIBEHABITAT_TOKEN || url.searchParams.get('token');
       if (url.protocol === 'http:' && token) {
         list.push({ hostname: url.hostname.replace(/^\[|\]$/g, ''), port: Number(url.port) || 80, token });
       }
@@ -234,14 +234,14 @@ function targets() {
     }
   }
   try {
-    const home = process.env.VIBETOUR_HOME || path.join(os.homedir(), '.vibetour');
+    const home = process.env.VIBEHABITAT_HOME || path.join(os.homedir(), '.vibehabitat');
     const info = JSON.parse(fs.readFileSync(path.join(home, 'companion.json'), 'utf8'));
     const known = list.some((t) => t.port === info.port && t.token === info.token);
     if (!known && typeof info.port === 'number' && typeof info.token === 'string' && (!info.pid || processAlive(info.pid))) {
       list.push({ hostname: '127.0.0.1', port: info.port, token: info.token });
     }
   } catch (_) {
-    /* no running VibeTour */
+    /* no running VibeHabitat */
   }
   return list;
 }

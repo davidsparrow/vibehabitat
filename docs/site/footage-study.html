@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeTour Footage Study</title>
+<title>VibeHabitat Footage Study</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a night instrument panel. One reading column, instrument-style labels, mono for every number. */
@@ -72,7 +72,7 @@ a{color:var(--blue)}
 <body>
 <div class="wrap">
 <header>
-  <span class="brand">VibeTour</span>
+  <span class="brand">VibeHabitat</span>
   <h1>Footage Study</h1>
   <div class="meta">
     <span>Date <b>12 Oct 2026</b></span>
@@ -84,7 +84,7 @@ a{color:var(--blue)}
 
 <p class="eyebrow">Verdict</p>
 <div class="verdict">
-  <p><strong>Keep the plates clean, put the realism in a cockpit layer.</strong> The reference video's feeling of driving comes from the cockpit framing and the light, not from steering. Baking hands and a dashboard into 45 to 150 generated clips can't stay consistent, and it leaves nowhere for the live gauges, mirrors and lights that make VibeTour react to the IDE.</p>
+  <p><strong>Keep the plates clean, put the realism in a cockpit layer.</strong> The reference video's feeling of driving comes from the cockpit framing and the light, not from steering. Baking hands and a dashboard into 45 to 150 generated clips can't stay consistent, and it leaves nowhere for the live gauges, mirrors and lights that make VibeHabitat react to the IDE.</p>
   <p><strong>HeyGen Video is real, cheap and useful, but not for anchored clips.</strong> It takes a first frame only. Its jobs here: trailers and previews, and possibly cruise plates if a looser join style passes the bake-off.</p>
   <p><strong>Round 1 of the bake-off is in.</strong> Seedance 2.0 Fast made a true anchored loop (seam 0.96) at full speed. Veo 3.1 Lite drove well and landed on a lookalike of its anchor for a third of the price. Kling crawled. HeyGen's two takes are clean drives at $0.135 each, usable with dissolve joins only. The cockpit layer composited over the Veo loop on the first try. Round 2 decides the default join style and the model.</p>
 </div>
@@ -167,13 +167,13 @@ a{color:var(--blue)}
     <text x="12" y="222">3 INSTRUMENTS  live gauges, mirrors, lights</text>
   </g>
 </svg>
-<figcaption>Three layers. Only the plate comes from the pack. The cockpit is one still per car, cut to alpha at the glass. The instruments are what VibeTour draws today.</figcaption>
+<figcaption>Three layers. Only the plate comes from the pack. The cockpit is one still per car, cut to alpha at the glass. The instruments are what VibeHabitat draws today.</figcaption>
 </figure>
 
 <div class="layers">
   <div class="layer"><span class="k">Plate</span><p>The windshield footage, as the standard already specifies: no car, anchors, loops.</p><span class="who">made by: the pack, any model</span></div>
   <div class="layer"><span class="k">Cockpit</span><p>A still of dash, A-pillars, mirror housing and roofline with the windshield cut to alpha, plus wheel and hands as a separate sublayer that rotates about the hub.</p><span class="who">made by: an image model, once per car</span></div>
-  <div class="layer"><span class="k">Instruments</span><p>Gauges, mirrors with crew agents, rain on the glass, the your-turn light, the refuel stop. Everything VibeTour draws today.</p><span class="who">made by: existing code</span></div>
+  <div class="layer"><span class="k">Instruments</span><p>Gauges, mirrors with crew agents, rain on the glass, the your-turn light, the refuel stop. Everything VibeHabitat draws today.</p><span class="who">made by: existing code</span></div>
 </div>
 
 <h3>What makes it feel alive</h3>
@@ -223,7 +223,7 @@ a{color:var(--blue)}
 <h3>The cockpit composite</h3>
 <figure>
   <img src="images/composite-frame.jpg" alt="The generated cockpit keyed over the Veo loop: hands on the wheel, Big Sur road and ocean through the glass" width="960" height="540" style="width:100%;height:auto;border:1px solid var(--line)">
-  <figcaption>One cockpit still (Gemini 3.1 Flash Image, $0.07, windshield rendered as chroma green) keyed over the Veo loop with FFmpeg, plus a blurred copy of the plate screen-blended onto the dash for light bleed. The mirror shows the road ahead here; VibeTour draws its own mirrors.</figcaption>
+  <figcaption>One cockpit still (Gemini 3.1 Flash Image, $0.07, windshield rendered as chroma green) keyed over the Veo loop with FFmpeg, plus a blurred copy of the plate screen-blended onto the dash for light bleed. The mirror shows the road ahead here; VibeHabitat draws its own mirrors.</figcaption>
 </figure>
 <p>What the composite taught us, for draft 0.2:</p>
 <ul>
@@ -335,7 +335,7 @@ a{color:var(--blue)}
   <tr><td>Update the standard now?</td><td>Wait for the bake-off; the standard should set an example. <span class="pill ok">agreed</span></td></tr>
   <tr><td>HeyGen CLI</td><td>Install it. <span class="pill ok">agreed</span></td></tr>
   <tr><td>Join style default: anchored or dissolve?</td><td>Dissolve, judged on the composited sessions. <span class="pill ok">decided</span></td></tr>
-  <tr><td>Plate model for VibeTour Originals</td><td>Per slot family. With dissolve joins, HeyGen Video is back in the running for cruise plates. <span class="pill ok">decided</span></td></tr>
+  <tr><td>Plate model for VibeHabitat Originals</td><td>Per slot family. With dissolve joins, HeyGen Video is back in the running for cruise plates. <span class="pill ok">decided</span></td></tr>
   <tr><td>Cockpit framing</td><td>Straight ahead, wheel centred, forearms out of frame. The left-shift idea is dropped: it turns the cabin. <span class="pill ok">decided</span></td></tr>
   <tr><td>Mirrors</td><td>Road behind, from each clip run backwards on its own, inside the glass only. The side window is a window: the plate shows through it. <span class="pill ok">done</span></td></tr>
   <tr><td>Palette</td><td>Vivid midday as the default look, named in the prompts. Golden hour and night become variants. <span class="pill ok">decided</span></td></tr>

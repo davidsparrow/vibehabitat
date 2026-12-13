@@ -1,4 +1,4 @@
-# VibeTour: continuation prompt — California Coast: fx-24 (pace across joins, three signs, driving gloves), then the IDE test and hi-res
+# VibeHabitat: continuation prompt — California Coast: fx-24 (pace across joins, three signs, driving gloves), then the IDE test and hi-res
 
 Updated 20 October 2026 (fx-23 reviewed twice by the user and fixed; next thread: the fx-24 tweaks below, then step 2). Committed to the repo from 16 October (the repo is public: no secrets or balances here).
 Replaces the 14 October prompt, which is kept as docs/sample-videos/handoff-history-14oct-prompt.txt (gitignored). That file holds the full notes of the four 14 October
@@ -8,7 +8,7 @@ Older history: handoff-history-13oct-prompt.txt and handoff-history-13oct.txt, b
 ## The plan to release (the user's, 15 October)
 
 1. **One last big low-res sprint.** The user reviews fx-20 (below) and sends one list. Stay at preview resolution.
-2. **Test the final low-res tour in the real project, in the IDE.** That means VibeTour in VS Code on a real coding
+2. **Test the final low-res tour in the real project, in the IDE.** That means VibeHabitat in VS Code on a real coding
    session, with the tour playing in the panel, not the composited mp4 in a video player. See "Blocker for step 2" below.
 3. **Pre-hi-res adjustments** from that test.
 4. **Retest once in low-res**, in the IDE.
@@ -463,7 +463,7 @@ Known flaws in fx-22 (beyond fx-20's list below; the user's 18 October review an
 2. Renderer milestone 1 (decision A): the Video Director, packs from disk, the `media` schema and validator, the codec
    check, baked clips, and the photo-car dashboard as mocked (rounds 1–4 below). Plan it with the user first.
 
-## Blocker for step 2: VibeTour can't play video packs yet
+## Blocker for step 2: VibeHabitat can't play video packs yet
 
 The standard says so (status line, and "Engine work this standard assumes"). The tours so far are mp4s that
 `build_trip.sh` and `composite.sh` render offline. Playing the tour in the IDE needs some engine work first:
@@ -576,7 +576,7 @@ on its top-right corner, on the glass (see e2 below). On the photo car it sits i
   - FM plays internet radio (SomaFM presets, stations near the journey, Radio Browser search), with tone controls,
     presets and equalizer lights.
   - CB lists the agents.
-  - Streams go through the companion server's `/radio/stream`. `vibetour.radio.enabled` / `--no-radio` turn it off.
+  - Streams go through the companion server's `/radio/stream`. `vibehabitat.radio.enabled` / `--no-radio` turn it off.
   - Not yet checked by hand: playback inside a VS Code webview (F5) with Power as the user gesture, an SSH/WSL remote
     window, and how the tone controls sound. Do these in step 2.
 
@@ -585,9 +585,9 @@ on its top-right corner, on the glass (see e2 below). On the photo car it sits i
   no Tour strip, no windshield line; a glovebox handle and the demo's controls behind a Demo pill; in Tour mode the
   dash rises at a stop. California's scenic stops sit on the route and are named only where the car stops; the Nav map
   marks them. Check engine counts failing GitHub CI and failed deployments on the branch's PR.
-- **Docs.** The Cockpit Map (`docs/site/vibetour-cockpit-map.html`, `npm run cockpit-map`, a footage still behind the
+- **Docs.** The Cockpit Map (`docs/site/vibehabitat-cockpit-map.html`, `npm run cockpit-map`, a footage still behind the
   dashboard, shared at https://claude.ai/artifact/UXJK2Ed8zA9G8CDKv3E8J4) and the Cockpit Customization Guide
-  (`docs/site/vibetour-cockpit-guide.html`, shared at https://claude.ai/artifact/6Xq9NCpVPQce2ztQFL2EPc).
+  (`docs/site/vibehabitat-cockpit-guide.html`, shared at https://claude.ai/artifact/6Xq9NCpVPQce2ztQFL2EPc).
 
 ## Review for step 1
 
@@ -655,7 +655,7 @@ From `docs/sample-videos/review/36-radio-merged-dashboard-alerts.png`, the 3D da
   `src/extension/displayCommands.ts`). The user's screenshot came from the browser demo, where pills can't open files
   and so aren't buttons. Tell the user. Their bigger idea, reading the file inside the dashboard, comes in two
   versions: (1) a focused reader that dims the tour and shows the document alone, with font-size controls and a reading
-  font, or (2) a floating, resizable window. Neither is crazy, but both break the README's promise that VibeTour
+  font, or (2) a floating, resizable window. Neither is crazy, but both break the README's promise that VibeHabitat
   "reads metadata only … never source code". Before building either, ask the user:
   - Which files: docs only, or code too? VS Code's Markdown preview already gives docs a clean reader; the Glovebox
     uses it.
@@ -680,7 +680,7 @@ windshield items replace #12's e3 rule. The user's decisions on 16 October:
 - **Context** gets a red zone at the low end: under 25% left. Journey doesn't.
 
 **What PR #13 does** (screenshots `41-` … `44-round2-*.png` in `docs/sample-videos/review/`):
-- The snapshot carries the line as `motion.windshield`, from `VibeTourSession.windshield()` and `JourneyEngine.passing()`.
+- The snapshot carries the line as `motion.windshield`, from `VibeHabitatSession.windshield()` and `JourneyEngine.passing()`.
   Towns show over the last 2.5% of the trip before them and the first 1.2% after. Stops show the place, without its
   article ("Carmel Highlands gas station"). Pulled over or parked shows where the car stands ("Near Garrapata").
 - An old rule hid the line while stopped; it's gone, so the place shows at the bottom while the stop card sits at the
@@ -801,12 +801,12 @@ Round 3 (17 October; mocks 64–68, script `docs/sample-videos/photo-car-mock/mo
 - Glovebox panel: dark pill-shaped file pills like the Alerts tab's, smaller type, a file-type icon each (HTML orange,
   Markdown blue), a blue border and dot on an uncommitted file; a scrolling list on the left with breathing room under
   "✕ Esc"; on the right **License** (opens the model account, e.g. the Claude account page) and **Registration**
-  (opens VS Code's About, with the version). The VibeTour Cockpit Map is listed as the owner's manual.
+  (opens VS Code's About, with the version). The VibeHabitat Cockpit Map is listed as the owner's manual.
 - Answered: editing `docs/signal-map.md` changes nothing in the app or the map (the map comes from screenshots and
   `tools/cockpit-map/states.mjs`; tests check the Signal Map against the code).
-- Done in PR #17: the Controls Map is now the **Cockpit Map** (`docs/site/vibetour-cockpit-map.html`,
+- Done in PR #17: the Controls Map is now the **Cockpit Map** (`docs/site/vibehabitat-cockpit-map.html`,
   `npm run cockpit-map`, `tools/cockpit-map/`), and a **Cockpit Customization Guide**
-  (`docs/site/vibetour-cockpit-guide.html`, shared at https://claude.ai/artifact/6Xq9NCpVPQce2ztQFL2EPc). The user dislikes
+  (`docs/site/vibehabitat-cockpit-guide.html`, shared at https://claude.ai/artifact/6Xq9NCpVPQce2ztQFL2EPc). The user dislikes
   single-centre-screen (Tesla-style) cockpits: the guide says so.
 
 Round 4 (17 October; mocks 69–71, `mock4.mjs`):

@@ -122,10 +122,10 @@ export class CompanionTransport implements Transport {
     this.statusHandlers.push(cb);
   }
   loadPrefs(): Partial<ClientPrefs> | undefined {
-    return readJson('vibetour.prefs.companion');
+    return readJson('vibehabitat.prefs.companion');
   }
   savePrefs(prefs: ClientPrefs): void {
-    writeJson('vibetour.prefs.companion', prefs);
+    writeJson('vibehabitat.prefs.companion', prefs);
   }
 }
 
@@ -149,9 +149,9 @@ export class DemoTransport implements Transport {
     cb(true);
   }
   loadPrefs(): Partial<ClientPrefs> | undefined {
-    return readJson('vibetour.prefs.demo');
+    return readJson('vibehabitat.prefs.demo');
   }
   savePrefs(prefs: ClientPrefs): void {
-    writeJson('vibetour.prefs.demo', prefs);
+    writeJson('vibehabitat.prefs.demo', prefs);
   }
 }

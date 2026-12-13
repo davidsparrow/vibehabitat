@@ -7,13 +7,13 @@ import { CompanionTransport, DemoTransport, VsCodeTransport, type Transport } fr
 
 declare global {
   interface Window {
-    __VIBETOUR_BOOT__?: { host: 'vscode' } | { host: 'companion'; token: string } | { host: 'demo' };
+    __VIBEHABITAT_BOOT__?: { host: 'vscode' } | { host: 'companion'; token: string } | { host: 'demo' };
     /** Where the page's extra assets live, when they are not beside it (the VS Code webview). */
-    __VIBETOUR_ASSETS__?: Record<string, string>;
+    __VIBEHABITAT_ASSETS__?: Record<string, string>;
   }
 }
 
-const boot = window.__VIBETOUR_BOOT__ ?? { host: 'demo' as const };
+const boot = window.__VIBEHABITAT_BOOT__ ?? { host: 'demo' as const };
 const params = new URLSearchParams(location.search);
 const world = params.get('world');
 
@@ -24,12 +24,12 @@ async function devPack(): Promise<JourneyPack | undefined> {
     const raw: unknown = await (await fetch('/dev-world/manifest.json')).json();
     const check = validatePack(raw);
     if (!check.ok) {
-      console.error('VibeTour: the world pack at /dev-world/ is not valid:\n' + check.errors.join('\n'));
+      console.error('VibeHabitat: the world pack at /dev-world/ is not valid:\n' + check.errors.join('\n'));
       return undefined;
     }
     return raw as JourneyPack;
   } catch (err) {
-    console.error('VibeTour: no world pack at /dev-world/ (start the demo with --world <dir>)', err);
+    console.error('VibeHabitat: no world pack at /dev-world/ (start the demo with --world <dir>)', err);
     return undefined;
   }
 }
@@ -45,7 +45,7 @@ async function demoFootage(): Promise<FootageManifest | undefined> {
     const url = (name: string) => new URL(name, base).toString();
     return { ...manifest, cruise: manifest.cruise.map(url), stop: url(manifest.stop), ...(manifest.arrival ? { arrival: url(manifest.arrival) } : {}) };
   } catch (err) {
-    console.error(`VibeTour: no video tour footage at ${src} (start the demo with FOOTAGE=<dir>)`, err);
+    console.error(`VibeHabitat: no video tour footage at ${src} (start the demo with FOOTAGE=<dir>)`, err);
     return undefined;
   }
 }
@@ -73,7 +73,7 @@ void Promise.all([devPack(), demoFootage()]).then(([extra, footage]) => {
 
   const app = new App(document.getElementById('app')!, transport);
   // Handy for debugging from the console and for end-to-end tests.
-  (window as unknown as { vibetour: App }).vibetour = app;
+  (window as unknown as { vibehabitat: App }).vibehabitat = app;
   // A creator's pack: book it straight away so the world shows without a trip to the board.
   if (extra && params.has('fresh')) setTimeout(() => app.send({ type: 'startJourney', packId: extra.id, scope: 'day-trip' } as never), 300);
 });

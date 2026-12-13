@@ -1,7 +1,7 @@
 // The day-one spike for sandboxed HTML worlds: can a `<iframe sandbox="allow-scripts">` inside the
-// VibeTour webview load a world, talk to the page both ways, hand back an ImageBitmap, and how does a
+// VibeHabitat webview load a world, talk to the page both ways, hand back an ImageBitmap, and how does a
 // long task inside it show up in the page? Opens a clean VS Code (Extension Development Host) with
-// this checkout as the extension, runs "VibeTour: Open Tour", then runs the experiments inside the
+// this checkout as the extension, runs "VibeHabitat: Open Tour", then runs the experiments inside the
 // webview page. Screenshot and JSON go to --out <dir>.
 //
 //   npm run build && node scripts/worlds/vscode-frame-check.mjs --out /tmp/shots
@@ -10,7 +10,7 @@
 //   B  iframe.src = asWebviewUri(dist/webview/spike/index.html)        (a vscode-resource navigation)
 //   A  iframe.srcdoc = the same file fetched by the page, scripts nonce'd  (inherits the page CSP)
 //   A0 the same srcdoc without the nonce                                  (must fail if the CSP is inherited)
-//   P  iframe.src = a file under a second localResourceRoots entry ($VIBETOUR_HOME/packs)
+//   P  iframe.src = a file under a second localResourceRoots entry ($VIBEHABITAT_HOME/packs)
 //
 // Needs the Playwright dev dependency and VS Code at /Applications. The user-data-dir must be short.
 import { _electron as electron } from '@playwright/test';
@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ext = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const out = process.argv[process.argv.indexOf('--out') + 1] || '/tmp/vibetour-shots';
+const out = process.argv[process.argv.indexOf('--out') + 1] || '/tmp/vibehabitat-shots';
 const home = '/tmp/vthome';
 mkdirSync(out, { recursive: true });
 mkdirSync('/tmp/vtproj', { recursive: true });
@@ -30,7 +30,7 @@ cpSync(spike, join(home, 'packs', 'spike', 'index.html'));
 const app = await electron.launch({
   executablePath: '/Applications/Visual Studio Code.app/Contents/MacOS/Code',
   args: ['--user-data-dir=/tmp/vtud', '--extensions-dir=/tmp/vtext', `--extensionDevelopmentPath=${ext}`, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--new-window', '/tmp/vtproj'],
-  env: { ...process.env, VIBETOUR_HOME: home },
+  env: { ...process.env, VIBEHABITAT_HOME: home },
   timeout: 60000,
 });
 const win = await app.firstWindow({ timeout: 60000 });
@@ -38,14 +38,14 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 await win.waitForTimeout(8000);
 await win.keyboard.press('F1');
 await win.waitForTimeout(800);
-await win.keyboard.type('VibeTour: Open Tour');
+await win.keyboard.type('VibeHabitat: Open Tour');
 await win.waitForTimeout(800);
 await win.keyboard.press('Enter');
 let frame;
 for (let i = 0; i < 60 && !frame; i++) {
   await win.waitForTimeout(1000);
   for (const f of win.frames()) {
-    try { if (await f.locator('#vibetour').count()) { frame = f; break; } } catch {}
+    try { if (await f.locator('#vibehabitat').count()) { frame = f; break; } } catch {}
   }
 }
 if (!frame) { log('no app frame'); await win.screenshot({ path: join(out, 'vscode-frame-noframe.png') }); await app.close(); process.exit(1); }
@@ -54,7 +54,7 @@ win.on('console', (m) => { const t = m.text(); if (/csp|content security|refused
 
 const info = await frame.evaluate(async (homeDir) => {
   const out = {};
-  const workerUrl = window.__VIBETOUR_ASSETS__['maplibre-worker.js'];
+  const workerUrl = window.__VIBEHABITAT_ASSETS__['maplibre-worker.js'];
   const base = workerUrl.replace(/maplibre-worker\.js$/, '');
   const origin = new URL(workerUrl).origin;
   out.base = base;
@@ -66,7 +66,7 @@ const info = await frame.evaluate(async (homeDir) => {
     window.addEventListener('message', h);
     setTimeout(() => res('no host message in 5 s'), 5000);
   });
-  const stage = document.querySelector('#vibetour') ?? document.body;
+  const stage = document.querySelector('#vibehabitat') ?? document.body;
   function runFrame(label, setup, keep = false) {
     return new Promise((res) => {
       const f = document.createElement('iframe');

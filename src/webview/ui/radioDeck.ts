@@ -545,7 +545,7 @@ export class RadioDeck {
     const now: NowPlaying | undefined = id ? this.music?.radio.nowPlaying.find((n) => n.stationId === id) : undefined;
     const station = (id && this.stations.get(id)) || now?.station;
     const presetIndex = id ? d.presets.indexOf(id) : -1;
-    text(this.stationEl, station?.name ?? (presetIndex >= 0 ? `Preset ${presetIndex + 1}` : 'VibeTour Radio'));
+    text(this.stationEl, station?.name ?? (presetIndex >= 0 ? `Preset ${presetIndex + 1}` : 'VibeHabitat Radio'));
     let line: string;
     if (!this.canPlay) line = 'FM is off on this screen';
     else if (this.status === 'error') line = this.error;

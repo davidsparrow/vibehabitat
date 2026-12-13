@@ -1,12 +1,12 @@
 # Reactive Worlds
 
-An exploration, on the branch `explore/reactive-worlds`, of VibeTour "worlds" that need **no pre-recorded video tour**. A world here is anything that fills the stage above the dashboard and reacts to the live coding session: the car's state, the agents, the tests, the Git timeline. The footage line (`footage/fx-*`, the Journey Video Standard) continues on its own branches; this branch asks what else the same engine can drive.
+An exploration, on the branch `explore/reactive-worlds`, of VibeHabitat "worlds" that need **no pre-recorded video tour**. A world here is anything that fills the stage above the dashboard and reacts to the live coding session: the car's state, the agents, the tests, the Git timeline. The footage line (`footage/fx-*`, the Journey Video Standard) continues on its own branches; this branch asks what else the same engine can drive.
 
 Started 28 November 2026 from `main` (after PR #20). Research behind it: [the tweakcc thread](research/chatgpt-tweakcc-thread-2026-11.md). The user's answers and what has been built since are at the end.
 
-## Where VibeTour already stands
+## Where VibeHabitat already stands
 
-VibeTour is already reactive; only the *stage* was ever a question of realism.
+VibeHabitat is already reactive; only the *stage* was ever a question of realism.
 
 - **One engine, many displays.** Hosts (VS Code, CLI, demo) turn IDE and agent events into a `TourSnapshot` four times a second (`src/core/protocol.ts`). It carries the moment list, the motion (`behavior`, `targetSpeed`, `stopped`, `stopReason`), the instrument readings, the agents and the journey progress. Nothing in it is text the display has to show.
 - **Three stages exist today.**
@@ -114,7 +114,7 @@ The existing renderer, upgraded where it fell short: image-based lighting, a pho
 
 ## Signals the stage does not hear yet
 
-VibeTour's forwarder handles nine Claude Code hooks. The hooks reference lists five more that a reactive world could use directly:
+VibeHabitat's forwarder handles nine Claude Code hooks. The hooks reference lists five more that a reactive world could use directly:
 
 | Hook | What it would add | Note |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ Parallel spike, two hours: one real-time world model session, costed per hour an
 
 ## Vibe-worlds, not only tours (the user, 1 December 2026)
 
-Worlds are not limited to roads or to Earth: the Moon, Mars and other planets, spaceships, and "not tours" at all: complex machines and factories that work while you watch, a thing being built or processed from one end of the building (a semi-truck unloading parts and raw materials) to the other (delivery trucks shipping the finished goods), a garden growing. "The sky is the limit." Though it is called VibeTour, it is vibe-worlds in reality. The `World` seam below is what makes that possible: a world reads the same snapshot and moments and can draw anything.
+Worlds are not limited to roads or to Earth: the Moon, Mars and other planets, spaceships, and "not tours" at all: complex machines and factories that work while you watch, a thing being built or processed from one end of the building (a semi-truck unloading parts and raw materials) to the other (delivery trucks shipping the finished goods), a garden growing. "The sky is the limit." Though it is called VibeHabitat, it is vibe-worlds in reality. The `World` seam below is what makes that possible: a world reads the same snapshot and moments and can draw anything.
 
 ## Built on this branch
 
@@ -201,8 +201,8 @@ The user's intent for these worlds: visually fascinating and satisfying, "watchi
 A world pack is a folder with a manifest and a page (`world/index.html`); the display runs the page in `<iframe sandbox="allow-scripts">` and drives it over postMessage with a redacted snapshot (`src/core/worldProtocol.ts`). The display fetches the page itself and sets it as `srcdoc`, inlining the page's own scripts (with the page nonce), styles and images, so the world runs under the display's content security policy and has no URL of its own; a frame by URL is blocked (`child-src blob:`, no `frame-src`). Verified inside VS Code 1.148 on 3 December (`scripts/worlds/vscode-frame-check.mjs`): the handshake runs both ways, an ImageBitmap crosses for capture, the no-nonce variant is blocked, and a 300 ms busy loop in the frame left the page at 60 fps, so the sandboxed frame cannot jank the HUD.
 
 - `src/webview/worlds/html/frameLink.ts` is the DOM-free protocol state machine (queue until ready, protocol check, stats, capture, hidden -> stop, the silence watch, the Work Mode budget); `FrameWorld.ts` owns the iframe, the loading and the asset fetches.
-- The world-side helper is `sdk/world` (`VibeTourWorld.connect`), built as a global and vendored into every built-in world pack by the build.
-- Pack files are served at `/packs/<id>/` by the companion server and the demo, and through `asWebviewUri` in the panel (`HostInfo.packBase`); user packs live in `~/.vibetour/packs/<id>/` (`src/host/userPacks.ts`).
+- The world-side helper is `sdk/world` (`VibeHabitatWorld.connect`), built as a global and vendored into every built-in world pack by the build.
+- Pack files are served at `/packs/<id>/` by the companion server and the demo, and through `asWebviewUri` in the panel (`HostInfo.packBase`); user packs live in `~/.vibehabitat/packs/<id>/` (`src/host/userPacks.ts`).
 - The Widget Factory is the first HTML world (`packs/widget-factory/world/`); the TypeScript version is gone.
 - Creators: `npm run demo -- --world ./my-pack`, then `?world=dev&fresh`. The guide is [build-your-own.md](build-your-own.md).
 - Before any third-party page ran, `VsCodeTransport` learned to ignore messages from child frames and null origins; the snapshot and prefs a world sees are the redacted `WorldSnapshot` and `WorldPrefs`.
@@ -213,14 +213,14 @@ The card of the tour you are on is lit and marked ("ON THIS TOUR" or "PARKED HER
 
 ### Still open
 
-- Terms for the free tiles at VibeTour's scale: OpenFreeMap is free to use with attribution; Esri World Imagery and the AWS Terrain Tiles need a read of their terms before a public release.
+- Terms for the free tiles at VibeHabitat's scale: OpenFreeMap is free to use with attribution; Esri World Imagery and the AWS Terrain Tiles need a read of their terms before a public release.
 - The Map Drive has no stop pins or landmark cues of its own yet: the cockpit's stop pill does that work, as it does on the footage.
 - A destination globe: the user asked whether the tour selection could sit on the map of Earth as hotspots as well as cards. MapLibre's globe projection with one pin per pack would do it; not built yet.
 - The splash page and marketplace the user described on 1 December (a full-screen no-text splash with a 30-second animation, scroll-snap to a mock marketplace, then a searchable marketplace of smaller cards with preview, platform icons, name and price under the picture, and a short developer-written description) are a separate piece of work, not started on this branch.
 
 ## Decisions, 3 December 2026
 
-Prompted by a second ChatGPT thread, ["Design WaitRacer Game"](research/chatgpt-waitracer-thread-2026-12.md), which proposed a playable offline driving game for loading screens, a "Waitware" marketplace, task-reactive worlds (factory, kitchen, lab, railway, mission control), a universal event bridge, a declarative world-pack format, Ambient/Reactive/Playable modes and "local-first" as the offline story. Most of it VibeTour already has: the event bridge is `src/core/hooks.ts` and the signal map; the worlds are this branch; the simulated session is `npm run demo`; the performance rule is in the renderer; local-first is the privacy promise. What it surfaced that was missing: a safe way for strangers to ship worlds, open-source launch hygiene, and a look at the neighbours (VibeSense, GameLoader.js, ftaip/waiting-game, Support Idle, FeelsFast). Offline needs no local model: nothing here calls a model at runtime, and Claude Code itself needs the internet.
+Prompted by a second ChatGPT thread, ["Design WaitRacer Game"](research/chatgpt-waitracer-thread-2026-12.md), which proposed a playable offline driving game for loading screens, a "Waitware" marketplace, task-reactive worlds (factory, kitchen, lab, railway, mission control), a universal event bridge, a declarative world-pack format, Ambient/Reactive/Playable modes and "local-first" as the offline story. Most of it VibeHabitat already has: the event bridge is `src/core/hooks.ts` and the signal map; the worlds are this branch; the simulated session is `npm run demo`; the performance rule is in the renderer; local-first is the privacy promise. What it surfaced that was missing: a safe way for strangers to ship worlds, open-source launch hygiene, and a look at the neighbours (VibeSense, GameLoader.js, ftaip/waiting-game, Support Idle, FeelsFast). Offline needs no local model: nothing here calls a model at runtime, and Claude Code itself needs the internet.
 
 The user decided:
 

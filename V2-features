@@ -27,15 +27,15 @@ The **IDE should be the primary signal source**. The user should only manually s
 
 The clean architecture is:
 
-**IDE → Event Adapter → VibeTour State Engine → Journey Director → Video/Scene change**
+**IDE → Event Adapter → VibeHabitat State Engine → Journey Director → Video/Scene change**
 
-The important part is that you do **not** want every IDE event to immediately change the video. That would become visually chaotic. Instead, VibeTour should translate lots of noisy IDE events into a small number of stable journey states.
+The important part is that you do **not** want every IDE event to immediately change the video. That would become visually chaotic. Instead, VibeHabitat should translate lots of noisy IDE events into a small number of stable journey states.
 
 For example, VS Code/Cursor can produce events like file opened, file changed, diagnostics changed, tests started, tests passed, terminal task started, Git branch changed, commit created, and so on. AI integrations can add events such as agent working, agent waiting for approval, agent completed, or agent errored.
 
 Those raw events feed a normalized state model such as:
 
-| VibeTour state | Typical IDE evidence | Visual response |
+| VibeHabitat state | Typical IDE evidence | Visual response |
 |---|---|---|
 | **CRUISING** | normal editing, navigation, AI working | regular road footage |
 | **FOCUSED** | sustained editing / rapid iteration | slightly more energetic driving |
@@ -50,7 +50,7 @@ Those raw events feed a normalized state model such as:
 
 The key is **hysteresis**. A state should need to persist briefly before changing the scene.
 
-For instance, one failed lint warning should not suddenly make the car pull over. But if tests fail and the user starts debugging, VibeTour might transition from `CRUISING → BLOCKED`.
+For instance, one failed lint warning should not suddenly make the car pull over. But if tests fail and the user starts debugging, VibeHabitat might transition from `CRUISING → BLOCKED`.
 
 Likewise, if the developer stops typing for 15 seconds, that's probably thinking. Don't change anything dramatic. If there's no meaningful activity for five minutes, then a scenic stop makes sense.
 
@@ -85,7 +85,7 @@ If everything passes:
 
 pull back onto the road.
 
-This makes VibeTour feel intelligent rather than twitchy.
+This makes VibeHabitat feel intelligent rather than twitchy.
 
 ### The Journey Pack therefore needs state-compatible clips
 
@@ -134,7 +134,7 @@ ARRIVAL
   destination
 ```
 
-Then VibeTour isn't generating video live every time something happens.
+Then VibeHabitat isn't generating video live every time something happens.
 
 It's selecting from **pre-generated visual vocabulary**.
 
@@ -144,7 +144,7 @@ You can also create transitions specifically designed to conceal changes. A tunn
 
 That could actually become part of the Journey Generator's prompt:
 
-> Generate transition clips that allow VibeTour to switch environments without obvious discontinuity.
+> Generate transition clips that allow VibeHabitat to switch environments without obvious discontinuity.
 
 I think that's a surprisingly important feature of Journey Packs.
 
@@ -164,7 +164,7 @@ It should **not** say:
 play_tunnel_video
 ```
 
-The VibeTour State Engine interprets:
+The VibeHabitat State Engine interprets:
 
 ```text
 tests.started
@@ -290,4 +290,4 @@ The visual hierarchy should roughly be:
 
 **hundreds of IDE events → dozens of dashboard changes → a handful of Journey state changes → very few major cinematic moments.**
 
-That gives VibeTour the calm travel feeling you want instead of making it look like a video game reacting to button presses.
+That gives VibeHabitat the calm travel feeling you want instead of making it look like a video game reacting to button presses.

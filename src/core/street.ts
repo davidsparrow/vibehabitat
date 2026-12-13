@@ -7,7 +7,7 @@ import { bearingDiff, type LonLat, type Route } from './geo';
  * show in driving order.
  */
 
-/** The metadata VibeTour keeps from a Mapillary image. */
+/** The metadata VibeHabitat keeps from a Mapillary image. */
 export interface StreetImage {
   id: string;
   /** [lon, lat], the processed position when there is one. */

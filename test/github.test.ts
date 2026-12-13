@@ -294,7 +294,7 @@ describe('branches in the session', () => {
   });
 
   it("links to GitHub's comparison, one encoded segment at a time", () => {
-    expect(compareUrl({ owner: 'davidsparrow', name: 'vibetour' }, 'main', 'footage/fx-24')).toBe('https://github.com/davidsparrow/vibetour/compare/main...footage/fx-24');
+    expect(compareUrl({ owner: 'davidsparrow', name: 'vibehabitat' }, 'main', 'footage/fx-24')).toBe('https://github.com/davidsparrow/vibehabitat/compare/main...footage/fx-24');
     expect(compareUrl({ owner: 'a', name: 'b' }, 'main', 'feat/a#b?c')).toBe('https://github.com/a/b/compare/main...feat/a%23b%3Fc');
   });
 });

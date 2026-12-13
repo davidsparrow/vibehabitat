@@ -29,7 +29,7 @@ For video packs, see the proposed [Journey Video Standard](journey-video-standar
   "moods": ["ocean", "warm"],              // used by "Take me somewhere"
   "cruiseSpeed": 20,                       // m/s at full cruise
   "route": { "name": "Highway 1", "from": "Monterey", "to": "Big Sur", "waypoints": [{ "name": "Carmel", "at": 0.12, "x": 0.33, "y": 0.19 }] },
-  "ticket": { "priceLabel": "Included", "original": true, "badges": ["VibeTour Original"], "approxMinutes": 90 },
+  "ticket": { "priceLabel": "Included", "original": true, "badges": ["VibeHabitat Original"], "approxMinutes": 90 },
   "variants": [{ "id": "golden", "label": "Golden Hour → Sunset", "timeOfDay": "golden", "arrivalTimeOfDay": "sunset", "weather": "clear", "default": true }],
   "palette": { "ground": "#8e9a5c", "road": "#4b4b53", "water": "#1f6f96", "accents": ["#ff8a4c"] },
   "environment": { "left": { "terrain": "hills", "height": 70 }, "right": { "terrain": "cliffs" }, "props": { "windswept": 1.4 }, "checkpoint": "gallery" },
@@ -38,7 +38,7 @@ For video packs, see the proposed [Journey Video Standard](journey-video-standar
   "arrival": { "name": "Big Sur", "scene": "Pfeiffer Beach at sunset" },
   "facts": ["…"],
   "audio": { "ambience": ["ocean", "birds", "wind"] },
-  "provenance": { "creator": "VibeTour Originals", "generation": "procedural", "license": "Included with VibeTour", "sources": ["…"] }
+  "provenance": { "creator": "VibeHabitat Originals", "generation": "procedural", "license": "Included with VibeHabitat", "sources": ["…"] }
 }
 ```
 
@@ -106,7 +106,7 @@ A pack can bring its own stage instead of a road: `"type": "world"` and a `world
 "world": { "html": "world/index.html", "protocol": 1, "origins": [] }
 ```
 
-`html` is the page, relative to the pack folder; `protocol` is the world protocol version it speaks (1); `origins` lists any `https://` origins it fetches from while it runs, which the display adds to its content security policy and tells the user about (leave it out when the world needs nothing from the network). Its scene graph is the line's stations and its scenic stops are places on the floor, so the engine's progress, stops and arrival work unchanged. Variants are the world's themes: the same line makes nuts and bolts or skateboards. [Build your own world](worlds/build-your-own.md) is the guide; `~/.vibetour/packs/<id>/` is where an installed pack goes.
+`html` is the page, relative to the pack folder; `protocol` is the world protocol version it speaks (1); `origins` lists any `https://` origins it fetches from while it runs, which the display adds to its content security policy and tells the user about (leave it out when the world needs nothing from the network). Its scene graph is the line's stations and its scenic stops are places on the floor, so the engine's progress, stops and arrival work unchanged. Variants are the world's themes: the same line makes nuts and bolts or skateboards. [Build your own world](worlds/build-your-own.md) is the guide; `~/.vibehabitat/packs/<id>/` is where an installed pack goes.
 
 ## Honesty and licensing (PRD §53, §79)
 

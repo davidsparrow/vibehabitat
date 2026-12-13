@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 /**
  * The page that loads the browser app (dist/webview/app.js + app.css), shared
  * by the VS Code webview and the Companion Display server. The app reads its
- * host from `window.__VIBETOUR_BOOT__`, set by an inline nonce'd script.
+ * host from `window.__VIBEHABITAT_BOOT__`, set by an inline nonce'd script.
  */
 
 export type BootConfig = { host: 'vscode' } | { host: 'companion'; token: string };
@@ -41,13 +41,13 @@ export function renderAppHtml(opts: AppPageOptions): string {
     ...(opts.csp ? [`<meta http-equiv="Content-Security-Policy" content="${attr(opts.csp)}">`] : []),
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="referrer" content="no-referrer">',
-    '<title>VibeTour</title>',
+    '<title>VibeHabitat</title>',
     `<link rel="icon" href="${attr(asset('favicon.svg'))}">`,
     `<link rel="stylesheet" href="${attr(asset('app.css'))}">`,
     '</head>',
     '<body>',
     '<div id="app"></div>',
-    `<script nonce="${nonce}">window.__VIBETOUR_BOOT__ = ${scriptJson(opts.boot)};window.__VIBETOUR_ASSETS__ = ${scriptJson({ 'maplibre-worker.js': asset('maplibre-worker.js') })};</script>`,
+    `<script nonce="${nonce}">window.__VIBEHABITAT_BOOT__ = ${scriptJson(opts.boot)};window.__VIBEHABITAT_ASSETS__ = ${scriptJson({ 'maplibre-worker.js': asset('maplibre-worker.js') })};</script>`,
     `<script nonce="${nonce}" src="${attr(asset('app.js'))}"></script>`,
     '</body>',
     '</html>',

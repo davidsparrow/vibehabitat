@@ -1,9 +1,9 @@
-I’d position **VibeTour** around “ambient travel while coding” first, and only secondarily around the vehicle/IDE transformation.
+I’d position **VibeHabitat** around “ambient travel while coding” first, and only secondarily around the vehicle/IDE transformation.
 
-# VibeTour
+# VibeHabitat
 ## Product Requirements Document
 
-**Working name:** VibeTour  
+**Working name:** VibeHabitat  
 **Category:** Immersive developer environment / ambient coding / spatial IDE interface  
 **Initial platform:** VS Code-compatible extension + companion display  
 **Future platforms:** Cursor, Windsurf, standalone desktop environment, Claude Code/Codex integrations  
@@ -13,7 +13,7 @@ I’d position **VibeTour** around “ambient travel while coding” first, and 
 
 # 1. Product Summary
 
-VibeTour transforms a coding session into an immersive journey through real and imagined destinations.
+VibeHabitat transforms a coding session into an immersive journey through real and imagined destinations.
 
 While the user codes, reviews AI-generated work, runs tests, uses tools, or supervises coding agents, they appear to travel through a destination of their choosing: coastal California, Tokyo at night, the Swiss Alps, Tuscany, Iceland, Route 66, Paris, the Scottish Highlands, or other environments.
 
@@ -35,7 +35,7 @@ Its dashboard, navigation screen, mirrors, instruments, indicators, radio, cente
 - documentation
 - chat
 
-VibeTour should feel less like a game layered onto an IDE and more like:
+VibeHabitat should feel less like a game layered onto an IDE and more like:
 
 > **A working vacation for people who spend all day inside code editors.**
 
@@ -69,11 +69,11 @@ At the same time, AI-assisted coding is shifting developers from constant typing
 
 This creates an opportunity for the visual workspace itself to become more experiential.
 
-VibeTour asks:
+VibeHabitat asks:
 
 > What if spending four hours coding could also feel like spending four hours traveling through Japan?
 
-Instead of measuring productivity primarily through keystrokes, VibeTour interprets meaningful development activity and translates it into motion through an environment.
+Instead of measuring productivity primarily through keystrokes, VibeHabitat interprets meaningful development activity and translates it into motion through an environment.
 
 The destination becomes an ambient representation of a work session.
 
@@ -81,7 +81,7 @@ The destination becomes an ambient representation of a work session.
 
 # 3. Positioning
 
-VibeTour should **not** primarily market itself as:
+VibeHabitat should **not** primarily market itself as:
 
 “Gamified coding.”
 
@@ -127,7 +127,7 @@ Routes should eventually include recognizable architectural, geographic, environ
 
 ## 4.2 Coding remains primary
 
-VibeTour must never make ordinary development substantially slower.
+VibeHabitat must never make ordinary development substantially slower.
 
 Every immersive interaction must have a fast conventional equivalent.
 
@@ -137,7 +137,7 @@ A user can enjoy opening the “glovebox” to retrieve documentation, but they 
 
 ## 4.3 Information becomes instruments
 
-Instead of permanently showing dozens of panels, VibeTour collapses information into meaningful visual indicators.
+Instead of permanently showing dozens of panels, VibeHabitat collapses information into meaningful visual indicators.
 
 Details expand only when requested.
 
@@ -189,7 +189,7 @@ Uses Cursor, Claude Code, Codex, Windsurf or similar tools.
 
 Often spends significant time supervising AI rather than manually typing every line.
 
-VibeTour provides an ambient representation of what the human and agents are doing.
+VibeHabitat provides an ambient representation of what the human and agents are doing.
 
 ---
 
@@ -199,7 +199,7 @@ Builds apps for several hours at a time.
 
 Values enjoyable environments, customization and visual novelty.
 
-This may become VibeTour's strongest early adopter group.
+This may become VibeHabitat's strongest early adopter group.
 
 ---
 
@@ -207,13 +207,13 @@ This may become VibeTour's strongest early adopter group.
 
 Works from the same office or room every day.
 
-VibeTour provides psychological variety without requiring additional physical travel.
+VibeHabitat provides psychological variety without requiring additional physical travel.
 
 ---
 
 ## Developer streamer/content creator
 
-Uses VibeTour because it creates a visually distinctive coding environment for:
+Uses VibeHabitat because it creates a visually distinctive coding environment for:
 
 - YouTube
 - Twitch
@@ -228,7 +228,7 @@ This could become an important organic distribution channel.
 
 # 6. Core Experience
 
-The user opens VibeTour.
+The user opens VibeHabitat.
 
 They see:
 
@@ -257,7 +257,7 @@ Then chooses a journey length:
 - Long Project
 - Free Drive
 
-VibeTour opens the current project.
+VibeHabitat opens the current project.
 
 The user sits inside the vehicle.
 
@@ -354,7 +354,7 @@ Returning to Tour Mode restores the exterior environment.
 
 ## Mode D — Companion Mode
 
-VibeTour runs on a second display while the user keeps their existing IDE untouched.
+VibeHabitat runs on a second display while the user keeps their existing IDE untouched.
 
 This may be extremely important for V1 adoption.
 
@@ -370,7 +370,7 @@ The companion display shows:
 - Git state
 - journey progress
 
-Companion Mode lets users experience VibeTour without changing their established coding workflow.
+Companion Mode lets users experience VibeHabitat without changing their established coding workflow.
 
 ---
 
@@ -433,7 +433,7 @@ An airplane version could replace these with aviation equivalents.
 
 # 9. Activity Engine
 
-VibeTour requires a normalized activity model.
+VibeHabitat requires a normalized activity model.
 
 The application observes events from the development environment and converts them into an abstract state.
 
@@ -582,7 +582,7 @@ For example:
 
 **California Coast**
 
-Rather than attempting to reproduce the entire real Highway 1 accurately, VibeTour can create an evocative procedural version inspired by the region.
+Rather than attempting to reproduce the entire real Highway 1 accurately, VibeHabitat can create an evocative procedural version inspired by the region.
 
 This dramatically reduces content-production requirements.
 
@@ -590,7 +590,7 @@ This dramatically reduces content-production requirements.
 
 # 13. Real vs Inspired Routes
 
-VibeTour should support two classes.
+VibeHabitat should support two classes.
 
 ## Inspired Tours
 
@@ -648,7 +648,7 @@ Music intensity subtly adapts to development state.
 
 # 15. AI Agent Integration
 
-Agentic development is especially suited to VibeTour.
+Agentic development is especially suited to VibeHabitat.
 
 Agents should appear as meaningful cockpit entities.
 
@@ -706,7 +706,7 @@ Potential events include:
 
 AI integrations may require provider-specific adapters.
 
-VibeTour should use a provider-neutral internal event model.
+VibeHabitat should use a provider-neutral internal event model.
 
 ---
 
@@ -724,7 +724,7 @@ Captures editor and development events.
 
 **Activity Engine**
 
-Normalizes events into VibeTour states.
+Normalizes events into VibeHabitat states.
 
 **Journey Engine**
 
@@ -791,7 +791,7 @@ Suggested first route:
 
 **California Coast at sunset.**
 
-It fits VibeTour perfectly and allows dramatic scenery without huge urban asset requirements.
+It fits VibeHabitat perfectly and allows dramatic scenery without huge urban asset requirements.
 
 ---
 
@@ -836,7 +836,7 @@ Add:
 
 ---
 
-# 21. VibeTour Passport
+# 21. VibeHabitat Passport
 
 A lightweight progression system could add considerable retention without turning the product into a game.
 
@@ -863,7 +863,7 @@ Example social post:
 
 # 22. Tourism Without Productivity Theater
 
-VibeTour should avoid fake metrics.
+VibeHabitat should avoid fake metrics.
 
 Do not tell users:
 
@@ -911,7 +911,7 @@ This creates natural moments of visual reward.
 
 # 24. Accessibility
 
-VibeTour must include:
+VibeHabitat must include:
 
 - Reduced Motion
 - Static Scenery
@@ -924,7 +924,7 @@ VibeTour must include:
 - screen-reader-accessible equivalent controls
 - independent sound controls
 
-Users prone to motion sickness must be able to enjoy VibeTour without simulated vehicle motion.
+Users prone to motion sickness must be able to enjoy VibeHabitat without simulated vehicle motion.
 
 Static Mode could show a rotating sequence of scenic working locations instead.
 
@@ -932,7 +932,7 @@ Static Mode could show a rotating sequence of scenic working locations instead.
 
 # 25. Performance Requirements
 
-VibeTour must not materially interfere with the developer's actual work.
+VibeHabitat must not materially interfere with the developer's actual work.
 
 Targets:
 
@@ -952,7 +952,7 @@ Laptop battery impact should be visible and controllable.
 
 # 26. Privacy
 
-VibeTour should not require source code to leave the user's machine merely to animate the environment.
+VibeHabitat should not require source code to leave the user's machine merely to animate the environment.
 
 The activity engine should preferably consume metadata such as:
 
@@ -973,7 +973,7 @@ A freemium model fits the product naturally.
 
 ## Free
 
-Core VibeTour extension.
+Core VibeHabitat extension.
 
 One vehicle.
 
@@ -987,7 +987,7 @@ Core IDE status.
 
 ---
 
-## VibeTour Plus
+## VibeHabitat Plus
 
 Possible target:
 
@@ -1027,7 +1027,7 @@ Night Cities Pack
 
 # 28. Marketplace
 
-Long term, VibeTour could allow creators to build:
+Long term, VibeHabitat could allow creators to build:
 
 - tours
 - vehicle interiors
@@ -1049,13 +1049,13 @@ or
 
 **Classic 1980s Supercar Cockpit — $5**
 
-VibeTour takes a marketplace percentage.
+VibeHabitat takes a marketplace percentage.
 
 ---
 
 # 29. Sharing / Viral Loop
 
-VibeTour is inherently visual.
+VibeHabitat is inherently visual.
 
 Include a one-click:
 
@@ -1064,7 +1064,7 @@ Include a one-click:
 This creates a polished screenshot showing:
 
 Tokyo skyline  
-VibeTour cockpit  
+VibeHabitat cockpit  
 current destination  
 optional project name
 
@@ -1086,7 +1086,7 @@ Streaming Mode should similarly sanitize:
 
 # 30. Brand Direction
 
-VibeTour should feel:
+VibeHabitat should feel:
 
 - cinematic
 - relaxing
@@ -1132,7 +1132,7 @@ Alternatives:
 
 # 32. Important Product Constraint
 
-VibeTour must preserve instant access to a conventional coding interface.
+VibeHabitat must preserve instant access to a conventional coding interface.
 
 At any time, one keyboard shortcut should transform the experience from:
 
@@ -1146,13 +1146,13 @@ without changing applications.
 
 Another shortcut restores the journey.
 
-This transformation may become one of VibeTour's signature interactions.
+This transformation may become one of VibeHabitat's signature interactions.
 
 ---
 
 # 33. Recommended Launch Strategy
 
-Do not launch VibeTour initially as an IDE replacement.
+Do not launch VibeHabitat initially as an IDE replacement.
 
 Launch it as:
 
@@ -1160,7 +1160,7 @@ Launch it as:
 
 Companion Mode creates the lowest-friction entry point.
 
-Users can place VibeTour on:
+Users can place VibeHabitat on:
 
 - second monitor
 - ultrawide side panel
@@ -1207,22 +1207,22 @@ Just the feeling:
 
 > *I built something — and went somewhere.*
 
-That should be VibeTour.
+That should be VibeHabitat.
 
-One thing I’d prioritize even more after writing this: **VibeTour probably starts as a second-screen product, not an IDE replacement.** That lets the travel experience be spectacular immediately while you gradually earn the right to take over more of the actual coding UI.
+One thing I’d prioritize even more after writing this: **VibeHabitat probably starts as a second-screen product, not an IDE replacement.** That lets the travel experience be spectacular immediately while you gradually earn the right to take over more of the actual coding UI.
 
 
   ---------
   PRD Addendum:
 
-  # VibeTour PRD Addendum
+  # VibeHabitat PRD Addendum
 ## Journey Packs, Tickets & the Destination Economy
 
 ---
 
 # 35. Journey Packs
 
-VibeTour’s primary content object should be called a:
+VibeHabitat’s primary content object should be called a:
 
 # **Journey Pack**
 
@@ -1364,7 +1364,7 @@ These can command premium pricing.
 
 ## Fantasy Journey
 
-VibeTour should not restrict itself to Earth.
+VibeHabitat should not restrict itself to Earth.
 
 Examples:
 
@@ -1407,7 +1407,7 @@ Multiple sessions
 ### Expedition
 Multi-day project
 
-Because VibeTour dynamically assembles scenes, one Journey Pack can stretch or compress based on the coding session.
+Because VibeHabitat dynamically assembles scenes, one Journey Pack can stretch or compress based on the coding session.
 
 The user should never be forced to match their coding time precisely to prerecorded footage.
 
@@ -1450,7 +1450,7 @@ journey-pack/
         generation.json
 ```
 
-The `manifest.json` defines how VibeTour may assemble the journey.
+The `manifest.json` defines how VibeHabitat may assemble the journey.
 
 ---
 
@@ -1484,7 +1484,7 @@ MOUNTAIN ROAD
 ARRIVAL
 ```
 
-This allows VibeTour to:
+This allows VibeHabitat to:
 
 - extend journeys
 - shorten journeys
@@ -1575,7 +1575,7 @@ Then:
 
 **Generate My Journey**
 
-VibeTour’s agent creates:
+VibeHabitat’s agent creates:
 
 - route research
 - Journey Bible
@@ -1595,15 +1595,15 @@ The user may provide their own API key.
 
 # 43. BYOK Generation
 
-BYOK should be a major VibeTour feature.
+BYOK should be a major VibeHabitat feature.
 
 Users can connect supported video-generation providers.
 
-VibeTour then serves as the orchestration layer.
+VibeHabitat then serves as the orchestration layer.
 
 The user pays the generation provider directly.
 
-VibeTour supplies:
+VibeHabitat supplies:
 
 - prompt design
 - scene decomposition
@@ -1614,15 +1614,15 @@ VibeTour supplies:
 - asset organization
 - Journey Pack assembly
 
-This avoids VibeTour carrying all generation costs.
+This avoids VibeHabitat carrying all generation costs.
 
-VibeTour can still offer hosted generation later for users who prefer simplicity.
+VibeHabitat can still offer hosted generation later for users who prefer simplicity.
 
 ---
 
 # 44. Generation Budget
 
-Before generation begins, VibeTour should estimate:
+Before generation begins, VibeHabitat should estimate:
 
 **Estimated AI Generation Cost**
 
@@ -1701,11 +1701,11 @@ This becomes a personal travel collection.
 
 ---
 
-# 47. The VibeTour Passport
+# 47. The VibeHabitat Passport
 
 Users receive a virtual:
 
-# **VibeTour Passport**
+# **VibeHabitat Passport**
 
 Each completed journey earns a stamp.
 
@@ -1747,7 +1747,7 @@ Every Journey Pack should automatically generate a beautiful digital ticket.
 Example:
 
 ```text
-VIBETOUR
+VIBEHABITAT
 
 CALIFORNIA COAST
 
@@ -1789,13 +1789,13 @@ with a message:
 
 > Thought your next build could use a better office.
 
-This gives VibeTour a natural gifting loop that ordinary developer themes do not have.
+This gives VibeHabitat a natural gifting loop that ordinary developer themes do not have.
 
 ---
 
 # 50. Journey Marketplace
 
-VibeTour should eventually support a creator marketplace.
+VibeHabitat should eventually support a creator marketplace.
 
 Creators can publish:
 
@@ -1823,7 +1823,7 @@ Premium curated journey.
 
 Highly detailed route, custom assets, multiple weather/time variants or extensive landmark content.
 
-VibeTour takes a marketplace percentage.
+VibeHabitat takes a marketplace percentage.
 
 ---
 
@@ -1855,7 +1855,7 @@ This could create an entirely new micro-market around:
 
 Eventually provide:
 
-# **VibeTour Journey Studio**
+# **VibeHabitat Journey Studio**
 
 Creator workflow:
 
@@ -1872,7 +1872,7 @@ Creator workflow:
 11. Set price
 12. Publish
 
-VibeTour should hide prompt engineering wherever possible.
+VibeHabitat should hide prompt engineering wherever possible.
 
 The product should behave more like a travel-production studio than a video-generation UI.
 
@@ -1884,7 +1884,7 @@ Marketplace quality will matter.
 
 Possible badges:
 
-**VibeTour Verified**
+**VibeHabitat Verified**
 
 Pack has passed technical compatibility checks.
 
@@ -1945,7 +1945,7 @@ The user selects:
 - afternoon
 - entire workday
 
-VibeTour selects an unvisited destination from their library.
+VibeHabitat selects an unvisited destination from their library.
 
 Optional:
 
@@ -1990,7 +1990,7 @@ Tuscany
 **Friday**
 Surprise Me
 
-It sounds frivolous, but this reinforces VibeTour’s larger purpose:
+It sounds frivolous, but this reinforces VibeHabitat’s larger purpose:
 
 changing the psychological environment of repetitive desk work.
 
@@ -1998,7 +1998,7 @@ changing the psychological environment of repetitive desk work.
 
 # 57. Seasonal Journey Drops
 
-VibeTour can make destinations feel timely.
+VibeHabitat can make destinations feel timely.
 
 Examples:
 
@@ -2030,7 +2030,7 @@ User launches:
 
 **Seattle → Mount Rainier**
 
-VibeTour asks:
+VibeHabitat asks:
 
 **Match current local weather?**
 
@@ -2126,7 +2126,7 @@ This creates a natural two-dimensional customization marketplace.
 
 # 62. Travel Modes
 
-Longer term, VibeTour should not be limited to cars.
+Longer term, VibeHabitat should not be limited to cars.
 
 Possible modes:
 
@@ -2284,7 +2284,7 @@ Never rank employees by coding activity.
 
 # 67. Travel Memories
 
-VibeTour should quietly accumulate a travel history.
+VibeHabitat should quietly accumulate a travel history.
 
 Example:
 
@@ -2385,7 +2385,7 @@ These become destination-within-destination experiences.
 
 # 71. Free Community Journeys
 
-VibeTour should always include strong free Journey Packs.
+VibeHabitat should always include strong free Journey Packs.
 
 Free journeys create:
 
@@ -2403,9 +2403,9 @@ Paid content should feel additive rather than necessary.
 
 # 72. Premium Originals
 
-VibeTour itself should produce highly polished:
+VibeHabitat itself should produce highly polished:
 
-# **VibeTour Originals**
+# **VibeHabitat Originals**
 
 These establish the quality bar.
 
@@ -2446,7 +2446,7 @@ Starter journeys.
 
 Permanent Journey Pack purchase.
 
-## VibeTour Passport+
+## VibeHabitat Passport+
 
 Monthly subscription providing:
 
@@ -2501,7 +2501,7 @@ After completing a Journey, the ticket becomes a:
 
 The user's library gradually fills with them.
 
-That creates a subtle collection mechanic without turning VibeTour into a game.
+That creates a subtle collection mechanic without turning VibeHabitat into a game.
 
 A completed ticket visually differs from one that has never been traveled.
 
@@ -2527,7 +2527,7 @@ These lists become discovery mechanisms for the marketplace.
 
 # 77. Curated Itineraries
 
-VibeTour can package multiple Journey Packs as itineraries.
+VibeHabitat can package multiple Journey Packs as itineraries.
 
 Example:
 
@@ -2565,7 +2565,7 @@ Specializes in rain/night cities.
 
 Mountain journeys.
 
-This could give creators recognizable brands inside VibeTour.
+This could give creators recognizable brands inside VibeHabitat.
 
 ---
 
@@ -2609,9 +2609,9 @@ A Journey Pack should feel more like something the user possesses than something
 
 # 81. Journey Pack Portability
 
-Long-term, consider an open `.vibetour` package format.
+Long-term, consider an open `.vibehabitat` package format.
 
-A `.vibetour` file could be:
+A `.vibehabitat` file could be:
 
 - downloaded
 - backed up
@@ -2620,7 +2620,7 @@ A `.vibetour` file could be:
 - imported
 - exported
 
-This could help VibeTour become a platform rather than simply a content service.
+This could help VibeHabitat become a platform rather than simply a content service.
 
 ---
 
@@ -2646,7 +2646,7 @@ Avoid manipulative engagement mechanics.
 
 # 83. Opening Experience
 
-When VibeTour launches, avoid showing the user a conventional project dashboard first.
+When VibeHabitat launches, avoid showing the user a conventional project dashboard first.
 
 Show:
 
@@ -2670,7 +2670,7 @@ This makes the travel experience the product's mental entry point.
 
 # 84. Central Brand Idea
 
-VibeTour should gradually establish a simple vocabulary:
+VibeHabitat should gradually establish a simple vocabulary:
 
 **Journey**  
 The experience.
@@ -2696,22 +2696,22 @@ How the user travels.
 **Journey Studio**  
 How creators build destinations.
 
-**VibeTour Originals**  
+**VibeHabitat Originals**  
 First-party premium Journeys.
 
-This vocabulary makes VibeTour feel less like a developer extension and more like its own category.
+This vocabulary makes VibeHabitat feel less like a developer extension and more like its own category.
 
 ---
 
 # 85. Revised Product Thesis
 
-VibeTour is not fundamentally selling AI-generated driving videos.
+VibeHabitat is not fundamentally selling AI-generated driving videos.
 
 It is selling a new kind of workspace.
 
 The product promise becomes:
 
-> **Your work keeps you at a desk. VibeTour doesn't have to.**
+> **Your work keeps you at a desk. VibeHabitat doesn't have to.**
 
 And the commercial unit becomes remarkably intuitive:
 

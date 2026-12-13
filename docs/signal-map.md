@@ -1,23 +1,23 @@
 # Signal Map
 
-Every signal VibeTour listens to, the moment it turns into, and what that moment does to the car, the journey and each object on the dashboard. Use it to see what triggers what before you change any of it.
+Every signal VibeHabitat listens to, the moment it turns into, and what that moment does to the car, the journey and each object on the dashboard. Use it to see what triggers what before you change any of it.
 
 `test/docs.test.ts` keeps this page in step with the code: it fails if a moment or a timing here no longer matches. Captions use the California Coast journey as an example.
 
-To see where each object is, the [Cockpit Map](site/vibetour-cockpit-map.html) has a numbered picture of every screen, with what feeds each control and what a click or a key does.
+To see where each object is, the [Cockpit Map](site/vibehabitat-cockpit-map.html) has a numbered picture of every screen, with what feeds each control and what a click or a key does.
 
 ## The path of a signal
 
 ```mermaid
 flowchart LR
-  A["1 · Where it comes from<br/>VS Code, the vibetour CLI,<br/>Claude Code hooks, Codex notify,<br/>the local HTTP API"] --> B["2 · Signal<br/>metadata only: editor.edit,<br/>process.start, agent working,<br/>waiting, done…"]
+  A["1 · Where it comes from<br/>VS Code, the vibehabitat CLI,<br/>Claude Code hooks, Codex notify,<br/>the local HTTP API"] --> B["2 · Signal<br/>metadata only: editor.edit,<br/>process.start, agent working,<br/>waiting, done…"]
   B --> C["3 · Moment<br/>one state, in priority order:<br/>Blocked › Waiting › Verifying ›<br/>Agent active › Active › Thinking › Idle"]
   C --> D["4 · Reactions<br/>the car's behaviour, journey speed,<br/>and every display's dashboard,<br/>four times a second"]
 ```
 
 1. **Where it comes from:**
    - VS Code: the editor, terminal, tasks, Problems and Git
-   - the `vibetour` CLI's file watcher
+   - the `vibehabitat` CLI's file watcher
    - Claude Code hooks
    - Codex `notify`
    - any agent posting to the local HTTP API
@@ -181,7 +181,7 @@ What each source sends, and the moment it feeds.
 | Branches beside main: at once after a switch or a commit, else at most every 30 s | `git.branches`: each local branch with commits main (`origin/main`, else `main`) lacks, the one checked out, how far each is ahead and behind, and whether it's pushed to GitHub. From `git for-each-ref` and `git rev-list --count`. | Alerts tab |
 | **GitHub** (after you connect it) | | |
 | Open pull requests, every 2 min, sooner after a push or a branch switch | `github.prs`: numbers, titles, branches, authors, CI, review and merge state, ahead/behind. No code. | PRs tab, Alerts tab, Recent |
-| **vibetour CLI** | | |
+| **vibehabitat CLI** | | |
 | A file changes | A save by you, or an outside edit while an agent reports working | You're coding / Agent at work |
 | Git polling | `git`, `git.commit`, `git.branch`, `git.branches` | Recent, Changes gauge, Alerts tab |
 | `--prs`: GitHub, with `GITHUB_TOKEN` or the `gh` CLI's sign-in | `github.prs` | PRs tab, Alerts tab |
@@ -200,7 +200,7 @@ What each source sends, and the moment it feeds.
 | 60 s | A diff keeps the gear in R | `reviewWindowMs` |
 | 10 min | Longest a run counts as Verifying | `verificationMaxMs` |
 | 3 min | Idle before the scenic stop | `scenicStopAfterMs` |
-| 30 s | Quiet after an agent's turn before a your-turn stop, when that's on | `vibetour.yourTurn.pullOverAfterSeconds` |
+| 30 s | Quiet after an agent's turn before a your-turn stop, when that's on | `vibehabitat.yourTurn.pullOverAfterSeconds` |
 | 15 min | A finished agent leaves; your turn ends | `AGENT_EXPIRY_MS` |
 | 4 · 2 · 1.5 s | Hold before a checkpoint, a stop, anything else | `holdMs`, `defaultHoldMs` |
 | 15 s | Refuelling before driving a route again; typing doesn't cut it short | `refuelMs` |
@@ -214,7 +214,7 @@ One setting for the car, shared by every screen, and one cue per display.
 
 **Car (host setting): when an agent finishes its turn**, *Keep driving* (default) or *Pull over after 30 s*.
 
-- VS Code: `vibetour.yourTurn.pullOver` and `vibetour.yourTurn.pullOverAfterSeconds`
+- VS Code: `vibehabitat.yourTurn.pullOver` and `vibehabitat.yourTurn.pullOverAfterSeconds`
 - CLI: `--your-turn-stop 30`
 - Demo: `?turnStop=30`
 

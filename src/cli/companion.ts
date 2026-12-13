@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 import { fileRef, type DevEventBody } from '../core/events';
 import { normalizeDeck } from '../core/music';
 import type { ClientCommand, ClientPrefs, HostInfo, HostMessage } from '../core/protocol';
-import { VibeTourSession } from '../core/session';
+import { VibeHabitatSession } from '../core/session';
 import { JsonFileStore } from '../host/fileStore';
 import { compareUrl, parseGitHubRemote, type GitHubRepo } from '../host/github';
 import { languageForPath } from '../host/paths';
@@ -17,24 +17,24 @@ import { VERSION } from '../host/version';
 import { loadUserPacks } from '../host/userPacks';
 import { BUILTIN_PACKS } from '../packs';
 import { CompanionServer, generateToken } from '../server/companionServer';
-import { vibetourHome } from '../server/sessionFile';
+import { vibehabitatHome } from '../server/sessionFile';
 import { parseArgs, USAGE, type CliOptions } from './args';
 import { githubCliToken, GitPoller, originUrl } from './gitPoller';
 import { TreeWatcher } from './watch';
 
 /**
- * Standalone companion (PRD §33): VibeTour for any editor or terminal agent.
+ * Standalone companion (PRD §33): VibeHabitat for any editor or terminal agent.
  *
- *   vibetour [dir] [--port N] [--no-open] [--pack id] [--scope id] [--streaming] [--no-radio]
+ *   vibehabitat [dir] [--port N] [--no-open] [--pack id] [--scope id] [--streaming] [--no-radio]
  *
  * Watches the project directory and Git, receives agent hook events, and
- * serves the Companion Display in the browser. State lives in $VIBETOUR_HOME.
+ * serves the Companion Display in the browser. State lives in $VIBEHABITAT_HOME.
  */
 
 const TICK_MS = 250;
 const SAVE_THROTTLE_MS = 1_000;
-const TOKEN_KEY = 'vibetour.companionToken';
-const PREFS_KEY = 'vibetour.prefs.companion';
+const TOKEN_KEY = 'vibehabitat.companionToken';
+const PREFS_KEY = 'vibehabitat.prefs.companion';
 
 function openBrowser(url: string): void {
   const [cmd, args] =
@@ -49,20 +49,20 @@ function openBrowser(url: string): void {
 }
 
 async function run(opts: CliOptions): Promise<void> {
-  const log = (msg: string) => console.error(`[vibetour] ${msg}`);
+  const log = (msg: string) => console.error(`[vibehabitat] ${msg}`);
   const { dir } = opts;
   if (!existsSync(dir) || !statSync(dir).isDirectory()) {
-    console.error(`vibetour: ${dir} is not a directory`);
+    console.error(`vibehabitat: ${dir} is not a directory`);
     process.exit(1);
   }
   const project = basename(dir);
-  const home = vibetourHome();
+  const home = vibehabitatHome();
   const projectKey = createHash('sha1').update(dir).digest('hex').slice(0, 16);
   const globalStore = new JsonFileStore(join(home, 'state.json'), 1_000, log);
   const projectStore = new JsonFileStore(join(home, 'projects', `${projectKey}.json`), 1_000, log);
   const userPacks = loadUserPacks(BUILTIN_PACKS.map((p) => p.id), home);
   for (const problem of userPacks.problems) log(`Pack skipped: ${problem}`);
-  const session = new VibeTourSession({
+  const session = new VibeHabitatSession({
     packs: [...BUILTIN_PACKS, ...userPacks.packs],
     globalStore,
     projectStore,
@@ -185,11 +185,11 @@ async function run(opts: CliOptions): Promise<void> {
   const ticker = setInterval(() => session.tick(), TICK_MS);
   session.tick();
 
-  const hook = join(__dirname, '..', 'bin', 'vibetour-hook.js');
+  const hook = join(__dirname, '..', 'bin', 'vibehabitat-hook.js');
   const journey = session.catalog().activeJourney;
   console.log(
     [
-      `VibeTour ${VERSION} · ${opts.streaming ? 'streaming mode' : project}`,
+      `VibeHabitat ${VERSION} · ${opts.streaming ? 'streaming mode' : project}`,
       `  Display   ${url}`,
       `  Journey   ${journey ? `${journey.title} (${journey.phase})` : 'none yet — choose a destination in the display'}`,
       `  Agents    Claude Code hooks: node "${hook}"`,
@@ -237,12 +237,12 @@ function main(): void {
       console.log(VERSION);
       return;
     case 'error':
-      console.error(`vibetour: ${parsed.message}\n\n${USAGE}`);
+      console.error(`vibehabitat: ${parsed.message}\n\n${USAGE}`);
       process.exit(2);
       return;
     case 'run':
       run(parsed.opts).catch((err: unknown) => {
-        console.error(`vibetour: ${err instanceof Error ? err.message : String(err)}`);
+        console.error(`vibehabitat: ${err instanceof Error ? err.message : String(err)}`);
         process.exit(1);
       });
   }

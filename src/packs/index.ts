@@ -10,7 +10,7 @@ import tuscany from '../../packs/tuscany/manifest.json';
 import widgetFactory from '../../packs/widget-factory/manifest.json';
 
 /**
- * Built-in Journey Packs: the free "VibeTour Originals" (PRD §71, §72).
+ * Built-in Journey Packs: the free "VibeHabitat Originals" (PRD §71, §72).
  * Each lives in /packs/<id>/manifest.json, matching the Journey Pack layout
  * from PRD §39.
  */

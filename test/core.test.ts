@@ -299,7 +299,7 @@ describe('JourneyEngine', () => {
   });
 });
 
-describe('VibeTourSession', () => {
+describe('VibeHabitatSession', () => {
   it('runs the PRD core story: depart, verify, wait at a scenic stop, resume, arrive, stamp', () => {
     const { session, clock, emit, type, globalStore } = makeSession();
     expect(session.startJourney('california-coast', 'coffee-run', undefined, 'Build onboarding flow')).toBe(true);

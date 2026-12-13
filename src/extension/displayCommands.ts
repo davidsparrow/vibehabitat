@@ -24,7 +24,7 @@ export async function saveCapture(cmd: Extract<ClientCommand, { type: 'saveCaptu
   const pictures = join(homedir(), 'Pictures');
   const dir = existsSync(pictures) ? pictures : homedir();
   const target = await vscode.window.showSaveDialog({
-    title: 'Save VibeTour Capture',
+    title: 'Save VibeHabitat Capture',
     saveLabel: 'Save Capture',
     defaultUri: vscode.Uri.file(join(dir, safeCaptureName(cmd.fileName))),
     filters: { 'PNG image': ['png'] },

@@ -3,7 +3,7 @@ dist/
 *.vsix
 test-results/
 playwright-report/
-.vibetour-dev/
+.vibehabitat-dev/
 .env*
 sample-videos/
 .DS_Store

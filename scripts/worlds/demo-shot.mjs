@@ -12,7 +12,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const url = arg('--url', 'http://127.0.0.1:5177');
 const world = arg('--world', 'map');
 const packTitle = arg('--pack', '');
-const out = arg('--out', '/tmp/vibetour-shots');
+const out = arg('--out', '/tmp/vibehabitat-shots');
 const speed = arg('--speed', '40');
 const imagery = arg('--imagery', '');
 mkdirSync(out, { recursive: true });
@@ -26,9 +26,9 @@ const card = packTitle ? page.locator('.picker.show .card', { has: page.locator(
 await card.getByRole('button', { name: /Get Ticket/i }).click();
 await page.getByLabel('Journey objective').fill('world review');
 await page.getByRole('button', { name: 'Depart now' }).click();
-if (imagery) await page.evaluate((v) => window.vibetour.updatePrefs((p) => (p.mapImagery = v)), imagery);
+if (imagery) await page.evaluate((v) => window.vibehabitat.updatePrefs((p) => (p.mapImagery = v)), imagery);
 await page.keyboard.press('t');
-const state = () => page.evaluate(() => { const w = window.vibetour.world; return { world: document.querySelector('#vibetour')?.dataset.world, d: w?.d, target: w?.target, v: w?.v, fps: w?.stats.fps }; });
+const state = () => page.evaluate(() => { const w = window.vibehabitat.world; return { world: document.querySelector('#vibehabitat')?.dataset.world, d: w?.d, target: w?.target, v: w?.v, fps: w?.stats.fps }; });
 await page.waitForTimeout(15000);
 const a = await state();
 await page.screenshot({ path: join(out, `${world}${imagery ? '-' + imagery : ''}-a.png`) });

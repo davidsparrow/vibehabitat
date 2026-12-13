@@ -1,9 +1,9 @@
 {
-  "name": "@vibetour/world",
+  "name": "@vibehabitat/world",
   "version": "0.1.0",
-  "description": "The world-side helper for VibeTour world packs: connect a sandboxed world page to the display.",
+  "description": "The world-side helper for VibeHabitat world packs: connect a sandboxed world page to the display.",
   "license": "MIT",
   "private": true,
-  "main": "dist/vibetour-world.js",
+  "main": "dist/vibehabitat-world.js",
   "files": ["dist"]
 }

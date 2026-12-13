@@ -18,7 +18,7 @@ const coast = BUILTIN_PACKS.find((p) => p.id === 'california-coast')!;
 describe('status bar text', () => {
   it('shows destination, progress and a short caption while travelling', () => {
     const { session, clock, type } = makeSession();
-    expect(formatStatus(undefined, undefined).text).toBe('$(compass) VibeTour');
+    expect(formatStatus(undefined, undefined).text).toBe('$(compass) VibeHabitat');
     session.startJourney('california-coast', 'coffee-run', undefined, 'Onboarding');
     type();
     clock.advance(6 * 60_000, 1_000);
@@ -102,14 +102,14 @@ describe('capture', () => {
     expect(safeCaptureName('Coding from Tokyo.png')).toBe('Coding from Tokyo.png');
     expect(safeCaptureName('../../.ssh/authorized_keys')).toBe('authorized_keys.png');
     expect(safeCaptureName('a<b>:c?.PNG')).toBe('abc.png');
-    expect(safeCaptureName(undefined, new Date('2026-10-09T18:30:00Z'))).toBe('vibetour-2026-10-09-18-30.png');
+    expect(safeCaptureName(undefined, new Date('2026-10-09T18:30:00Z'))).toBe('vibehabitat-2026-10-09-18-30.png');
   });
 });
 
 describe('Claude Code hooks snippet', () => {
   it('runs the forwarder for every lifecycle event, with matchers only on tool events', () => {
-    const command = hookCommand('/Users/me/.vibetour/bin/vibetour-hook.js');
-    expect(command).toBe('node "/Users/me/.vibetour/bin/vibetour-hook.js"');
+    const command = hookCommand('/Users/me/.vibehabitat/bin/vibehabitat-hook.js');
+    expect(command).toBe('node "/Users/me/.vibehabitat/bin/vibehabitat-hook.js"');
     const { hooks } = claudeHooksConfig(command);
     expect(Object.keys(hooks)).toEqual([
       'SessionStart',

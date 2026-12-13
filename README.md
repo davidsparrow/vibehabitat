@@ -1,10 +1,10 @@
-# VibeTour
+# VibeHabitat
 
-**See the world while you code.** VibeTour turns a coding session into a journey. While you write code, run tests and supervise coding agents, you travel through a destination of your choice: the California coast at golden hour, Tokyo in the rain, an Alpine valley, Tuscan vineyards. The car's instruments show what is actually happening in your project.
+**See the world while you code.** VibeHabitat turns a coding session into a journey. While you write code, run tests and supervise coding agents, you travel through a destination of your choice: the California coast at golden hour, Tokyo in the rain, an Alpine valley, Tuscan vineyards. The car's instruments show what is actually happening in your project.
 
 ![The destination board: "Where do you want to go today?"](docs/images/picker.jpg)
 
-This repository builds the V0/V1 product from the [PRD](vibetour-PRD):
+This repository builds the V0/V1 product from the [PRD](vibehabitat-PRD):
 
 - a **VS Code extension** (also works in VS Code forks such as Cursor and Windsurf)
 - a **Companion Display** for a second screen
@@ -20,9 +20,9 @@ All three share one procedural Three.js renderer and one activity/journey engine
 
 ## Journeys: how they work and how to make one
 
-- **[Signal Map](docs/signal-map.md):** every signal VibeTour listens to, the moment it becomes, and what the car, the journey and each instrument do about it.
-- **[Cockpit Map](docs/site/vibetour-cockpit-map.html):** every control on the dashboard, screen by screen: numbered pictures with a key saying what feeds each one and what a click or a key does. `npm run cockpit-map` re-makes it after a UI change.
-- **[Cockpit Customization Guide](docs/site/vibetour-cockpit-guide.html):** the design rules behind the cockpit, and where to change each part, from quick visual wins to deep rebuilds.
+- **[Signal Map](docs/signal-map.md):** every signal VibeHabitat listens to, the moment it becomes, and what the car, the journey and each instrument do about it.
+- **[Cockpit Map](docs/site/vibehabitat-cockpit-map.html):** every control on the dashboard, screen by screen: numbered pictures with a key saying what feeds each one and what a click or a key does. `npm run cockpit-map` re-makes it after a UI change.
+- **[Cockpit Customization Guide](docs/site/vibehabitat-cockpit-guide.html):** the design rules behind the cockpit, and where to change each part, from quick visual wins to deep rebuilds.
 - **[Journey Packs](docs/journey-packs.md):** what a pack contains (route, scene graph, scenic stops, variants, provenance) and how to write one. Today's packs are procedural.
 - **[Journey Video Standard](docs/journey-video-standard.md)** (proposed, draft 0.2): how to make a video pack, so creators can build their own journeys and one day sell them. It covers:
   - the three layers: footage plates, a cockpit that steers with the road, and the instruments
@@ -100,13 +100,13 @@ Not in the standard yet:
   - Performance: 30/60 FPS, low-GPU mode, automatic GPU throttling, and no rendering while hidden.
   - Sound: a procedural soundscape (engine, road, wind, rain, ambience, generative Focus Mix) with independent volumes.
 - **A car radio.** The dashboard's Radio tab (`R`) has two bands. **FM** plays internet radio: curated [SomaFM](https://somafm.com/support/) presets, stations near where you're driving, and a search of the [Radio Browser](https://www.radio-browser.info/) directory. It has power, volume, six presets (hold one to save), bass, treble, fader, balance, surround and stereo mix, and equalizer lights that move with the music. **CB** lists your agents.
-- **Private by design.** VibeTour reads metadata only (event types, file names, counts, exit codes), never source code. Nothing leaves your machine, except the internet radio you choose to play and, if you connect GitHub for the PRs tab, a request for the repository's open pull requests (numbers, titles, branches, CI, latest deployment status, review and merge state; no code). Radio searches and streams go out from VS Code or the CLI, never from the tour page; turn the radio off with `vibetour.radio.enabled` or `--no-radio`. Streaming Mode removes file names, paths, branches, PR titles, commands and messages at the source.
+- **Private by design.** VibeHabitat reads metadata only (event types, file names, counts, exit codes), never source code. Nothing leaves your machine, except the internet radio you choose to play and, if you connect GitHub for the PRs tab, a request for the repository's open pull requests (numbers, titles, branches, CI, latest deployment status, review and merge state; no code). Radio searches and streams go out from VS Code or the CLI, never from the tour page; turn the radio off with `vibehabitat.radio.enabled` or `--no-radio`. Streaming Mode removes file names, paths, branches, PR titles, commands and messages at the source.
 
 ## Worlds: packs that are not tours
 
 A **world** is anything that fills the stage above the dashboard and reacts to the session. A tour is one kind of world. The others are packs that bring their own page: the **Widget Factory** (a line that runs while agents work, sparks for tool calls, a reject chute while problems are open, a truck that fills with the journey) and the **Harvest Garden** (beds that fill with plants as the journey goes on, gardeners for agents, rain while tests run, pests while problems are open, the harvest on arrival). Both are built-in and free. The **Map Drive** puts the car on the real road of any destination on a 3D map, with free tiles and no footage at all.
 
-A world page runs in a sandboxed frame inside the display and hears a redacted snapshot of the session: no file names, no diagnostics text, no agent words, no keys. That is what makes a world safe to install from a stranger, and easy to write: a folder, a manifest and a page. [Build your own world](docs/worlds/build-your-own.md) is the guide; `npm run demo -- --world ./my-pack` runs yours on a simulated coding session; `~/.vibetour/packs/<id>/` is where an installed pack goes.
+A world page runs in a sandboxed frame inside the display and hears a redacted snapshot of the session: no file names, no diagnostics text, no agent words, no keys. That is what makes a world safe to install from a stranger, and easy to write: a folder, a manifest and a page. [Build your own world](docs/worlds/build-your-own.md) is the guide; `npm run demo -- --world ./my-pack` runs yours on a simulated coding session; `~/.vibehabitat/packs/<id>/` is where an installed pack goes.
 
 Over a world the dash folds away to its bell and alert badges. A badge click takes you to the agent that needs you: Claude Code's own panel when its extension is installed, else its terminal.
 
@@ -124,27 +124,27 @@ The demo runs the real engine with a scripted session that follows the PRD's cor
 ### VS Code extension
 
 ```bash
-npm run package       # builds dist/ and writes vibetour-<version>.vsix
-code --install-extension vibetour-0.1.0.vsix
+npm run package       # builds dist/ and writes vibehabitat-<version>.vsix
+code --install-extension vibehabitat-0.1.0.vsix
 ```
 
-Then run **VibeTour: Open Tour** or press `Ctrl+Alt+V` / `⌘⌥V`.
+Then run **VibeHabitat: Open Tour** or press `Ctrl+Alt+V` / `⌘⌥V`.
 
 | Command | |
 | --- | --- |
-| VibeTour: Open Tour / Toggle Tour ↔ Work (`Ctrl+Alt+V`) | The signature switch between the view and your IDE |
-| VibeTour: Where Do You Want to Go Today? / Take Me Somewhere | Quick-pick equivalents of the destination board |
-| VibeTour: Arrive — Objective Complete / Set Journey Objective | Earn your arrival |
-| VibeTour: Park (End Session) / Resume Journey / End Journey | Multi-session road trips persist per project |
-| VibeTour: Refuel and Drive Again | After you arrive: a stop for fuel, then the same route again by a different way (also on the arrival card) |
-| VibeTour: Cycle Display Mode | Tour → Dashboard → Work |
-| VibeTour: Open Companion Display / Copy Companion Display URL | Second-screen display |
-| VibeTour: Open Glovebox | Project docs |
-| VibeTour: Show Passport / Capture My Workplace | Passport stamps and share cards |
-| VibeTour: Open Radio | The dashboard's radio: FM music, CB agents |
-| VibeTour: Toggle Streaming Mode | Hide private details everywhere |
-| VibeTour: Copy Claude Code Hook Configuration | Agent integration (see below) |
-| VibeTour: Show Pull Requests | Sign in to GitHub and list the repository's open PRs (also the PRs tab's *Connect GitHub*) |
+| VibeHabitat: Open Tour / Toggle Tour ↔ Work (`Ctrl+Alt+V`) | The signature switch between the view and your IDE |
+| VibeHabitat: Where Do You Want to Go Today? / Take Me Somewhere | Quick-pick equivalents of the destination board |
+| VibeHabitat: Arrive — Objective Complete / Set Journey Objective | Earn your arrival |
+| VibeHabitat: Park (End Session) / Resume Journey / End Journey | Multi-session road trips persist per project |
+| VibeHabitat: Refuel and Drive Again | After you arrive: a stop for fuel, then the same route again by a different way (also on the arrival card) |
+| VibeHabitat: Cycle Display Mode | Tour → Dashboard → Work |
+| VibeHabitat: Open Companion Display / Copy Companion Display URL | Second-screen display |
+| VibeHabitat: Open Glovebox | Project docs |
+| VibeHabitat: Show Passport / Capture My Workplace | Passport stamps and share cards |
+| VibeHabitat: Open Radio | The dashboard's radio: FM music, CB agents |
+| VibeHabitat: Toggle Streaming Mode | Hide private details everywhere |
+| VibeHabitat: Copy Claude Code Hook Configuration | Agent integration (see below) |
+| VibeHabitat: Show Pull Requests | Sign in to GitHub and list the repository's open PRs (also the PRs tab's *Connect GitHub*) |
 
 Inside the view: `T` `D` `W` switch modes, `G` destinations, `P` passport, `C` capture, `M` sound, `S` settings, `A` arrive, `?` help.
 
@@ -152,15 +152,15 @@ Inside the view: `T` `D` `W` switch modes, `G` destinations, `P` passport, `C` c
 
 | Setting | Controls |
 | --- | --- |
-| `vibetour.companion.enabled`, `vibetour.companion.port` | Companion Display server |
-| `vibetour.privacy.streamingMode` | Streaming Mode |
-| `vibetour.radio.enabled` | Internet radio on the FM band (on by default; off makes no network requests). Plays through the Companion Display server, so it needs `vibetour.companion.enabled` too |
-| `vibetour.journey.autoResume` | Auto-resume after VS Code restarts |
-| `vibetour.tour.openBeside` | Open the tour beside the editor |
-| `vibetour.statusBar.enabled` | Status bar item |
-| `vibetour.agents.detectExternalEdits` | Treat files changed outside the editor as agent activity |
-| `vibetour.yourTurn.pullOver`, `vibetour.yourTurn.pullOverAfterSeconds` | Pull over when an agent finishes its turn and nothing happens for a while (off by default; 30 s) |
-| `vibetour.pullRequests.enabled` | The PRs tab and PR alerts, using your GitHub sign-in in VS Code (off until you connect GitHub) |
+| `vibehabitat.companion.enabled`, `vibehabitat.companion.port` | Companion Display server |
+| `vibehabitat.privacy.streamingMode` | Streaming Mode |
+| `vibehabitat.radio.enabled` | Internet radio on the FM band (on by default; off makes no network requests). Plays through the Companion Display server, so it needs `vibehabitat.companion.enabled` too |
+| `vibehabitat.journey.autoResume` | Auto-resume after VS Code restarts |
+| `vibehabitat.tour.openBeside` | Open the tour beside the editor |
+| `vibehabitat.statusBar.enabled` | Status bar item |
+| `vibehabitat.agents.detectExternalEdits` | Treat files changed outside the editor as agent activity |
+| `vibehabitat.yourTurn.pullOver`, `vibehabitat.yourTurn.pullOverAfterSeconds` | Pull over when an agent finishes its turn and nothing happens for a while (off by default; 30 s) |
+| `vibehabitat.pullRequests.enabled` | The PRs tab and PR alerts, using your GitHub sign-in in VS Code (off until you connect GitHub) |
 
 Each display also has its own settings for these:
 
@@ -172,13 +172,13 @@ Each display also has its own settings for these:
 
 ### Companion Display (second screen)
 
-The extension runs a small server bound to `127.0.0.1`. Every request needs a per-install token, and Host and Origin headers are checked against DNS rebinding. Run **VibeTour: Open Companion Display** and drag the browser window to another monitor, tablet or ultrawide side panel. Each display keeps its own mode and preferences.
+The extension runs a small server bound to `127.0.0.1`. Every request needs a per-install token, and Host and Origin headers are checked against DNS rebinding. Run **VibeHabitat: Open Companion Display** and drag the browser window to another monitor, tablet or ultrawide side panel. Each display keeps its own mode and preferences.
 
 ### Any editor / terminal agents
 
 ```bash
 npm run build
-node dist/cli.js ~/code/my-project --pack tokyo-night      # or: npm link && vibetour ~/code/my-project
+node dist/cli.js ~/code/my-project --pack tokyo-night      # or: npm link && vibehabitat ~/code/my-project
 ```
 
 The standalone companion:
@@ -192,13 +192,13 @@ Run `node dist/cli.js --help` for options (`--port`, `--no-open`, `--scope`, `--
 
 ### Claude Code (and other agents)
 
-VibeTour shows your agents in the cockpit. The main agent is your co-pilot on the radio's CB band, and the Agents dial counts it and its sub-agents, the crew. When an agent asks a question, shows a plan to approve or waits for permission, the car pulls into a scenic stop that says which, and the Alerts bell on the rear-view mirror's glass lights up and takes you to it with one click. If a turn ends on an API error, such as a rate limit, the car pulls onto the shoulder and says so. Run **VibeTour: Copy Claude Code Hook Configuration** and paste the result into `.claude/settings.json`. The hooks also feed the Context gauge with how full Claude's context window is, and an optional status line makes it exact. See [docs/agent-integration.md](docs/agent-integration.md) for the hook forwarder, the status line, Codex `notify`, and the provider-neutral HTTP API.
+VibeHabitat shows your agents in the cockpit. The main agent is your co-pilot on the radio's CB band, and the Agents dial counts it and its sub-agents, the crew. When an agent asks a question, shows a plan to approve or waits for permission, the car pulls into a scenic stop that says which, and the Alerts bell on the rear-view mirror's glass lights up and takes you to it with one click. If a turn ends on an API error, such as a rate limit, the car pulls onto the shoulder and says so. Run **VibeHabitat: Copy Claude Code Hook Configuration** and paste the result into `.claude/settings.json`. The hooks also feed the Context gauge with how full Claude's context window is, and an optional status line makes it exact. See [docs/agent-integration.md](docs/agent-integration.md) for the hook forwarder, the status line, Codex `notify`, and the provider-neutral HTTP API.
 
 ## Contributing and licence
 
-VibeTour is MIT-licensed ([LICENSE](LICENSE)); destination and world packs carry their own licence in their manifest. [CONTRIBUTING.md](CONTRIBUTING.md) says what we are looking for and the four rules every change keeps: nothing leaves the machine, fewer distractions, no words on a world, and it must not slow the work it shows.
+VibeHabitat is MIT-licensed ([LICENSE](LICENSE)); destination and world packs carry their own licence in their manifest. [CONTRIBUTING.md](CONTRIBUTING.md) says what we are looking for and the four rules every change keeps: nothing leaves the machine, fewer distractions, no words on a world, and it must not slow the work it shows.
 
-Related projects, for the curious: [VibeSense](https://vibesense.dev/) (retro games to play while an agent works), [GameLoader.js](https://github.com/rishavchhajer/gameloader-js), [waiting-game](https://github.com/ftaip/waiting-game) and [Support Idle](https://github.com/torunum/support-idle) (playable loading screens). VibeTour is not a game: it is an ambient world that reacts to the session, with the dashboard for the facts.
+Related projects, for the curious: [VibeSense](https://vibesense.dev/) (retro games to play while an agent works), [GameLoader.js](https://github.com/rishavchhajer/gameloader-js), [waiting-game](https://github.com/ftaip/waiting-game) and [Support Idle](https://github.com/torunum/support-idle) (playable loading screens). VibeHabitat is not a game: it is an ambient world that reacts to the session, with the dashboard for the facts.
 
 ## Development
 
@@ -217,7 +217,7 @@ npm run watch         # rebuild on change
 | `src/extension/` | VS Code host: IDE and Git adapters, tour panel, status bar, commands |
 | `src/server/`, `src/host/` | Companion Display server, session file, shared HTML/CSP, Git parsing, file stores |
 | `src/cli/` | Standalone companion |
-| `bin/vibetour-hook.js` | Dependency-free agent hook forwarder |
+| `bin/vibehabitat-hook.js` | Dependency-free agent hook forwarder |
 | `packs/<id>/manifest.json` | Built-in Journey Packs |
 
 See [docs/architecture.md](docs/architecture.md) for how the pieces fit together, and [docs/journey-packs.md](docs/journey-packs.md) for authoring packs. [docs/journey-video-standard.md](docs/journey-video-standard.md) is the proposed standard for video packs: what to make, how to generate it, and what it costs.

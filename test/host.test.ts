@@ -14,7 +14,7 @@ import { isIgnoredPath, isSafeRelativePath, languageForPath, languageName } from
 import { Debouncer, Throttle } from '../src/host/throttle';
 import { VERSION } from '../src/host/version';
 
-const temp = (prefix: string) => mkdtempSync(join(tmpdir(), `vibetour-${prefix}-`));
+const temp = (prefix: string) => mkdtempSync(join(tmpdir(), `vibehabitat-${prefix}-`));
 
 describe('Throttle', () => {
   afterEach(() => vi.useRealTimers());
@@ -239,7 +239,7 @@ describe('app page', () => {
     expect(webviewCsp('vscode-resource:', 'abc', ['http://127.0.0.1:47477'], undefined, true)).toContain('media-src blob: data: vscode-resource: http://127.0.0.1:47477;');
     expect(companionCsp('abc')).toContain("media-src 'self' blob: data:");
     expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<link'));
-    expect(html).toContain('window.__VIBETOUR_BOOT__ = {"host":"vscode"};');
+    expect(html).toContain('window.__VIBEHABITAT_BOOT__ = {"host":"vscode"};');
     expect(companionCsp('abc')).toContain("frame-ancestors 'none'");
   });
 

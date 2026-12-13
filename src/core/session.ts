@@ -10,7 +10,7 @@ import type { Catalog, ClientCommand, Gear, JourneySnapshot, PullRequestSnapshot
 import { cacheSnapshot, WorkspaceTracker, type HistoryItem } from './workspace';
 
 /**
- * VibeTourSession composes the Activity, Motion and Journey engines with the
+ * VibeHabitatSession composes the Activity, Motion and Journey engines with the
  * State Store (PRD §17). It is host-agnostic: the VS Code extension, the
  * standalone CLI and the browser demo all drive the same session.
  */
@@ -33,10 +33,10 @@ export class MemoryStore implements KeyValueStore {
 }
 
 export const KEYS = {
-  journey: 'vibetour.journey',
-  stamps: 'vibetour.stamps',
-  library: 'vibetour.library',
-  memories: 'vibetour.memories',
+  journey: 'vibehabitat.journey',
+  stamps: 'vibehabitat.stamps',
+  library: 'vibehabitat.library',
+  memories: 'vibehabitat.memories',
 } as const;
 
 export interface SessionOptions {
@@ -87,7 +87,7 @@ function defaultId(): string {
   return `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
 }
 
-export class VibeTourSession {
+export class VibeHabitatSession {
   readonly packs: Map<string, JourneyPack>;
   private readonly now: () => number;
   private readonly newId: () => string;

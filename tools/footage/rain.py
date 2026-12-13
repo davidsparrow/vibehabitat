@@ -1,6 +1,6 @@
 """rain.py <plate.mp4> <out.mp4> [car dir]: rain on the windshield and the wipers clearing it, drawn into a 1280x720 plate.
 
-The reference for the renderer's windshield-rain layer (the standard puts rain on the glass in VibeTour, never in the
+The reference for the renderer's windshield-rain layer (the standard puts rain on the glass in VibeHabitat, never in the
 footage). Drops land on the windshield at RAIN drops a second (900, steady rain). Each one is a little lens that shows
 the scene behind it upside down and blurred, with a dark rim and a highlight. Big drops run down the glass and leave
 a trail of small ones. The two wipers, from the car's "wipers" in car.json, sweep every WIPE seconds (1.6) and clear

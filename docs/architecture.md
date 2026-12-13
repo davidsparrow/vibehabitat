@@ -1,12 +1,12 @@
 # Architecture
 
-VibeTour follows the component split from PRD §17:
+VibeHabitat follows the component split from PRD §17:
 
 ```
- IDE / CLI / agent hooks          src/extension, src/cli, bin/vibetour-hook.js
+ IDE / CLI / agent hooks          src/extension, src/cli, bin/vibehabitat-hook.js
           │  provider-neutral DevEvents (metadata only)
           ▼
- ┌──────────────────────── VibeTourSession (src/core/session.ts) ────────────────────────┐
+ ┌──────────────────────── VibeHabitatSession (src/core/session.ts) ────────────────────────┐
  │ WorkspaceTracker  → active file, Git, diagnostics, processes, agents, rear-view history │
  │ ActivityEngine    → IDLE … COMPLETE + instrument readings (speedo, tacho, temp, …)      │
  │ MotionController  → calm, debounced behaviours (cruise, checkpoint, scenic stop, …)     │
@@ -81,7 +81,7 @@ The engine also produces the instrument readings: decaying activity scores for t
 
 A new behaviour has to hold for a short time before it is applied (4 s for checkpoints), so the car never twitches. Resuming from a stop is immediate. A stopped car makes no journey progress.
 
-The your-turn stop is off by default. It is a host setting (`vibetour.yourTurn.*` in VS Code, `--your-turn-stop <s>` for the CLI) because every display shows the same car.
+The your-turn stop is off by default. It is a host setting (`vibehabitat.yourTurn.*` in VS Code, `--your-turn-stop <s>` for the CLI) because every display shows the same car.
 
 ## Moments (`src/core/moments.ts`)
 
@@ -167,4 +167,4 @@ Display preferences such as mode, accessibility, FPS and audio are kept per disp
   - Host and Origin checks against DNS rebinding
   - strict command validation and body limits
   - static assets only from `dist/webview`
-- **CLI** (`src/cli`): directory watcher, Git poller, JSON stores in `~/.vibetour`, and the same server.
+- **CLI** (`src/cli`): directory watcher, Git poller, JSON stores in `~/.vibehabitat`, and the same server.

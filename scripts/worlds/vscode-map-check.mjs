@@ -1,5 +1,5 @@
 // Opens a clean VS Code (Extension Development Host) with this checkout as the extension,
-// runs "VibeTour: Open Tour", books the first journey, switches the stage to the Map Drive and
+// runs "VibeHabitat: Open Tour", books the first journey, switches the stage to the Map Drive and
 // reports whether the map loaded inside the webview. Screenshot and JSON go to --out <dir>.
 //
 //   node scripts/worlds/vscode-map-check.mjs --out /tmp/shots
@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ext = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const out = process.argv[process.argv.indexOf('--out') + 1] || '/tmp/vibetour-shots';
+const out = process.argv[process.argv.indexOf('--out') + 1] || '/tmp/vibehabitat-shots';
 mkdirSync(out, { recursive: true });
 mkdirSync('/tmp/vtproj', { recursive: true });
 const app = await electron.launch({
@@ -26,14 +26,14 @@ win.on('response', (r) => { try { const h = new URL(r.url()).host; if (h) hosts.
 await win.waitForTimeout(8000);
 await win.keyboard.press('F1');
 await win.waitForTimeout(800);
-await win.keyboard.type('VibeTour: Open Tour');
+await win.keyboard.type('VibeHabitat: Open Tour');
 await win.waitForTimeout(800);
 await win.keyboard.press('Enter');
 let frame;
 for (let i = 0; i < 60 && !frame; i++) {
   await win.waitForTimeout(1000);
   for (const f of win.frames()) {
-    try { if (await f.locator('#vibetour').count()) { frame = f; break; } } catch {}
+    try { if (await f.locator('#vibehabitat').count()) { frame = f; break; } } catch {}
   }
 }
 if (!frame) { log('no app frame'); await win.screenshot({ path: join(out, 'vscode-noframe.png') }); await app.close(); process.exit(1); }
@@ -41,12 +41,12 @@ try {
   const ticket = frame.locator('.picker.show .card').first().getByRole('button', { name: /Get Ticket/i });
   if (await ticket.count()) { await ticket.click(); await frame.getByRole('button', { name: 'Depart now' }).click(); }
 } catch (e) { log('booking:', e.message.slice(0, 80)); }
-await frame.evaluate(() => window.vibetour.updatePrefs((p) => (p.world = 'map')));
-await frame.evaluate(() => window.vibetour.setMode('tour'));
+await frame.evaluate(() => window.vibehabitat.updatePrefs((p) => (p.world = 'map')));
+await frame.evaluate(() => window.vibehabitat.setMode('tour'));
 await win.waitForTimeout(15000);
 const info = await frame.evaluate(() => {
-  const w = window.vibetour.world; const m = w?.map;
-  return { world: document.querySelector('#vibetour')?.dataset.world, hasMap: !!m, tilesLoaded: m?.areTilesLoaded?.(), zoom: m?.getZoom?.(), fps: w?.stats.fps, layers: m?.getStyle?.().layers.length, noWebgl: document.querySelector('#vibetour')?.classList.contains('no-webgl') };
+  const w = window.vibehabitat.world; const m = w?.map;
+  return { world: document.querySelector('#vibehabitat')?.dataset.world, hasMap: !!m, tilesLoaded: m?.areTilesLoaded?.(), zoom: m?.getZoom?.(), fps: w?.stats.fps, layers: m?.getStyle?.().layers.length, noWebgl: document.querySelector('#vibehabitat')?.classList.contains('no-webgl') };
 });
 const result = { at: new Date().toISOString(), info, hosts: Object.fromEntries([...hosts].filter(([h]) => /openfreemap|amazonaws|mapillary|arcgis|maptiler/.test(h))) };
 log(JSON.stringify(result));

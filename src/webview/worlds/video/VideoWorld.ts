@@ -14,7 +14,7 @@ export interface VideoWorldOptions {
 
 /**
  * The video tour as a World: footage of the drive with the car composited in, played in place of a drawn stage.
- * The host brings the footage (`vibetour.footage.dir` in VS Code, `?footage=` in the demo). The car on video has
+ * The host brings the footage (`vibehabitat.footage.dir` in VS Code, `?footage=` in the demo). The car on video has
  * two speeds, cruise and stopped, so this world reads only the snapshot: driving, stopped or arrived.
  */
 export class VideoWorld implements World {

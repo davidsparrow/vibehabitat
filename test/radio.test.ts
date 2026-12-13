@@ -6,7 +6,7 @@ import { SOMAFM_PRESETS } from '../src/host/radio/presets';
 import { RadioService } from '../src/host/radio/service';
 import { BUILTIN_PACKS } from '../src/packs';
 
-const UA = 'VibeTour/test (+https://github.com/davidsparrow/vibetour)';
+const UA = 'VibeHabitat/test (+https://github.com/davidsparrow/vibehabitat)';
 
 function entry(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {

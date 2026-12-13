@@ -15,7 +15,7 @@ const dev = args.has('--dev') || args.has('--watch');
 const watch = args.has('--watch');
 const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 
-const define = { __VIBETOUR_VERSION__: JSON.stringify(pkg.version) };
+const define = { __VIBEHABITAT_VERSION__: JSON.stringify(pkg.version) };
 
 /** @type {esbuild.BuildOptions[]} */
 const builds = [
@@ -45,13 +45,13 @@ const builds = [
     target: ['chrome110', 'firefox115', 'safari16'],
   },
   {
-    // The world-side helper: the global `VibeTourWorld` a world page includes (sdk/world), vendored
+    // The world-side helper: the global `VibeHabitatWorld` a world page includes (sdk/world), vendored
     // into every built-in world pack by copyStatic.
-    entryPoints: { 'vibetour-world': join(root, 'sdk/world/src/vibetour-world.ts') },
+    entryPoints: { 'vibehabitat-world': join(root, 'sdk/world/src/vibehabitat-world.ts') },
     outdir: join(root, 'sdk/world/dist'),
     platform: 'browser',
     format: 'iife',
-    globalName: 'VibeTourWorld',
+    globalName: 'VibeHabitatWorld',
     target: ['chrome110', 'firefox115', 'safari16'],
   },
   {
@@ -75,7 +75,7 @@ async function copyStatic() {
     if (!(await stat(world).catch(() => undefined))?.isDirectory()) continue;
     const out = join(root, 'dist/webview/packs', id, 'world');
     await cp(world, out, { recursive: true });
-    await copyFile(join(root, 'sdk/world/dist/vibetour-world.js'), join(out, 'vibetour-world.js'));
+    await copyFile(join(root, 'sdk/world/dist/vibehabitat-world.js'), join(out, 'vibehabitat-world.js'));
   }
 }
 

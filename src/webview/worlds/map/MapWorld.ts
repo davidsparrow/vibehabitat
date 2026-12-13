@@ -33,7 +33,7 @@ const MAPTILER_IMAGERY = 'https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y
 let workerReady: Promise<void> | undefined;
 function ensureWorker(): Promise<void> {
   if (workerReady) return workerReady;
-  const assets = (window as Window & { __VIBETOUR_ASSETS__?: Record<string, string> }).__VIBETOUR_ASSETS__;
+  const assets = (window as Window & { __VIBEHABITAT_ASSETS__?: Record<string, string> }).__VIBEHABITAT_ASSETS__;
   const url = assets?.['maplibre-worker.js'] ?? new URL('maplibre-worker.js', document.baseURI).href;
   workerReady = fetch(url)
     .then((r) => {
@@ -41,7 +41,7 @@ function ensureWorker(): Promise<void> {
       return r.text();
     })
     .then((code) => setWorkerUrl(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))))
-    .catch((err) => console.warn('VibeTour map: worker not bundled, using MapLibre\'s own URL', err));
+    .catch((err) => console.warn('VibeHabitat map: worker not bundled, using MapLibre\'s own URL', err));
   return workerReady;
 }
 
@@ -139,7 +139,7 @@ export class MapWorld implements World {
       fadeDuration: 150,
     });
     this.map.on('style.load', () => this.onStyleLoad());
-    this.map.on('error', (e) => console.warn('VibeTour map:', e.error?.message ?? e));
+    this.map.on('error', (e) => console.warn('VibeHabitat map:', e.error?.message ?? e));
     this.marker = new Marker({ element: this.markerEl, rotationAlignment: 'map', pitchAlignment: 'map' });
   }
 

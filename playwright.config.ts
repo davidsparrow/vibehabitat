@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// VIBETOUR_E2E_PORT lets two checkouts run their e2e tests side by side (the demo server defaults to 5177).
-const port = Number(process.env.VIBETOUR_E2E_PORT || 5177);
+// VIBEHABITAT_E2E_PORT lets two checkouts run their e2e tests side by side (the demo server defaults to 5177).
+const port = Number(process.env.VIBEHABITAT_E2E_PORT || 5177);
 
 export default defineConfig({
   testDir: 'e2e',

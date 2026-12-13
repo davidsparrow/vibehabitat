@@ -191,7 +191,7 @@ export class FrameWorld implements World {
       if (!u) continue;
       jobs.push(dataUrl(u).then((d) => img.setAttribute('src', d)));
     }
-    await Promise.all(jobs.map((j) => j.catch((err) => console.warn('VibeTour: a world asset did not load', err))));
+    await Promise.all(jobs.map((j) => j.catch((err) => console.warn('VibeHabitat: a world asset did not load', err))));
     let out = '<!doctype html>\n' + doc.documentElement.outerHTML;
     // The page's nonce goes on every script as text: browsers hide a nonce attribute when they
     // serialize a document, so setting it on the parsed elements would not survive `outerHTML`.

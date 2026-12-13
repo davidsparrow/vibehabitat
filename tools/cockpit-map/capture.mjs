@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the Cockpit Map: sets each dashboard state, numbers its controls, takes a
-// screenshot, and writes docs/site/vibetour-cockpit-map.html with a key under each picture.
+// screenshot, and writes docs/site/vibehabitat-cockpit-map.html with a key under each picture.
 //
 //   npm run cockpit-map                 # builds first, then this script
 //   node tools/cockpit-map/capture.mjs [--fragment <file>] [--no-radio] [--only <id,id>]
@@ -19,7 +19,7 @@ import { STATES } from './states.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const IMG_DIR = join(ROOT, 'docs/site/images/controls');
-const PAGE = join(ROOT, 'docs/site/vibetour-cockpit-map.html');
+const PAGE = join(ROOT, 'docs/site/vibehabitat-cockpit-map.html');
 const VIEW = { width: 1280, height: 760 };
 /** Close-ups of the screen: a taller window gives the dash, and so the screen, its full height. */
 const CLOSE_VIEW = { width: 1280, height: 980 };
@@ -51,11 +51,11 @@ async function startDemo() {
 
 /** Starts the CLI companion on a scratch project, radio on, and returns its display URL. */
 async function startCompanion() {
-  const project = mkdtempSync(join(tmpdir(), 'vibetour-map-project-'));
-  const home = mkdtempSync(join(tmpdir(), 'vibetour-map-home-'));
+  const project = mkdtempSync(join(tmpdir(), 'vibehabitat-map-project-'));
+  const home = mkdtempSync(join(tmpdir(), 'vibehabitat-map-home-'));
   spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: project });
   writeFileSync(join(project, 'README.md'), '# Cockpit map\n');
-  const child = spawn(process.execPath, [join(ROOT, 'dist/cli.js'), project, '--port', '0', '--no-open'], { env: { ...process.env, VIBETOUR_HOME: home } });
+  const child = spawn(process.execPath, [join(ROOT, 'dist/cli.js'), project, '--port', '0', '--no-open'], { env: { ...process.env, VIBEHABITAT_HOME: home } });
   const url = await new Promise((ok, fail) => {
     let out = '';
     const timer = setTimeout(() => fail(new Error(`The companion did not print a URL:\n${out}`)), 15_000);

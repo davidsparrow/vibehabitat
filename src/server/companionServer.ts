@@ -11,7 +11,7 @@ import { isStationId } from '../core/music';
 import { companionCsp, makeNonce, renderAppHtml } from '../host/html';
 import { RadioError } from '../host/radio/icyClient';
 import type { RadioService } from '../host/radio/service';
-import { processAlive, readSessionFile, removeSessionFile, vibetourHome, writeSessionFile } from './sessionFile';
+import { processAlive, readSessionFile, removeSessionFile, vibehabitatHome, writeSessionFile } from './sessionFile';
 
 /**
  * Companion Mode server (PRD §7 Mode D, §33): serves the browser app to a
@@ -43,7 +43,7 @@ export interface CompanionServerOptions {
   /** The radio behind `/radio/stream`, while it is on. */
   radio?(): RadioService | undefined;
   /**
-   * Write `~/.vibetour/companion.json` on start and remove it on stop. With
+   * Write `~/.vibehabitat/companion.json` on start and remove it on stop. With
    * several servers (VS Code windows, CLIs), the newest owns the file; when its
    * owner stops or dies, another one takes it over.
    */
@@ -92,11 +92,11 @@ const BASE_HEADERS = {
 };
 
 const NO_TOKEN_PAGE = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>VibeTour</title></head>
+<html lang="en"><head><meta charset="utf-8"><title>VibeHabitat</title></head>
 <body style="font-family: system-ui, sans-serif; max-width: 34rem; margin: 4rem auto; line-height: 1.5">
-<h1>VibeTour Companion</h1>
-<p>This display needs its access link. In VS Code run <b>VibeTour: Open Companion Display</b>
-or <b>VibeTour: Copy Companion Display URL</b>; from a terminal, use the URL printed by <code>vibetour</code>.</p>
+<h1>VibeHabitat Companion</h1>
+<p>This display needs its access link. In VS Code run <b>VibeHabitat: Open Companion Display</b>
+or <b>VibeHabitat: Copy Companion Display URL</b>; from a terminal, use the URL printed by <code>vibehabitat</code>.</p>
 </body></html>
 `;
 
@@ -168,7 +168,7 @@ export class CompanionServer {
     return this.boundPort ? `http://127.0.0.1:${this.boundPort}/?token=${this.opts.token}` : '';
   }
 
-  /** Base URL for agent integrations (`VIBETOUR_URL`). */
+  /** Base URL for agent integrations (`VIBEHABITAT_URL`). */
   get origin(): string {
     return this.boundPort ? `http://127.0.0.1:${this.boundPort}` : '';
   }
@@ -191,7 +191,7 @@ export class CompanionServer {
     this.keepAlive = setInterval(() => this.writeAll(': keep-alive\n\n'), KEEPALIVE_MS);
     this.keepAlive.unref();
     if (this.opts.sessionFile) {
-      this.sessionHome = vibetourHome();
+      this.sessionHome = vibehabitatHome();
       this.writeSession();
       this.sessionCheck = setInterval(() => this.claimSessionFile(), SESSION_CHECK_MS);
       this.sessionCheck.unref();
@@ -260,7 +260,7 @@ export class CompanionServer {
 
     switch (path) {
       case '/api/health':
-        return this.json(res, 200, { ok: true, name: 'vibetour' });
+        return this.json(res, 200, { ok: true, name: 'vibehabitat' });
       case '/':
       case '/index.html':
         if (method !== 'GET' && method !== 'HEAD') return this.send(res, 405, 'Method Not Allowed');
