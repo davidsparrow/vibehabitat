@@ -45,7 +45,8 @@ How hook events map onto the journey:
 | Claude Code hook | VibeHabitat | On the road |
 | --- | --- | --- |
 | `UserPromptSubmit` | co-pilot *working* | Steady autopilot cruise |
-| `PreToolUse` | co-pilot *using a tool* (e.g. "Using Edit") | Cruise |
+| `PreToolUse` | co-pilot *using a tool* (e.g. "Using Edit"). A pack world also hears the call start, by kind only: `edit`, `read`, `search`, `run`, `web`, `delegate`, `plan` or `other`, for the crew agent that made it when the hook says (`agent_id`), else the co-pilot | Cruise |
+| `PostToolUse` | co-pilot *working* again; a pack world hears the call end | Cruise |
 | `PreToolUse` with `Task`/`Agent` | a crew agent joins: the Agents dial counts it, CB lists it | — |
 | `PostToolUse` with `Task`/`Agent` | that crew agent leaves | — |
 | `SubagentStart` (`agent_id`, `agent_type`) | the crew agent from the `Task` call just before takes this id and, if it had none, its type; with no `Task` call pending (a resumed agent, an agent-team teammate) a crew agent joins on its own. Nothing is counted twice | — |
@@ -131,6 +132,7 @@ curl -s -X POST "http://127.0.0.1:47477/api/agent-event" \
 - Set `parentId` to show an agent as crew under another agent.
 - `context` (0–1) is how full the agent's context window is. It feeds the Context gauge, which shows the fullest agent's window as how much is left.
 - Remove an agent with `{"type":"agent.remove","agentId":"my-agent"}`.
+- Tell pack worlds about each tool call with `{"type":"agent.tool","agentId":"my-agent","tool":"shell","phase":"start"}`, then `"phase":"end"`. `tool` is a kind (`edit`, `read`, `search`, `run`, `web`, `delegate`, `plan`, `other`) or the tool's name, which becomes its kind (`run_shell_command` is `run`); only the kind goes on. Send the `agent` event with `status` `tool` as well: that is what the cockpit shows and counts.
 - The port and token are in `~/.vibehabitat/companion.json`. Requests need the token (`?token=` or a Bearer header) and a loopback `Host`.
 
 | Response | Meaning |

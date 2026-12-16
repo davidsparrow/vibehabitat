@@ -1,6 +1,6 @@
 import type { ActivityState } from './activity';
 import { ALERT_KINDS, severityOf, type AlertKind, type AlertSeverity, type Attention } from './attention';
-import type { AgentAsk, AgentStatus, AgentRole, BranchRef, ProcessKind, PullRequestFeedState } from './events';
+import type { AgentAsk, AgentStatus, AgentRole, BranchRef, ProcessKind, PullRequestFeedState, ToolKind } from './events';
 import type { FootageManifest } from './footage';
 import type { LocationInfo, ScopeId, ScopeInfo } from './journey';
 import type { Moment } from './moments';
@@ -61,6 +61,23 @@ export interface AgentSnapshot {
   cache?: CacheSnapshot;
   /** True while the agent compacts its context window: the Context gauge sweeps. */
   compacting?: boolean;
+  /** The kind of tool call it has in flight, the latest when it runs several. */
+  toolKind?: ToolKind;
+}
+
+/**
+ * Something an agent just did that its status can't show, for displays that animate each one:
+ * a tool call starting or ending, or a batch of reply text reaching the screen. Never the words,
+ * never a tool's name or what it was given.
+ */
+export interface AgentBeat {
+  /** Counts up through the session, so a display that has seen a beat skips it in the next snapshot. */
+  seq: number;
+  at: number;
+  agentId: string;
+  kind: 'tool' | 'tool-end' | 'talk';
+  /** With `tool` and `tool-end`: what kind of call. */
+  tool?: ToolKind;
 }
 
 export interface PullRequestSnapshot {
@@ -129,6 +146,8 @@ export interface TourSnapshot {
   };
   /** Every moment that holds right now, in signal-map order. Displays map them to cues. */
   moments: Moment[];
+  /** The agents' beats of the last few seconds, oldest first: each comes in several snapshots, with its `seq`. */
+  beats: AgentBeat[];
   /** What needs you right now, most urgent first. Displays show the kinds their driver switched on. */
   attention: Attention[];
   ide: {
@@ -362,7 +381,16 @@ export function mergePrefs(saved: (Partial<ClientPrefs> & LegacyAlertPrefs) | un
 }
 
 export type HostMessage =
-  | { type: 'hello'; host: HostInfo; catalog: Catalog; prefs?: Partial<ClientPrefs> }
+  | {
+      type: 'hello';
+      host: HostInfo;
+      catalog: Catalog;
+      prefs?: Partial<ClientPrefs>;
+      /** What each world pack saved for itself, by pack id: a world gets its own when it starts. */
+      worldData?: Record<string, unknown>;
+    }
+  /** A world pack saved something on one display: every display keeps it for that world's next start. */
+  | { type: 'worldData'; packId: string; data: unknown }
   | { type: 'snapshot'; snapshot: TourSnapshot }
   | { type: 'catalog'; catalog: Catalog }
   | { type: 'setMode'; mode: DisplayMode }
@@ -396,6 +424,8 @@ export type ClientCommand =
   | { type: 'openBranchCompare'; branch: string }
   | { type: 'connectGitHub' }
   | { type: 'savePrefs'; prefs: ClientPrefs }
+  /** A world pack's own data, saved for its next start; `null` forgets it. At most WORLD_DATA_MAX_BYTES of JSON. */
+  | { type: 'saveWorldData'; packId: string; data: unknown }
   | { type: 'saveCapture'; dataUrl: string; fileName: string }
   /** No query, country or tag: the curated presets. */
   | { type: 'radioSearch'; requestId: string; query?: string; countryCode?: string; tag?: string; limit?: number }
@@ -418,6 +448,24 @@ export const MOOD_LABELS: Record<Mood | 'anywhere' | 'surprise', string> = {
 };
 
 const isStr = (v: unknown, max = 200): v is string => typeof v === 'string' && v.length <= max;
+
+/**
+ * The most a world pack may keep for itself, as JSON: room for a garden's history, not for a database.
+ * Half the companion server's command limit, so a save always fits in one command.
+ */
+export const WORLD_DATA_MAX_BYTES = 32 * 1024;
+
+/** Plain JSON (or `null`, to forget) that fits in WORLD_DATA_MAX_BYTES. */
+export function isWorldData(data: unknown): boolean {
+  if (data === undefined) return false;
+  let json: string;
+  try {
+    json = JSON.stringify(data);
+  } catch {
+    return false;
+  }
+  return typeof json === 'string' && new TextEncoder().encode(json).length <= WORLD_DATA_MAX_BYTES;
+}
 const SCOPE_IDS = ['coffee-run', 'day-trip', 'scenic-drive', 'road-trip', 'expedition', 'free-drive'];
 
 /** A name Git would accept for a branch, and that can never be read as a command-line option. */
@@ -469,6 +517,8 @@ export function isClientCommand(raw: unknown): raw is ClientCommand {
       return isStr(c.path, 1024) && (c.line === undefined || (Number.isInteger(c.line) && (c.line as number) >= 0));
     case 'savePrefs':
       return !!c.prefs && typeof c.prefs === 'object' && !Array.isArray(c.prefs);
+    case 'saveWorldData':
+      return isStr(c.packId, 64) && isWorldData(c.data);
     case 'saveCapture':
       return isStr(c.dataUrl, 20_000_000) && (c.dataUrl as string).startsWith('data:image/png;base64,') && isStr(c.fileName, 200);
     case 'radioSearch':

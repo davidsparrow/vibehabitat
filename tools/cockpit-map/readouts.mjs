@@ -81,10 +81,10 @@ export const READOUTS = [
     family: 'agents',
     name: 'Agents at work',
     tells: 'How many agents are at work now: your agent and the sub-agents it starts, until each reports back.',
-    world: ['activity.agentsWorking', 'activity.agentActivity', 'agents.working'],
+    world: ['activity.agentsWorking', 'activity.agentActivity', 'agents.working', 'crew'],
     in: {
       factory: 'The assembly arms work.',
-      garden: 'Gardeners come out, one per agent, and tend the bed that is growing.',
+      garden: 'A gardener for each agent, kept by its tag: in at the gate, tending the bed that is growing, out by the gate when the agent goes. A crew agent works beside its lead.',
     },
   },
   {
@@ -92,10 +92,10 @@ export const READOUTS = [
     family: 'agents',
     name: 'Tool calls',
     tells: 'Tool calls and commands started in the last minute.',
-    world: ['activity.toolCalls'],
+    world: ['activity.toolCalls', 'beats'],
     in: {
       factory: 'Sparks fly at the arms.',
-      garden: 'The kneeling gardeners water.',
+      garden: 'Each call shows as what its gardener does: digs for an edit, looks at a leaf for a read, shades its eyes for a search, waters for a command, takes a messenger bird for a web call.',
     },
   },
   {
@@ -119,8 +119,8 @@ export const READOUTS = [
     family: 'agents',
     name: 'Crew',
     tells: 'Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits.',
-    world: ['agents.waiting', 'agents.blocked', 'agents.total'],
-    worldNote: 'Counts by status only. Names and words stay on the HUD.',
+    world: ['agents.waiting', 'agents.blocked', 'agents.total', 'crew'],
+    worldNote: 'Counts by status, and each agent by a tag with its job, status, lead and the kind of tool call it has in flight. Names and words stay on the HUD.',
   },
   // ---------------------------------------------------------------- you
   {

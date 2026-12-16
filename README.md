@@ -2,11 +2,11 @@
 
 **Every IDE deserves a Habitat.** VibeHabitat surrounds your coding session with a living world: a garden growing toward harvest, a factory shipping while you work, a rover crossing Mars, or the California coast at golden hour. While you write code, run tests and supervise coding agents, your habitat keeps pace with you, its instruments show what is actually happening in your project, and it calls you back the moment an agent needs you.
 
-![VibeHabitat in VS Code: the Harvest Garden, the Widget Factory and a rover on Mars, then the California coast, where the car pulls into the Bixby Bridge overlook when Claude asks to run a command](docs/images/hero.gif)
+![VibeHabitat in VS Code: the California Coast video tour. The car pulls into the Bixby Bridge overlook when Claude asks to run a command, and drives on once it is approved](docs/images/hero.gif)
 
 **[vibehabitat.net](https://vibehabitat.net)** · **[Download v0.1](https://github.com/davidsparrow/vibehabitat/releases/latest)** · [Report a bug](https://github.com/davidsparrow/vibehabitat/issues)
 
-*Above, in VS Code: the Harvest Garden, the Widget Factory, the Mars rover, and the experimental California Coast video tour, a [separate download](https://github.com/davidsparrow/vibehabitat/releases/tag/v0.1.0). v0.1 itself ships two worlds, seven drawn journeys and the Map Drive.*
+*Above, in VS Code: the experimental California Coast video tour, a [separate download](https://github.com/davidsparrow/vibehabitat/releases/tag/v0.1.0). v0.1 itself ships two worlds, seven drawn journeys and the Map Drive.*
 
 This repository builds the V0/V1 product from the [PRD](vibehabitat-PRD):
 
@@ -16,11 +16,9 @@ This repository builds the V0/V1 product from the [PRD](vibehabitat-PRD):
 
 All three share one procedural Three.js renderer and one activity/journey engine.
 
-| Dashboard Mode | Tour Mode (Tokyo Rain) |
+| Dashboard Mode | Work Mode |
 | --- | --- |
-| ![Dashboard Mode on the California coast, stopped while Claude has a question](docs/images/dashboard.jpg) | ![Tour Mode in Tokyo at night in the rain](docs/images/tokyo-tour.jpg) |
-| **Tour Mode (Swiss Alps)** | **Work Mode** |
-| ![Tour Mode in the Swiss Alps](docs/images/alps-tour.jpg) | ![Work Mode: explorer, problems, agents, terminal and journey panels](docs/images/work.jpg) |
+| ![Dashboard Mode on the California Coast video tour, stopped at the Bixby Bridge overlook while Claude needs approval](docs/images/dashboard.jpg) | ![Work Mode: explorer, problems, agents, terminal and journey panels](docs/images/work.jpg) |
 
 ## Journeys: how they work and how to make one
 

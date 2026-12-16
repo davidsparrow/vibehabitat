@@ -186,6 +186,11 @@ class VibeHabitatHost implements CommandHost {
       this.server?.broadcast(msg);
       this.statusBar.invalidate();
     });
+    this.session.onWorldData((packId, data) => {
+      const msg: HostMessage = { type: 'worldData', packId, data };
+      this.panel.post(msg);
+      this.server?.broadcast(msg);
+    });
 
     this.ide.start();
     void this.git.start().then(() => this.prs.start());
@@ -363,7 +368,7 @@ class VibeHabitatHost implements CommandHost {
       if (opening) this.panelMode = this.lastTourMode();
       prefs = { ...saved, mode: this.panelMode };
     }
-    return { type: 'hello', host: this.hostInfo(display), catalog: this.session.catalog(), ...(prefs ? { prefs } : {}) };
+    return { type: 'hello', host: this.hostInfo(display), catalog: this.session.catalog(), ...(prefs ? { prefs } : {}), worldData: this.session.worldData() };
   }
 
   private lastTourMode(): DisplayMode {
@@ -519,6 +524,7 @@ class VibeHabitatHost implements CommandHost {
       catalog: () => this.session.catalog(),
       snapshot: () => this.session.latestSnapshot,
       prefs: () => this.context.globalState.get<Partial<ClientPrefs>>(PREFS_KEY.companion),
+      worldData: () => this.session.worldData(),
       onCommand: (cmd) => this.onDisplayCommand(cmd, 'companion'),
       onAgentEvents: (events) => events.forEach((e) => this.ingest(e)),
       radio: () => this.radio,

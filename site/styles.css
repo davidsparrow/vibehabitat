@@ -381,6 +381,10 @@ kbd {
   gap: 22px;
 }
 
+.gallery.gallery-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .gallery figure {
   margin: 0;
 }
@@ -534,7 +538,8 @@ kbd {
     grid-template-columns: 1fr;
   }
 
-  .gallery {
+  .gallery,
+  .gallery.gallery-2 {
     grid-template-columns: 1fr;
   }
 

@@ -1,9 +1,16 @@
 // The Harvest Garden: a world that is not a tour. Six beds inside a wall fill with plants as the
-// journey goes on, bed by bed, seed to fruit. Gardeners come out while agents work, one per
-// agent, and water (tool calls) where they kneel. A shower passes over the beds while tests run.
-// Pests sit on a plant while problems are open and fly off when they clear. Nothing grows while
-// the car is stopped; the lamp by the gate blinks amber when someone waits for you, red when
-// blocked. Arrival is the harvest: the baskets fill and the cart rolls out of the gate.
+// journey goes on, bed by bed, seed to fruit. Each agent is a gardener, kept by its tag: it comes
+// in at the gate, works the growing bed, and leaves by the gate when the agent goes. A crew
+// agent is a smaller helper in its lead's colours, its hat band the colour of its job, working
+// beside its lead. Each tool call shows as what the gardener does: digs for an edit, looks at a
+// leaf for a read, shades its eyes for a search, waters for a command, takes a messenger bird for
+// a web call, waves in help for a crew agent, holds a seed packet while it plans. It nods when it
+// talks, raises a hand when it waits for you, slumps when its turn failed, and rests on the bench
+// when it is done. A shower passes over the beds while tests run. Pests sit on a plant while
+// problems are open and fly off when they clear. Nothing grows and nobody moves while the car is
+// stopped; the lamp by the gate blinks amber when someone waits for you, red when blocked.
+// Arrival is the harvest: the baskets fill and the cart rolls out of the gate, and a jar of it
+// joins the shelf on the wall. The garden keeps its jars from one session to the next.
 // No words anywhere: the display's HUD says what is going on.
 //
 // A world pack page: it runs in a sandboxed frame inside a VibeHabitat display and hears the
@@ -51,7 +58,23 @@
   var sway = 0;            // wind, from the car's speed
   var v = 0;
   var time = 0;
-  var gardeners = [];      // { x, targetX, bed, kneel }
+  var anim = 0;            // runs only while the car moves: gestures are drawn from it, so they hold still when it stops
+  var MAX_GARDENERS = 7;
+  var MAX_JARS = 24;
+  var BENCH_X = 52;
+  var BENCH_SEAT_Y = BED_Y + BED_H - 5;   // knee height above the lawn the gardeners stand on
+  var SHIRTS = ['#3d6ea5', '#a5533d', '#5d8a4a', '#8a5aa5'];
+  var BANDS = { copilot: '#7a5c36', nav: '#5b8fd6', eng: '#e08a3c', qa: '#9b6bd6', comms: '#3cb5a5', ops: '#8a8f98', crew: '#c9a227' };
+  // What a gardener does for each kind of tool call.
+  var ACTS = { edit: 'dig', read: 'inspect', search: 'look', run: 'water', web: 'perch', delegate: 'wave', plan: 'plan', other: 'kneel' };
+  var ACT_MIN = 1.4;        // seconds a call shows for, however quick it was
+
+  var gardeners = [];      // one per agent: { tag, parent, role, status, x, targetX, kneel, act, actUntil, busy, talkAt, leaving, shirt }
+  var shirtsGiven = 0;
+  var birds = [];          // messengers for web calls: { tag, t }
+  var puffs = [];          // soil thrown up by digging
+  var jars = [];           // one per harvest, kept between sessions: { theme }
+  var lastHarvestKey = null;
   var drops = [];          // watering drops
   var rain = 0;            // 0..1 shower strength (verifying)
   var cloudX = -400;
@@ -73,7 +96,14 @@
   for (var i = 0; i < 3; i++) butterflies.push({ x: 300 + i * 400, y: 300 + i * 40, t: i * 2 });
 
   var vt = VibeHabitatWorld.connect({
-    onInit: function (init) { manifest = init.manifest; prefs = init.prefs; mode = init.mode; },
+    onInit: function (init) {
+      manifest = init.manifest;
+      prefs = init.prefs;
+      mode = init.mode;
+      var kept = init.store && typeof init.store === 'object' ? init.store : {};
+      jars = Array.isArray(kept.jars) ? kept.jars.slice(-MAX_JARS) : [];
+      lastHarvestKey = typeof kept.lastKey === 'string' ? kept.lastKey : null;
+    },
     onState: function (st) {
       state = st;
       theme = THEMES[st.variantId] || THEMES.vegetables;
@@ -85,7 +115,14 @@
         pests = [];
       }
     },
-    onSnapshot: function (snap) { snapshot = snap; },
+    onSnapshot: function (snap) { snapshot = snap; reconcile(snap); },
+    onEvent: function (e) {
+      var g = e.type === 'join' && e.agent ? ensure(e.agent) : find(e.tag);
+      if (!g) return;
+      if (e.type === 'tool') startAct(g, e.tool, true);
+      else if (e.type === 'talk') g.talkAt = anim;
+      else if (e.type === 'status' && e.agent) g.status = e.agent.status;
+    },
     onPrefs: function (p) { prefs = p; resize(); },
     onMode: function (m) { mode = m; if (m === 'work') pause(); else resume(); },
     onStart: function () { running = true; resize(); resume(); },
@@ -128,11 +165,82 @@
 
   function bedX(i) { return BED_X0 + i * (BED_W + BED_GAP); }
 
+  function find(tag) {
+    for (var i = 0; i < gardeners.length; i++) if (gardeners[i].tag === tag) return gardeners[i];
+    return null;
+  }
+
+  // The crew as the display tells it, or, from a display too old to tell it, one gardener per agent at work.
+  function crewOf(snap) {
+    if (snap.crew) return snap.crew;
+    var list = [];
+    for (var i = 0; i < Math.min(3, snap.activity.agentsWorking); i++) list.push({ tag: 'w' + i, role: 'copilot', status: 'working' });
+    return list;
+  }
+
+  // The agent's gardener, made at the gate if it has none and there is room for one more.
+  function ensure(a) {
+    var g = find(a.tag);
+    if (!g) {
+      if (gardeners.filter(function (x) { return !x.leaving; }).length >= MAX_GARDENERS) return null;
+      var lead = a.parent ? find(a.parent) : null;
+      g = { tag: a.tag, x: GATE_X - 40, targetX: GATE_X - 40, kneel: 0, act: null, actUntil: 0, busy: false, talkAt: -9, leaving: false, shirt: lead ? lead.shirt : SHIRTS[shirtsGiven++ % SHIRTS.length] };
+      gardeners.push(g);
+    }
+    g.leaving = false;
+    g.parent = a.parent;
+    g.role = a.role;
+    g.status = a.status;
+    return g;
+  }
+
+  // One gardener per agent: newcomers come in at the gate, those gone walk out of it.
+  function reconcile(snap) {
+    var present = {};
+    crewOf(snap).forEach(function (a) {
+      present[a.tag] = true;
+      var g = ensure(a);
+      if (!g) return;
+      // A call in flight that no beat announced (the world started mid-call) still shows.
+      g.busy = !!a.tool;
+      if (a.tool && !g.act) startAct(g, a.tool, false);
+    });
+    gardeners.forEach(function (g) { if (!present[g.tag]) g.leaving = true; });
+  }
+
+  function startAct(g, tool, fresh) {
+    g.act = ACTS[tool] || 'kneel';
+    g.actUntil = time + ACT_MIN;
+    if (fresh && tool === 'web' && !birds.some(function (b) { return b.tag === g.tag; })) birds.push({ tag: g.tag, t: 0 });
+  }
+
+  // Where each gardener goes: a lead to its bed, its crew beside it, the finished to the bench, the gone to the gate.
+  function place(activeBed) {
+    var leads = 0;
+    var resting = 0;
+    var crewAt = {};
+    gardeners.forEach(function (g) {
+      if (g.leaving) { g.targetX = GATE_X - 20; return; }
+      if ((g.status === 'done' || g.status === 'idle') && !g.act) { g.targetX = BENCH_X + 34 * resting++; return; }
+      var lead = g.parent ? find(g.parent) : null;
+      if (lead && !lead.leaving) {
+        var k = (crewAt[lead.tag] = (crewAt[lead.tag] || 0) + 1);
+        g.bed = lead.bed === undefined ? activeBed : lead.bed;
+        g.targetX = bedX(g.bed) + BED_W / 2 + (k % 2 ? 1 : -1) * (40 + 34 * Math.ceil(k / 2));
+        return;
+      }
+      g.bed = Math.max(0, activeBed - leads);
+      g.targetX = bedX(g.bed) + BED_W / 2 + (leads % 2 ? 30 : -30);
+      leads++;
+    });
+  }
+
   function tick(dt) {
     var st = state;
     var snap = snapshot;
     time += dt;
     var stopped = snap ? snap.motion.stopped : st ? ['scenic-stop', 'pull-over', 'arrived', 'parked'].indexOf(st.behavior) >= 0 : true;
+    if (!stopped) anim += dt;
     var want = stopped || !st ? 0 : Math.max(0.2, st.targetSpeed);
     v += Math.max(-2 * dt, Math.min(0.8 * dt, want - v));
     if (v < 0.01 && want === 0) v = 0;
@@ -141,30 +249,36 @@
     var a = snap ? snap.activity : null;
     var problems = !!a && (a.warning || a.errorIntensity > 0.3);
     var verifying = !!a && a.state === 'VERIFYING';
-    var workers = a ? Math.min(3, (a.agentsWorking > 0 ? a.agentsWorking : 0) + (a.agentActivity > 0.15 ? 1 : 0)) : 0;
 
     // Growth follows the journey, and only while the car moves.
     if (st && !stopped) growth = Math.max(growth, Math.min(BEDS * PLANTS_PER_BED, st.progress * BEDS * PLANTS_PER_BED));
 
-    // Gardeners: one per agent at work, each at the bed that is growing now.
-    while (gardeners.length < workers) gardeners.push({ x: GATE_X - 60, targetX: 0, bed: 0, kneel: 0 });
-    while (gardeners.length > workers) gardeners.pop();
+    // Gardeners: each walks to its place, then does what its agent is doing. All hold still while the car is stopped.
     var activeBed = Math.min(BEDS - 1, Math.floor(growth / PLANTS_PER_BED));
-    gardeners.forEach(function (g, i) {
-      g.bed = Math.max(0, activeBed - i);
-      g.targetX = bedX(g.bed) + BED_W / 2 + (i % 2 ? 40 : -40);
+    place(activeBed);
+    gardeners.forEach(function (g) {
+      if (g.act && !g.busy && time > g.actUntil) g.act = null;
+      if (stopped) return;
       var dx = g.targetX - g.x;
-      if (Math.abs(dx) > 2 && !stopped) { g.x += Math.sign(dx) * Math.min(Math.abs(dx), 140 * dt); g.kneel = Math.max(0, g.kneel - 2 * dt); }
-      else g.kneel = Math.min(1, g.kneel + (stopped ? -1 : 1.5) * dt);
+      var kneels = g.act && g.act !== 'look' && g.act !== 'wave' && g.act !== 'plan' && g.act !== 'perch';
+      // A stroll, but a gardener with the whole garden to cross hurries, so a short visit still arrives.
+      var pace = g.leaving ? 110 : Math.max(140, Math.min(340, Math.abs(dx) * 0.8));
+      if (Math.abs(dx) > 2) { g.x += Math.sign(dx) * Math.min(Math.abs(dx), pace * dt); g.kneel = Math.max(0, g.kneel - 2 * dt); }
+      else g.kneel += ((kneels || (g.status === 'working' && !g.act) ? 1 : 0) - g.kneel) * Math.min(1, 3 * dt);
+      // Water for a command, soil for an edit.
+      if (g.act === 'water' && g.kneel > 0.5 && Math.random() < 12 * dt) drops.push({ x: g.x + 30, y: BED_Y + BED_H - 40, vx: 30 + Math.random() * 40, vy: -40, life: 0.8 });
+      if (g.act === 'dig' && g.kneel > 0.5 && Math.random() < 8 * dt) puffs.push({ x: g.x + 28, y: BED_Y + BED_H - 6, vx: (Math.random() - 0.3) * 60, vy: -80 - Math.random() * 60, life: 0.6 });
     });
+    gardeners = gardeners.filter(function (g) { return !(g.leaving && Math.abs(g.x - g.targetX) <= 2); });
 
-    // Watering: tool calls, from the kneeling gardeners.
-    if (a && a.toolCalls > 0 && gardeners.length && !stopped && Math.random() < Math.min(0.6, a.toolCalls / 30 + 0.1)) {
-      var g0 = gardeners[Math.floor(Math.random() * gardeners.length)];
-      if (g0.kneel > 0.5) drops.push({ x: g0.x + 26, y: BED_Y - 30, vx: 30 + Math.random() * 40, vy: -40, life: 0.8 });
+    if (!stopped) {
+      drops.forEach(function (d) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 420 * dt; d.life -= dt; });
+      puffs.forEach(function (d) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 380 * dt; d.life -= dt; });
+      birds.forEach(function (b) { b.t += dt; if (b.t > 1.2 && b.t < 2.2 && find(b.tag) && find(b.tag).act === 'perch') b.t = Math.min(b.t, 1.9); });
     }
-    drops.forEach(function (d) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 420 * dt; d.life -= dt; });
-    drops = drops.filter(function (d) { return d.life > 0 && d.y < BED_Y + 40; });
+    drops = drops.filter(function (d) { return d.life > 0 && d.y < BED_Y + BED_H; });
+    puffs = puffs.filter(function (d) { return d.life > 0; });
+    birds = birds.filter(function (b) { return b.t < 3.4 && find(b.tag); });
 
     // A shower while tests run.
     rain += ((verifying ? 1 : 0) - rain) * Math.min(1, dt * 1.2);
@@ -181,7 +295,15 @@
     pests = pests.filter(function (p) { return p.fly < 1; });
 
     // Harvest on arrival; back to seedlings on a refuel.
-    if (st && st.behavior === 'arrived') harvest = Math.min(1, harvest + 0.2 * dt);
+    if (st && st.behavior === 'arrived') {
+      harvest = Math.min(1, harvest + 0.2 * dt);
+      // A full cart puts up one jar for the shelf, once for each journey.
+      if (harvest >= 1 && worldKey && lastHarvestKey !== worldKey) {
+        lastHarvestKey = worldKey;
+        jars = jars.concat([{ theme: st.variantId }]).slice(-MAX_JARS);
+        vt.save({ jars: jars, lastKey: lastHarvestKey });
+      }
+    }
     else if (st && st.progress < 0.05) { harvest = Math.max(0, harvest - 0.5 * dt); if (harvest === 0 && growth > st.progress * BEDS * PLANTS_PER_BED + 1) growth = st.progress * BEDS * PLANTS_PER_BED; }
 
     butterflies.forEach(function (b) { b.t += dt * (0.6 + v * 0.6); b.x += Math.sin(b.t) * 40 * dt + v * 10 * dt; b.y += Math.cos(b.t * 1.7) * 30 * dt; if (b.x > W + 40) b.x = -40; });
@@ -231,6 +353,26 @@
     ctx.fillStyle = night ? '#24392a' : '#648845';
     for (var lx = -W; lx < W * 2; lx += 120) ctx.fillRect(lx, 700, 60, 8);
 
+    // The shelf of jars on the wall, one per harvest, newest by the lamp (clear of its post).
+    jars.forEach(function (j, k) {
+      var jx = LAMP_X - 44 - k * 24;
+      var t = THEMES[j.theme] || THEMES.vegetables;
+      ctx.fillStyle = night ? '#3b2d25' : '#7a5c36';
+      ctx.fillRect(jx - 4, 296, 24, 4);
+      ctx.fillStyle = t.fruit;
+      ctx.fillRect(jx, 278, 16, 18);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fillRect(jx + 3, 281, 3, 11);
+      ctx.fillStyle = night ? '#6b5a3a' : '#c9a227';
+      ctx.fillRect(jx - 1, 274, 18, 5);
+    });
+
+    // The bench by the wall, where finished gardeners rest.
+    ctx.fillStyle = night ? '#4a3a2a' : '#8a6a45';
+    ctx.fillRect(BENCH_X - 30, BENCH_SEAT_Y, 126, 6);
+    ctx.fillRect(BENCH_X - 24, BENCH_SEAT_Y + 6, 6, BED_Y + BED_H + 10 - BENCH_SEAT_Y - 6);
+    ctx.fillRect(BENCH_X + 84, BENCH_SEAT_Y + 6, 6, BED_Y + BED_H + 10 - BENCH_SEAT_Y - 6);
+
     // Lamp by the gate, kept inside what the frame shows and below the HUD's top bar: the post
     // shortens if the lamp has to come down.
     var cssPx = cw / Math.max(1, window.innerWidth);
@@ -276,12 +418,15 @@
       ctx.fillRect(px + 3 - Math.sin(time * 30 + p.wing) * 2, py - 3, 4, 2);
     });
 
-    // Gardeners.
-    gardeners.forEach(function (gd, i) { gardener(gd.x, BED_Y + BED_H + 10, gd.kneel, i); });
+    // Gardeners, the crew in front of their leads.
+    gardeners.filter(function (g) { return !g.parent; }).concat(gardeners.filter(function (g) { return g.parent; })).forEach(function (gd, i) { gardener(gd, BED_Y + BED_H + 10, i); });
+    birds.forEach(bird);
 
-    // Water drops.
+    // Water drops and soil.
     ctx.fillStyle = 'rgba(120, 190, 255, 0.9)';
     drops.forEach(function (d) { ctx.fillRect(d.x, d.y, 3, 5); });
+    ctx.fillStyle = theme.soil;
+    puffs.forEach(function (d) { ctx.fillRect(d.x, d.y, 4, 4); });
 
     // Harvest: baskets by the gate and the cart.
     for (var k = 0; k < 4; k++) basket(GATE_X - 240 + k * 50, 690, Math.max(0, Math.min(1, harvest * 4 - k)));
@@ -353,27 +498,97 @@
     }
   }
 
-  function gardener(x, y, kneel, i) {
-    var bob = Math.sin(time * 5 + i) * 3 * kneel;
-    var top = y - 70 + kneel * 24 + bob;
-    ctx.fillStyle = ['#3d6ea5', '#a5533d', '#5d8a4a'][i % 3];
-    ctx.fillRect(x - 12, top, 24, 36);
+  // A gardener at its place, in the pose for what its agent is doing; a crew agent is smaller.
+  function gardener(g, y, i) {
+    var resting = (g.status === 'done' || g.status === 'idle') && !g.act && !g.leaving && Math.abs(g.x - g.targetX) <= 2;
+    var waiting = g.status === 'waiting' && !g.leaving;
+    var failed = g.status === 'error' && !g.leaving;
+    var kneel = resting ? 0 : g.kneel;
+    var nod = anim - g.talkAt < 0.5 ? Math.abs(Math.sin((anim - g.talkAt) * 12)) * 3 : 0;
+    var bob = g.act === 'dig' ? Math.sin(anim * 5 + i) * 3 * kneel : 0;
+    ctx.save();
+    // Seated, the hips rest on the bench: 34 above the feet in the gardener's own frame.
+    ctx.translate(g.x, resting ? BENCH_SEAT_Y + 34 : y);
+    if (g.parent) ctx.scale(0.8, 0.8);
+    var top = -70 + kneel * 24 + bob + (failed ? 6 : 0);
+    ctx.fillStyle = g.shirt;
+    ctx.fillRect(-12, top, 24, 36);
     ctx.fillStyle = '#2f3139';
-    ctx.fillRect(x - 12, top + 36, 10, kneel > 0.5 ? 10 : 30);
-    ctx.fillRect(x + 2, top + 36, 10, 30);
+    if (resting) {
+      // Sitting on the bench, legs forward and down to the lawn.
+      ctx.fillRect(-12, top + 36, 30, 8);
+      ctx.fillRect(14, top + 36, 8, y - BENCH_SEAT_Y);
+    } else {
+      ctx.fillRect(-12, top + 36, 10, kneel > 0.5 ? 10 : 30);
+      ctx.fillRect(2, top + 36, 10, 30);
+    }
+    var head = top - 10 + nod + (failed ? 4 : 0);
     ctx.fillStyle = '#e8c9a6';
     ctx.beginPath();
-    ctx.arc(x, top - 10, 11, 0, Math.PI * 2);
+    ctx.arc(0, head, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#d9c27a';
-    ctx.fillRect(x - 15, top - 22, 30, 6);
-    ctx.fillRect(x - 9, top - 30, 18, 9);
+    ctx.fillRect(-15, head - 12, 30, 6);
+    ctx.fillRect(-9, head - 20, 18, 9);
+    ctx.fillStyle = BANDS[g.role] || BANDS.crew;
+    ctx.fillRect(-9, head - 13, 18, 3);
+    // The arm: what the gardener is doing.
+    var hand = waiting ? [10, -44] : failed || resting ? [12, 30] : arm(g, kneel, i);
     ctx.strokeStyle = '#e8c9a6';
     ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x + 10, top + 8);
-    ctx.lineTo(x + 24 + kneel * 6, top + 22 + kneel * 10);
+    ctx.moveTo(10, top + 8);
+    ctx.lineTo(hand[0], top + hand[1]);
     ctx.stroke();
+    tool(g, hand[0], top + hand[1]);
+    ctx.restore();
+  }
+
+  // Where the hand goes for each act, from the shoulder's frame.
+  function arm(g, kneel, i) {
+    switch (g.act) {
+      case 'dig': return [26, 26 + kneel * 10 + Math.sin(anim * 12 + i) * 8];
+      case 'inspect': return [32, 12];
+      case 'look': return [4, -14];
+      case 'perch': return [34, 2];
+      case 'wave': return [18 + Math.sin(anim * 8) * 8, -34];
+      case 'plan': return [20, 14];
+      case 'water': return [28, 20];
+      default: return [24 + kneel * 6, 22 + kneel * 10];
+    }
+  }
+
+  // What the hand holds.
+  function tool(g, hx, hy) {
+    if (g.act === 'dig') { ctx.fillStyle = '#9aa0a8'; ctx.fillRect(hx - 2, hy, 4, 12); }
+    else if (g.act === 'water') {
+      ctx.fillStyle = '#7f8c99';
+      ctx.fillRect(hx - 6, hy - 4, 16, 14);
+      ctx.fillRect(hx + 10, hy - 2, 10, 3);
+    } else if (g.act === 'plan') { ctx.fillStyle = theme.bloom; ctx.fillRect(hx - 5, hy - 8, 10, 14); }
+  }
+
+  // A messenger bird for a web call: flies in to the gardener's hand, waits there, then flies off.
+  function bird(b) {
+    var g = find(b.tag);
+    if (!g) return;
+    var s = g.parent ? 0.8 : 1;
+    var hx = g.x + 34 * s;
+    var hy = BED_Y + BED_H + 10 + (-70 + g.kneel * 24 + 2) * s - 6;
+    var x, y;
+    if (b.t < 1.2) { var k = b.t / 1.2; x = hx - 260 * (1 - k); y = hy - 220 * (1 - k) * (1 - k); }
+    else if (b.t < 2.2) { x = hx; y = hy; }
+    else { var o = (b.t - 2.2) / 1.2; x = hx + 300 * o; y = hy - 260 * o; }
+    var flap = b.t < 1.2 || b.t >= 2.2 ? Math.sin(anim * 30) * 5 : 0;
+    ctx.fillStyle = '#3a3f4a';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 8, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x - 10, y - 4 - flap, 8, 3);
+    ctx.fillRect(x + 2, y - 4 - flap, 8, 3);
+    ctx.fillStyle = '#e0a03c';
+    ctx.fillRect(x + 7, y - 1, 4, 2);
   }
 
   function basket(x, y, fill) {

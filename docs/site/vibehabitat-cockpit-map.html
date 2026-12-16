@@ -1582,8 +1582,8 @@ table.rosetta tbody tr:last-child th,table.rosetta tbody tr:last-child td{border
           <tbody>
           <tr><th scope="row">Stopped for you<a class="chip" href="#ro-attention.stop">attention.stop</a></th><td>Pulls over at a scenic stop or onto the shoulder.</td><td>Dissolves to the stop scene, and back to the drive when you answer.</td><td>The belt halts; the wall lamp blinks amber while someone waits for you, red when blocked.</td><td>Nothing grows; the lamp by the gate blinks amber while someone waits for you, red when blocked.</td></tr>
           <tr><th scope="row">Pace<a class="chip" href="#ro-motion.pace">motion.pace</a></th><td>The speed of the drive, and the engine and road sound.</td><td>Two speeds only: cruise or stopped.</td><td>The belt runs at the journey’s speed.</td><td>The plants sway and grow only while it moves.</td></tr>
-          <tr><th scope="row">Agents at work<a class="chip" href="#ro-agents.working">agents.working</a></th><td class="no">—</td><td class="no">—</td><td>The assembly arms work.</td><td>Gardeners come out, one per agent, and tend the bed that is growing.</td></tr>
-          <tr><th scope="row">Tool calls<a class="chip" href="#ro-agents.tools">agents.tools</a></th><td class="no">—</td><td class="no">—</td><td>Sparks fly at the arms.</td><td>The kneeling gardeners water.</td></tr>
+          <tr><th scope="row">Agents at work<a class="chip" href="#ro-agents.working">agents.working</a></th><td class="no">—</td><td class="no">—</td><td>The assembly arms work.</td><td>A gardener for each agent, kept by its tag: in at the gate, tending the bed that is growing, out by the gate when the agent goes. A crew agent works beside its lead.</td></tr>
+          <tr><th scope="row">Tool calls<a class="chip" href="#ro-agents.tools">agents.tools</a></th><td class="no">—</td><td class="no">—</td><td>Sparks fly at the arms.</td><td>Each call shows as what its gardener does: digs for an edit, looks at a leaf for a read, shades its eyes for a search, waters for a command, takes a messenger bird for a web call.</td></tr>
           <tr><th scope="row">Issues<a class="chip" href="#ro-code.issues">code.issues</a></th><td class="no">—</td><td class="no">—</td><td>A bad part drops into the reject chute.</td><td>Pests sit on the plants, and fly off when the problems clear.</td></tr>
           <tr><th scope="row">Runs<a class="chip" href="#ro-code.runs">code.runs</a></th><td>A checkpoint: a tunnel, rock gallery or long straight is staged ahead.</td><td class="no">—</td><td>The scanner sweeps the line.</td><td>A shower passes over the beds.</td></tr>
           <tr><th scope="row">Progress<a class="chip" href="#ro-journey.progress">journey.progress</a></th><td>The road goes by; the arrival scene at 100%.</td><td>The arrival clip.</td><td>The truck fills, and pulls out on arrival.</td><td>The beds fill bed by bed, seed to fruit; the harvest fills the baskets and rolls the cart out.</td></tr>
@@ -1639,7 +1639,7 @@ table.rosetta tbody tr:last-child th,table.rosetta tbody tr:last-child td{border
           <div class="entry-name"><span class="n">3</span><h4>Beds</h4></div>
           <div class="ids"><a class="chip" href="#ro-journey.progress" title="Progress">journey.progress</a><a class="chip" href="#ro-agents.working" title="Agents at work">agents.working</a><a class="chip" href="#ro-agents.tools" title="Tool calls">agents.tools</a><a class="chip" href="#ro-code.issues" title="Issues">code.issues</a></div>
           <dl class="facts">
-            <div><dt>Fed by</dt><dd>The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, and water where they kneel as tool calls come in. Pests sit on the plants while problems are open.</dd></div>
+            <div><dt>Fed by</dt><dd>The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, crew beside their lead, and each one’s pose shows the kind of tool call it is making: digging for an edit, watering for a command. Finished gardeners rest on the bench. Pests sit on the plants while problems are open.</dd></div>
             <div><dt>Click or key</dt><dd class="quiet">Nothing to press.</dd></div>
           </dl>
         </div>
@@ -1823,7 +1823,7 @@ table.rosetta tbody tr:last-child th,table.rosetta tbody tr:last-child td{border
           <p>How many agents are at work now: your agent and the sub-agents it starts, until each reports back.</p>
           <dl class="facts pair">
             <div><dt>On the pictures</dt><dd><a href="#dash-10">Dashboard 10</a>, <a href="#garden-3">Harvest Garden 3</a></dd></div>
-            <div><dt>A world hears</dt><dd><code>activity.agentsWorking</code> <code>activity.agentActivity</code> <code>agents.working</code></dd></div>
+            <div><dt>A world hears</dt><dd><code>activity.agentsWorking</code> <code>activity.agentActivity</code> <code>agents.working</code> <code>crew</code></dd></div>
           </dl>
         </div>
         <a class="crop" href="#dash-10" aria-label="Agents at work: Dashboard 10"><img class="pic" src="images/controls/dash-clean.jpg" alt="" width="2560" height="1520" style="width:336.84%;left:-7.72%;top:-220.00%" loading="lazy" decoding="async"><span class="spot" style="left:34.99%;top:27.68%;width:30.01%;height:53.7%"></span></a>
@@ -1834,7 +1834,7 @@ table.rosetta tbody tr:last-child th,table.rosetta tbody tr:last-child td{border
           <p>Tool calls and commands started in the last minute.</p>
           <dl class="facts pair">
             <div><dt>On the pictures</dt><dd><a href="#dash-11">Dashboard 11</a>, <a href="#garden-3">Harvest Garden 3</a></dd></div>
-            <div><dt>A world hears</dt><dd><code>activity.toolCalls</code></dd></div>
+            <div><dt>A world hears</dt><dd><code>activity.toolCalls</code> <code>beats</code></dd></div>
           </dl>
         </div>
         <a class="crop" href="#dash-11" aria-label="Tool calls: Dashboard 11"><img class="pic" src="images/controls/dash-clean.jpg" alt="" width="2560" height="1520" style="width:336.84%;left:-41.10%;top:-220.00%" loading="lazy" decoding="async"><span class="spot" style="left:34.99%;top:27.68%;width:30.01%;height:53.7%"></span></a>
@@ -1869,7 +1869,7 @@ table.rosetta tbody tr:last-child th,table.rosetta tbody tr:last-child td{border
           <p>Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits.</p>
           <dl class="facts pair">
             <div><dt>On the pictures</dt><dd><a href="#radio-fm-1">Radio FM 1</a>, <a href="#radio-cb-1">Radio CB 1</a>, <a href="#radio-cb-2">Radio CB 2</a>, <a href="#work-4">Work mode 4</a></dd></div>
-            <div><dt>A world hears</dt><dd><code>agents.waiting</code> <code>agents.blocked</code> <code>agents.total</code><span class="set">Counts by status only. Names and words stay on the HUD.</span></dd></div>
+            <div><dt>A world hears</dt><dd><code>agents.waiting</code> <code>agents.blocked</code> <code>agents.total</code> <code>crew</code><span class="set">Counts by status, and each agent by a tag with its job, status, lead and the kind of tool call it has in flight. Names and words stay on the HUD.</span></dd></div>
           </dl>
         </div>
         <a class="crop" href="#radio-fm-1" aria-label="Crew: Radio FM 1"><img class="pic" src="images/controls/radio-fm-clean.jpg" alt="" width="1928" height="1120" style="width:253.68%;left:-41.57%;top:-4.14%" loading="lazy" decoding="async"><span class="spot" style="left:41.29%;top:44.11%;width:17.43%;height:11.79%"></span></a>

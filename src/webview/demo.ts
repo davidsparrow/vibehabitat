@@ -1,4 +1,4 @@
-import { fileRef, type DevEventBody, type PullRequestRef } from '../core/events';
+import { fileRef, type DevEventBody, type PullRequestRef, type ToolKind } from '../core/events';
 import type { FootageManifest } from '../core/footage';
 import type { ClientCommand, HostMessage } from '../core/protocol';
 import type { JourneyPack } from '../core/packs';
@@ -12,6 +12,16 @@ import { safeStorage } from './transport';
  * coding session so anyone can try VibeHabitat without an IDE (and so the UI can
  * be tested end to end). Nothing here touches real source code.
  */
+
+/** The tools Claude uses in turn in the demo, with their kinds: an edit, a command, a read, a search, a web fetch. */
+const DEMO_TOOLS: ReadonlyArray<[string, ToolKind]> = [
+  ['Edit', 'edit'],
+  ['Bash', 'run'],
+  ['Read', 'read'],
+  ['Grep', 'search'],
+  ['Edit', 'edit'],
+  ['WebFetch', 'web'],
+];
 
 class LocalStore implements KeyValueStore {
   private readonly fallback = new MemoryStore();
@@ -90,6 +100,8 @@ export class DemoHost {
   private context = 0.2;
   private replies = 0;
   private procId = 0;
+  /** The QA crew agent is at work in the agent phase: it has its own tool calls. */
+  private qaAtWork = false;
 
   constructor(
     private readonly speed = 1,
@@ -114,6 +126,7 @@ export class DemoHost {
     });
     this.session.onSnapshot((snapshot) => this.listener?.({ type: 'snapshot', snapshot }));
     this.session.onCatalog((catalog) => this.listener?.({ type: 'catalog', catalog }));
+    this.session.onWorldData((packId, data) => this.listener?.({ type: 'worldData', packId, data }));
     window.setInterval(() => this.session.tick(), 250);
     this.ev({ type: 'window.focus', focused: true });
     this.ev({ type: 'git', branch: 'feature/onboarding', repo: 'atlas', changes: 0, staged: 0, ahead: 0, behind: 0 });
@@ -159,6 +172,7 @@ export class DemoHost {
           ...(this.footage ? { footage: this.footage } : {}),
         },
         catalog: this.session.catalog(),
+        worldData: this.session.worldData(),
       });
       this.session.tick();
       return;
@@ -251,6 +265,15 @@ export class DemoHost {
     this.ev({ type: 'git', branch: 'feature/onboarding', repo: 'atlas', changes: this.changes, staged: this.staged, ahead: 1, behind: 0, files });
   }
 
+  /** A tool call by kind, start to end, for worlds that animate each one. */
+  private toolCall(agentId: string, tool: ToolKind, seconds: number, after?: () => void): void {
+    this.ev({ type: 'agent.tool', agentId, tool, phase: 'start' });
+    this.later(this.scaled(seconds), () => {
+      this.ev({ type: 'agent.tool', agentId, tool, phase: 'end' });
+      after?.();
+    });
+  }
+
   /** Runs one scripted action; also used by the interactive demo controls. */
   trigger(action: DemoAction): void {
     switch (action) {
@@ -267,7 +290,10 @@ export class DemoHost {
         // Each reply reads the conversation so far from the hour-long cache and writes its new turn to it.
         const tokens = Math.round(this.context * 1_000_000);
         const cache = { id: `msg_demo_${++this.replies}`, at: this.now(), read: tokens - 18_000, write: 17_998, fresh: 2, ttl: 3600 };
-        this.ev({ type: 'agent', agentId: 'claude:demo', name: 'Claude', role: 'copilot', status: 'tool', detail: ['Using Edit', 'Using Bash', 'Using Read', 'Using Grep'][this.fileIndex % 4], context: this.context, cache });
+        const [name, kind] = DEMO_TOOLS[this.replies % DEMO_TOOLS.length];
+        this.ev({ type: 'agent', agentId: 'claude:demo', name: 'Claude', role: 'copilot', status: 'tool', detail: `Using ${name}`, context: this.context, cache });
+        // Each call starts and ends, and Claude says something after it: a world animates each one.
+        this.toolCall('claude:demo', kind, 1.4, () => this.ev({ type: 'agent.pulse', agentId: 'claude:demo' }));
         this.ev({ type: 'fs.external', file: fileRef(f, 'TypeScript') });
         this.changes = Math.min(12, this.changes + 1);
         this.gitStatus();
@@ -361,9 +387,20 @@ export class DemoHost {
       enter: () => {
         this.ev({ type: 'agent', agentId: 'claude:demo', name: 'Claude', role: 'copilot', status: 'working', detail: 'Working on your request' });
         this.ev({ type: 'agent', agentId: 'claude:demo:qa', name: 'QA', role: 'qa', status: 'working', detail: 'Writing tests', parentId: 'claude:demo' });
-        this.later(this.scaled(24), () => this.ev({ type: 'agent.remove', agentId: 'claude:demo:qa' }));
+        this.qaAtWork = true;
+        this.later(this.scaled(24), () => {
+          this.qaAtWork = false;
+          this.ev({ type: 'agent.remove', agentId: 'claude:demo:qa' });
+        });
       },
-      every: { seconds: 2.6, run: () => this.trigger('agent') },
+      every: {
+        seconds: 2.6,
+        run: (i) => {
+          this.trigger('agent');
+          // The QA agent writes a test, then runs it.
+          if (this.qaAtWork) this.toolCall('claude:demo:qa', i % 2 ? 'run' : 'edit', 1.8);
+        },
+      },
     },
     { name: 'tests', seconds: 28, enter: () => this.trigger('tests-pass') },
     {

@@ -405,7 +405,7 @@ export const STATES = [
     items: [
       BELL,
       { sel: '.hud-toggle', ids: ['control.hud'], name: 'Fold the HUD', fed: 'Folded: over a pack world, it starts that way.', click: 'Brings the dashboard back up, or folds it away again.' },
-      { world: [140, 500, 1340, 160], ids: ['journey.progress', 'agents.working', 'agents.tools', 'code.issues'], name: 'Beds', fed: 'The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, and water where they kneel as tool calls come in. Pests sit on the plants while problems are open.', click: NONE },
+      { world: [140, 500, 1340, 160], ids: ['journey.progress', 'agents.working', 'agents.tools', 'code.issues'], name: 'Beds', fed: 'The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, crew beside their lead, and each one’s pose shows the kind of tool call it is making: digging for an edit, watering for a command. Finished gardeners rest on the bench. Pests sit on the plants while problems are open.', click: NONE },
       { world: [1250, 630, 290, 100], ids: ['journey.progress'], name: 'Baskets and cart', fed: 'The harvest: on arrival the baskets fill and the cart rolls out of the gate.', click: NONE },
       // Left of the gate, its home. In a narrower, taller or much wider frame the lamp steps in from the cropped edge
       // and below the HUD's top bar (garden.js); the pictures' frame shows it at home.

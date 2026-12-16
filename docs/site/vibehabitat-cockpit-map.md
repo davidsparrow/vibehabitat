@@ -235,7 +235,7 @@ A pack world on the stage, an agent at work. Over a pack world the dashboard fol
 | --- | --- | --- | --- | --- |
 | 1 | **Alerts bell** | `attention.alerts` | The loudest colour lit. By default *red* when something stopped the car, *orange* when something needs you, *blue* for files not yet committed; open PRs and branches only once you pick them a colour in Settings › Alerts. Dark when there is nothing. | Opens the dashboard on the Alerts tab. |
 | 2 | **Fold the HUD** | `control.hud` | Folded: over a pack world, it starts that way. | Brings the dashboard back up, or folds it away again. |
-| 3 | **Beds** | `journey.progress` `agents.working` `agents.tools` `code.issues` | The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, and water where they kneel as tool calls come in. Pests sit on the plants while problems are open. | Nothing to press. |
+| 3 | **Beds** | `journey.progress` `agents.working` `agents.tools` `code.issues` | The beds fill with the journey, bed by bed, seed to fruit. Gardeners come out while agents work, one per agent, crew beside their lead, and each one’s pose shows the kind of tool call it is making: digging for an edit, watering for a command. Finished gardeners rest on the bench. Pests sit on the plants while problems are open. | Nothing to press. |
 | 4 | **Baskets and cart** | `journey.progress` | The harvest: on arrival the baskets fill and the cart rolls out of the gate. | Nothing to press. |
 | 5 | **Lamp by the gate** | `attention.stop` | Blinks amber while someone waits for you, red when blocked. | Nothing to press. |
 
@@ -276,8 +276,8 @@ Read across a row to see one readout in each habitat. A dash means that habitat 
 | --- | --- | --- | --- | --- |
 | **Stopped for you** `attention.stop` | Pulls over at a scenic stop or onto the shoulder. | Dissolves to the stop scene, and back to the drive when you answer. | The belt halts; the wall lamp blinks amber while someone waits for you, red when blocked. | Nothing grows; the lamp by the gate blinks amber while someone waits for you, red when blocked. |
 | **Pace** `motion.pace` | The speed of the drive, and the engine and road sound. | Two speeds only: cruise or stopped. | The belt runs at the journey’s speed. | The plants sway and grow only while it moves. |
-| **Agents at work** `agents.working` | — | — | The assembly arms work. | Gardeners come out, one per agent, and tend the bed that is growing. |
-| **Tool calls** `agents.tools` | — | — | Sparks fly at the arms. | The kneeling gardeners water. |
+| **Agents at work** `agents.working` | — | — | The assembly arms work. | A gardener for each agent, kept by its tag: in at the gate, tending the bed that is growing, out by the gate when the agent goes. A crew agent works beside its lead. |
+| **Tool calls** `agents.tools` | — | — | Sparks fly at the arms. | Each call shows as what its gardener does: digs for an edit, looks at a leaf for a read, shades its eyes for a search, waters for a command, takes a messenger bird for a web call. |
 | **Issues** `code.issues` | — | — | A bad part drops into the reject chute. | Pests sit on the plants, and fly off when the problems clear. |
 | **Runs** `code.runs` | A checkpoint: a tunnel, rock gallery or long straight is staged ahead. | — | The scanner sweeps the line. | A shower passes over the beds. |
 | **Progress** `journey.progress` | The road goes by; the arrival scene at 100%. | The arrival clip. | The truck fills, and pulls out on arrival. | The beds fill bed by bed, seed to fruit; the harvest fills the baskets and rolls the cart out. |
@@ -313,11 +313,11 @@ Your coding agents and how hard they work.
 
 | ID | Readout | What it tells | On the pictures | A world hears |
 | --- | --- | --- | --- | --- |
-| `agents.working` | **Agents at work** | How many agents are at work now: your agent and the sub-agents it starts, until each reports back. | Dashboard 10, Harvest Garden 3 | `activity.agentsWorking` `activity.agentActivity` `agents.working` |
-| `agents.tools` | **Tool calls** | Tool calls and commands started in the last minute. | Dashboard 11, Harvest Garden 3 | `activity.toolCalls` |
+| `agents.working` | **Agents at work** | How many agents are at work now: your agent and the sub-agents it starts, until each reports back. | Dashboard 10, Harvest Garden 3 | `activity.agentsWorking` `activity.agentActivity` `agents.working` `crew` |
+| `agents.tools` | **Tool calls** | Tool calls and commands started in the last minute. | Dashboard 11, Harvest Garden 3 | `activity.toolCalls` `beats` |
 | `agents.context` | **Context left** | How much of the agent's context window is left, and a refuel sweep while it compacts. *Settings › Display: show or hide it, on each screen.* | Dashboard 13 | `activity.context` `activity.compacting` |
 | `agents.cache` | **Prompt cache** | The share of Claude's input read from its prompt cache, and the minutes until the cache goes cold. *Settings › Display: the two thresholds (50%, 15 min), on each screen.* | Dashboard 18 | Nothing: it stays on the HUD. |
-| `agents.crew` | **Crew** | Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits. | Radio FM 1, Radio CB 1, Radio CB 2, Work mode 4 | `agents.waiting` `agents.blocked` `agents.total` Counts by status only. Names and words stay on the HUD. |
+| `agents.crew` | **Crew** | Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits. | Radio FM 1, Radio CB 1, Radio CB 2, Work mode 4 | `agents.waiting` `agents.blocked` `agents.total` `crew` Counts by status, and each agent by a tag with its job, status, lead and the kind of tool call it has in flight. Names and words stay on the HUD. |
 
 ### You
 

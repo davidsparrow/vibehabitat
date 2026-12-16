@@ -250,7 +250,10 @@ describe('CompanionServer', () => {
     );
     expect(r.status).toBe(202);
     expect(agentEvents).toHaveLength(1);
-    expect(agentEvents[0]).toEqual([{ type: 'agent', agentId: 'claude:abcdef12', name: 'Claude', role: 'copilot', status: 'tool', detail: 'Using Bash' }]);
+    expect(agentEvents[0]).toEqual([
+      { type: 'agent', agentId: 'claude:abcdef12', name: 'Claude', role: 'copilot', status: 'tool', detail: 'Using Bash' },
+      { type: 'agent.tool', agentId: 'claude:abcdef12', tool: 'run', phase: 'start' },
+    ]);
     const json = JSON.stringify(agentEvents);
     for (const leak of [SECRET, 'api.example.com', 'secret.jsonl', 'secret-project']) expect(json).not.toContain(leak);
   });

@@ -1,4 +1,4 @@
-import type { AgentAsk, AgentStatus, CacheReading, DevEventBody } from './events';
+import { TOOL_KINDS, type AgentAsk, type AgentStatus, type CacheReading, type DevEventBody, type ToolKind } from './events';
 
 /**
  * Maps coding-agent hook payloads onto provider-neutral agent events
@@ -98,6 +98,44 @@ function sanitizeCache(raw: unknown): CacheReading | undefined {
   return out;
 }
 
+/** Claude Code's and Codex's own tools, by kind. */
+const KNOWN_TOOLS = new Map<string, ToolKind>([
+  ...['Edit', 'MultiEdit', 'Write', 'NotebookEdit', 'apply_patch'].map((t) => [t, 'edit'] as const),
+  ...['Read', 'NotebookRead', 'view_image'].map((t) => [t, 'read'] as const),
+  ...['Grep', 'Glob', 'LS', 'ToolSearch', 'LSP'].map((t) => [t, 'search'] as const),
+  ...['Bash', 'BashOutput', 'KillShell', 'KillBash', 'PowerShell', 'Monitor', 'shell', 'exec_command', 'write_stdin'].map((t) => [t, 'run'] as const),
+  ...['WebFetch', 'WebSearch', 'web_search'].map((t) => [t, 'web'] as const),
+  ...['Task', 'Agent'].map((t) => [t, 'delegate'] as const),
+  ...['TodoWrite', 'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet', 'EnterPlanMode', 'update_plan'].map((t) => [t, 'plan'] as const),
+]);
+
+/**
+ * The kind of a tool call from the tool's name alone: Claude Code's and Codex's tools by name, an MCP
+ * tool (`mcp__github__search_code`) or another integration's by the verb in its name, else `other`.
+ */
+export function toolKind(name: string | undefined): ToolKind {
+  if (!name) return 'other';
+  const known = KNOWN_TOOLS.get(name);
+  if (known) return known;
+  if ((TOOL_KINDS as readonly string[]).includes(name)) return name as ToolKind;
+  // The words of the name (an MCP tool's own part): `search_code`, `runQuery`, `get-page`.
+  const words = (/^mcp__/.test(name) ? name.split('__').slice(2).join('_') : name)
+    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+    .toLowerCase()
+    .split(/[^a-z]+/);
+  for (const [kind, verbs] of TOOL_VERBS) if (words.some((w) => verbs.has(w))) return kind;
+  return 'other';
+}
+
+/** The verbs that give away a tool's kind, checked in this order: `run_query` runs, `search_code` searches. */
+const TOOL_VERBS: ReadonlyArray<[ToolKind, ReadonlySet<string>]> = [
+  ['web', new Set(['web', 'fetch', 'http', 'https', 'url', 'browse', 'browser', 'navigate'])],
+  ['run', new Set(['bash', 'shell', 'exec', 'execute', 'run', 'command', 'terminal', 'kill', 'spawn'])],
+  ['edit', new Set(['edit', 'write', 'patch', 'replace', 'create', 'update', 'delete', 'insert', 'rename', 'move', 'add', 'remove', 'push', 'commit'])],
+  ['search', new Set(['grep', 'glob', 'search', 'find', 'query', 'list', 'ls', 'lookup'])],
+  ['read', new Set(['read', 'view', 'get', 'cat', 'open', 'show', 'describe', 'inspect', 'load'])],
+];
+
 function prettyTool(tool: string): string {
   if (/^mcp__/.test(tool)) return tool.split('__').slice(1).join(' ');
   return tool;
@@ -169,12 +207,13 @@ export class AgentHookMapper {
         else this.pending.delete(agentId);
         const asking = ASKING_TOOLS.get(tool);
         if (asking) return [{ ...base, status: 'waiting', ask: asking.ask, detail: asking.detail }];
+        const started = this.toolEvent(agentId, subs, payload, 'start');
         if (SUBAGENT_TOOLS.has(tool)) {
           const sub: SubAgent = { id: `${agentId}:sub:${payload.tool_use_id?.slice(-12) ?? ++this.counter}`, toolUseId: payload.tool_use_id, type: payload.subagent_type };
           this.subagents.set(agentId, [...subs, sub]);
-          return [{ ...base, status: 'tool', detail: 'Delegating to a crew agent' }, crewEvent(agentId, sub)];
+          return [{ ...base, status: 'tool', detail: 'Delegating to a crew agent' }, crewEvent(agentId, sub), ...started];
         }
-        return [{ ...base, status: 'tool', detail: tool ? `Using ${prettyTool(tool)}` : 'Using a tool' }];
+        return [{ ...base, status: 'tool', detail: tool ? `Using ${prettyTool(tool)}` : 'Using a tool' }, ...started];
       }
       case 'PermissionRequest': {
         // The approval ask itself, as it is raised: the same state the permission_prompt
@@ -198,7 +237,7 @@ export class AgentHookMapper {
             events.push({ type: 'agent.remove', agentId: sub.id });
           }
         }
-        return events;
+        return ASKING_TOOLS.has(tool) ? events : [...events, ...this.toolEvent(agentId, subs, payload, 'end')];
       }
       case 'SubagentStart': {
         // Without Claude Code's id for the agent there is nothing to pair or retire by.
@@ -286,6 +325,16 @@ export class AgentHookMapper {
     }
   }
 
+  /**
+   * A tool call starting or ending, by kind, for whoever made it: the crew agent the hook names
+   * (`agent_id`, from inside a crew agent), else the co-pilot. Nothing without a tool name.
+   */
+  private toolEvent(agentId: string, subs: SubAgent[], payload: AgentHookPayload, phase: 'start' | 'end'): DevEventBody[] {
+    if (!payload.tool_name) return [];
+    const crew = payload.agent_id ? subs.find((x) => x.agentId === payload.agent_id) : undefined;
+    return [{ type: 'agent.tool', agentId: crew?.id ?? agentId, tool: toolKind(payload.tool_name), phase }];
+  }
+
   /** Waiting for permission to use a tool, named when known. */
   private approval(base: { type: 'agent'; agentId: string; name: string; role: 'copilot' }, tool: string | undefined): DevEventBody {
     const named = tool ? prettyTool(tool) : undefined;
@@ -335,6 +384,13 @@ export function parseNeutralAgentEvent(raw: unknown): DevEventBody | undefined {
   if (r.type === 'agent.remove') {
     const agentId = str(r.agentId, 120);
     return agentId ? { type: 'agent.remove', agentId } : undefined;
+  }
+  if (r.type === 'agent.tool') {
+    // `tool` may be a kind or a tool's name; only its kind goes on.
+    const agentId = str(r.agentId, 120);
+    const tool = str(r.tool, 60);
+    if (!agentId || !tool || (r.phase !== 'start' && r.phase !== 'end')) return undefined;
+    return { type: 'agent.tool', agentId, tool: toolKind(tool), phase: r.phase };
   }
   if (r.type !== 'agent') return undefined;
   const agentId = str(r.agentId, 120);

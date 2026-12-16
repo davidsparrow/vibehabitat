@@ -15,6 +15,9 @@ export interface PackWorldContext {
   /** Where this display loads the pack's files from. */
   base: string | undefined;
   onFault(reason: FaultReason, detail?: string): void;
+  /** What the pack's world saved last time. */
+  data?: unknown;
+  onSave?(data: unknown): void;
 }
 
 /** Builds the world a display asked for. The procedural drive needs WebGL and may throw. */
