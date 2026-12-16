@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DevEventBody } from '../src/core/events';
-import { AgentHookMapper, parseNeutralAgentEvent, sanitizeHookPayload } from '../src/core/hooks';
+import { AgentHookMapper, parseNeutralAgentEvent, sanitizeHookPayload, toolKind } from '../src/core/hooks';
 import { makeSession } from './helpers';
 
 const SESSION = 'f00dcafe-1234-5678';
@@ -25,7 +25,8 @@ describe('AgentHookMapper', () => {
     expect(claude()?.status).toBe('working');
 
     const pre = hook({ hook_event_name: 'PreToolUse', tool_name: 'Task', tool_use_id: 'toolu_01ABCDEFGH', tool_input: { subagent_type: 'test-runner', prompt: 'run all tests' } });
-    expect(pre.map((e) => e.type)).toEqual(['agent', 'agent']);
+    expect(pre.map((e) => e.type)).toEqual(['agent', 'agent', 'agent.tool']);
+    expect(pre[2]).toEqual({ type: 'agent.tool', agentId: 'claude:f00dcafe', tool: 'delegate', phase: 'start' });
     expect(claude()?.status).toBe('tool');
     const crew = agents().find((a) => a.parentId === 'claude:f00dcafe');
     expect(crew).toMatchObject({ name: 'QA', role: 'qa', status: 'working', detail: 'test-runner' });
@@ -105,7 +106,10 @@ describe('AgentHookMapper', () => {
   it('names the tool a permission prompt is for', () => {
     const mapper = new AgentHookMapper();
     const map = (payload: Record<string, unknown>) => mapper.map(sanitizeHookPayload({ session_id: SESSION, ...payload }));
-    expect(map({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf hunter2' } })).toMatchObject([{ status: 'tool', detail: 'Using Bash' }]);
+    expect(map({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf hunter2' } })).toMatchObject([
+      { status: 'tool', detail: 'Using Bash' },
+      { type: 'agent.tool', tool: 'run', phase: 'start' },
+    ]);
     expect(map({ hook_event_name: 'Notification', notification_type: 'permission_prompt' })).toEqual([
       { type: 'agent', agentId: 'claude:f00dcafe', name: 'Claude', role: 'copilot', status: 'waiting', ask: 'approval', tool: 'Bash', detail: 'Needs your approval to use Bash' },
     ]);
@@ -226,7 +230,10 @@ describe('AgentHookMapper', () => {
     // SubagentStop with the id retires exactly that one; its PostToolUse then has nothing left to do.
     expect(hook({ hook_event_name: 'SubagentStop', agent_id: 'agent-aaa', agent_type: 'Explore', last_assistant_message: 'hunter2' })).toEqual([{ type: 'agent.remove', agentId: spawned.agentId }]);
     expect(crew()).toHaveLength(0);
-    expect(hook({ hook_event_name: 'PostToolUse', tool_name: 'Task', tool_use_id: 'toolu_a' })).toEqual([{ type: 'agent', agentId: 'claude:f00dcafe', name: 'Claude', role: 'copilot', status: 'working', detail: 'Working' }]);
+    expect(hook({ hook_event_name: 'PostToolUse', tool_name: 'Task', tool_use_id: 'toolu_a' })).toEqual([
+      { type: 'agent', agentId: 'claude:f00dcafe', name: 'Claude', role: 'copilot', status: 'working', detail: 'Working' },
+      { type: 'agent.tool', agentId: 'claude:f00dcafe', tool: 'delegate', phase: 'end' },
+    ]);
 
     // A Task call without a type gets its type from SubagentStart.
     const [, untyped] = hook({ hook_event_name: 'PreToolUse', tool_name: 'Task', tool_use_id: 'toolu_b' }) as Array<Extract<DevEventBody, { type: 'agent' }>>;
@@ -343,7 +350,8 @@ describe('context readings', () => {
     expect(snap().activity.context).toBeNull();
 
     const pre = hook({ hook_event_name: 'PreToolUse', tool_name: 'Task', tool_use_id: 'toolu_1', tool_input: { subagent_type: 'Explore' }, context: 0.31 });
-    expect(pre).toMatchObject([{ role: 'copilot', context: 0.31 }, { parentId: 'claude:f00dcafe' }]);
+    expect(pre).toMatchObject([{ role: 'copilot', context: 0.31 }, { parentId: 'claude:f00dcafe' }, { type: 'agent.tool' }]);
+    expect(pre[2]).not.toHaveProperty('context');
     expect(pre[1]).not.toHaveProperty('context');
     hook({ hook_event_name: 'PostToolUse', tool_name: 'Task', tool_use_id: 'toolu_1', context: 0.42 });
     expect(snap().activity.context).toBeCloseTo(0.42);
@@ -482,5 +490,59 @@ describe('parseNeutralAgentEvent', () => {
     expect(parseNeutralAgentEvent({ type: 'agent', agentId: 'a', name: 'Aider', status: 'waiting', ask: 'approval', tool: 'shell' })).toMatchObject({ ask: 'approval', tool: 'shell' });
     expect(parseNeutralAgentEvent({ type: 'agent', agentId: 'a', name: 'Aider', status: 'waiting', ask: 'bribe' })).not.toHaveProperty('ask');
     expect(parseNeutralAgentEvent({ type: 'agent', agentId: 'a', name: 'Aider', status: 'working', ask: 'question' })).not.toHaveProperty('ask');
+  });
+});
+
+describe('tool calls by kind', () => {
+  it('knows Claude Code and Codex tools, and reads the verb in any other', () => {
+    const kinds = Object.fromEntries(
+      ['Edit', 'Write', 'Read', 'Grep', 'Glob', 'Bash', 'WebFetch', 'WebSearch', 'Task', 'TodoWrite', 'apply_patch', 'shell', 'mcp__github__search_code', 'mcp__github__create_issue', 'mcp__db__run_query', 'mcp__x__get_page', 'Frobnicate', ''].map((t) => [t, toolKind(t)]),
+    );
+    expect(kinds).toEqual({
+      Edit: 'edit',
+      Write: 'edit',
+      Read: 'read',
+      Grep: 'search',
+      Glob: 'search',
+      Bash: 'run',
+      WebFetch: 'web',
+      WebSearch: 'web',
+      Task: 'delegate',
+      TodoWrite: 'plan',
+      apply_patch: 'edit',
+      shell: 'run',
+      mcp__github__search_code: 'search',
+      mcp__github__create_issue: 'edit',
+      mcp__db__run_query: 'run',
+      mcp__x__get_page: 'read',
+      Frobnicate: 'other',
+      '': 'other',
+    });
+  });
+
+  it('starts and ends each call for whoever made it, and nothing for a question or a plan', () => {
+    const mapper = new AgentHookMapper();
+    const map = (payload: Record<string, unknown>) => mapper.map(sanitizeHookPayload({ session_id: SESSION, ...payload }));
+    const tools = (events: DevEventBody[]) => events.filter((e) => e.type === 'agent.tool');
+    expect(tools(map({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: '/secret.ts' } }))).toEqual([
+      { type: 'agent.tool', agentId: 'claude:f00dcafe', tool: 'edit', phase: 'start' },
+    ]);
+    expect(tools(map({ hook_event_name: 'PostToolUse', tool_name: 'Edit' }))).toEqual([{ type: 'agent.tool', agentId: 'claude:f00dcafe', tool: 'edit', phase: 'end' }]);
+    for (const tool_name of ['AskUserQuestion', 'ExitPlanMode']) {
+      expect(tools(map({ hook_event_name: 'PreToolUse', tool_name })), tool_name).toEqual([]);
+      expect(tools(map({ hook_event_name: 'PostToolUse', tool_name })), tool_name).toEqual([]);
+    }
+    // A crew agent's own call, when the hook says which crew agent made it, is that agent's.
+    const [, crew] = map({ hook_event_name: 'PreToolUse', tool_name: 'Task', tool_use_id: 'toolu_c', tool_input: { subagent_type: 'Explore' } }) as Array<Extract<DevEventBody, { type: 'agent' }>>;
+    map({ hook_event_name: 'SubagentStart', agent_id: 'agent-c', agent_type: 'Explore' });
+    expect(tools(map({ hook_event_name: 'PreToolUse', tool_name: 'Grep', agent_id: 'agent-c' }))).toEqual([{ type: 'agent.tool', agentId: crew.agentId, tool: 'search', phase: 'start' }]);
+    expect(tools(map({ hook_event_name: 'PreToolUse', tool_name: 'Grep', agent_id: 'agent-unknown' }))).toEqual([{ type: 'agent.tool', agentId: 'claude:f00dcafe', tool: 'search', phase: 'start' }]);
+  });
+
+  it('takes a tool call from any integration by kind or by name, and only its kind goes on', () => {
+    expect(parseNeutralAgentEvent({ type: 'agent.tool', agentId: 'aider:1', tool: 'web', phase: 'start' })).toEqual({ type: 'agent.tool', agentId: 'aider:1', tool: 'web', phase: 'start' });
+    expect(parseNeutralAgentEvent({ type: 'agent.tool', agentId: 'aider:1', tool: 'run_shell_command', phase: 'end' })).toEqual({ type: 'agent.tool', agentId: 'aider:1', tool: 'run', phase: 'end' });
+    expect(parseNeutralAgentEvent({ type: 'agent.tool', agentId: 'aider:1', tool: 'edit', phase: 'halfway' })).toBeUndefined();
+    expect(parseNeutralAgentEvent({ type: 'agent.tool', agentId: 'aider:1', phase: 'start' })).toBeUndefined();
   });
 });

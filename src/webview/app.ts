@@ -37,6 +37,8 @@ export class App implements AppContext {
   private worldImpl?: World;
   /** Pack worlds that failed on this display; they show the scenic drive until the next journey. */
   private readonly faultedPacks = new Set<string>();
+  /** What each world pack saved for itself, by pack id, as the host last said or a world here last saved. */
+  private readonly worldData = new Map<string, unknown>();
   /** The host's footage could not play on this display; road packs show the chosen stage until new footage comes. */
   private videoFaulted = false;
   /** Why pack worlds were given up, for the console and the end-to-end checks. */
@@ -171,6 +173,11 @@ export class App implements AppContext {
           ? {
               pack,
               base: this.host?.packBase?.[pack.id],
+              data: this.worldData.get(pack.id),
+              onSave: (data: unknown) => {
+                this.keepWorldData(pack.id, data);
+                this.send({ type: 'saveWorldData', packId: pack.id, data });
+              },
               onFault: (reason: string, detail?: string) => {
                 console.warn(`VibeHabitat: the ${pack.title} world was given up (${reason})`, detail ?? '');
                 this.worldFaults.push({ packId: pack.id, reason, detail, at: Date.now() });
@@ -214,6 +221,12 @@ export class App implements AppContext {
   }
 
   // ------------------------------------------------------------ AppContext
+
+  /** `null` is a world forgetting what it saved. */
+  private keepWorldData(packId: string, data: unknown): void {
+    if (data === null) this.worldData.delete(packId);
+    else this.worldData.set(packId, data);
+  }
 
   send(cmd: Parameters<Transport['send']>[0]): void {
     this.transport.send(cmd);
@@ -309,6 +322,10 @@ export class App implements AppContext {
         if (JSON.stringify(this.host?.footage) !== JSON.stringify(m.host.footage)) this.videoFaulted = false;
         this.host = m.host;
         this.catalog = m.catalog;
+        if (m.worldData) {
+          this.worldData.clear();
+          for (const [packId, data] of Object.entries(m.worldData)) this.keepWorldData(packId, data);
+        }
         if (m.host.footage && this.worldImpl instanceof VideoWorld) this.worldImpl.setFootage(m.host.footage);
         if (m.prefs) {
           this.prefs = mergePrefs({ ...this.prefs, ...m.prefs, audio: { ...this.prefs.audio, ...(m.prefs.audio ?? {}) } });
@@ -322,6 +339,10 @@ export class App implements AppContext {
       case 'catalog':
         this.catalog = m.catalog;
         this.onCatalog();
+        break;
+      case 'worldData':
+        // Another display's world saved: this display's copy of that world takes it at its next start.
+        this.keepWorldData(m.packId, m.data);
         break;
       case 'snapshot':
         this.onSnapshot(m.snapshot);

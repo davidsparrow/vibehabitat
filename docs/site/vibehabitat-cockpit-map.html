@@ -171,13 +171,13 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
         <div class="id"><code>agents.working</code></div>
         <div class="what"><b>Agents at work</b>How many agents are at work now: your agent and the sub-agents it starts, until each reports back.</div>
         <div class="places"><span class="lbl">On the pictures</span><a href="#dash-10">Dashboard 10</a>, <a href="#garden-3">Harvest Garden 3</a></div>
-        <div class="hears"><span class="lbl">A world hears</span><code>activity.agentsWorking</code> <code>activity.agentActivity</code> <code>agents.working</code></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.agentsWorking</code> <code>activity.agentActivity</code> <code>agents.working</code> <code>crew</code></div>
       </div>
       <div class="ro" id="ro-agents.tools">
         <div class="id"><code>agents.tools</code></div>
         <div class="what"><b>Tool calls</b>Tool calls and commands started in the last minute.</div>
         <div class="places"><span class="lbl">On the pictures</span><a href="#dash-11">Dashboard 11</a>, <a href="#garden-3">Harvest Garden 3</a></div>
-        <div class="hears"><span class="lbl">A world hears</span><code>activity.toolCalls</code></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>activity.toolCalls</code> <code>beats</code></div>
       </div>
       <div class="ro" id="ro-agents.context">
         <div class="id"><code>agents.context</code></div>
@@ -195,7 +195,7 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
         <div class="id"><code>agents.crew</code></div>
         <div class="what"><b>Crew</b>Each agent by role and name, what it is doing, and its status; a talk light when it speaks; an amber dot while one waits.</div>
         <div class="places"><span class="lbl">On the pictures</span><a href="#radio-fm-1">Radio FM 1</a>, <a href="#radio-cb-1">Radio CB 1</a>, <a href="#radio-cb-2">Radio CB 2</a>, <a href="#work-4">Work mode 4</a></div>
-        <div class="hears"><span class="lbl">A world hears</span><code>agents.waiting</code> <code>agents.blocked</code> <code>agents.total</code><span class="set">Counts by status only. Names and words stay on the HUD.</span></div>
+        <div class="hears"><span class="lbl">A world hears</span><code>agents.waiting</code> <code>agents.blocked</code> <code>agents.total</code> <code>crew</code><span class="set">Counts by status, and each agent by a tag with its job, status, lead and the kind of tool call it has in flight. Names and words stay on the HUD.</span></div>
       </div>
     </div>
     <div class="family">
@@ -397,8 +397,8 @@ table.rosetta tr:last-child th,table.rosetta tr:last-child td{border-bottom:0}
         <tbody>
         <tr><th scope="row">Stopped for you<a class="chip" href="#ro-attention.stop">attention.stop</a></th><td>Pulls over at a scenic stop or onto the shoulder.</td><td>Dissolves to the stop scene, and back to the drive when you answer.</td><td>The belt halts; the wall lamp blinks amber while someone waits for you, red when blocked.</td><td>Nothing grows; the lamp by the gate blinks amber while someone waits for you, red when blocked.</td></tr>
         <tr><th scope="row">Pace<a class="chip" href="#ro-motion.pace">motion.pace</a></th><td>The speed of the drive, and the engine and road sound.</td><td>Two speeds only: cruise or stopped.</td><td>The belt runs at the journey’s speed.</td><td>The plants sway and grow only while it moves.</td></tr>
-        <tr><th scope="row">Agents at work<a class="chip" href="#ro-agents.working">agents.working</a></th><td class="no">—</td><td class="no">—</td><td>The assembly arms work.</td><td>Gardeners come out, one per agent, and tend the bed that is growing.</td></tr>
-        <tr><th scope="row">Tool calls<a class="chip" href="#ro-agents.tools">agents.tools</a></th><td class="no">—</td><td class="no">—</td><td>Sparks fly at the arms.</td><td>The kneeling gardeners water.</td></tr>
+        <tr><th scope="row">Agents at work<a class="chip" href="#ro-agents.working">agents.working</a></th><td class="no">—</td><td class="no">—</td><td>The assembly arms work.</td><td>A gardener for each agent, kept by its tag: in at the gate, tending the bed that is growing, out by the gate when the agent goes. A crew agent works beside its lead.</td></tr>
+        <tr><th scope="row">Tool calls<a class="chip" href="#ro-agents.tools">agents.tools</a></th><td class="no">—</td><td class="no">—</td><td>Sparks fly at the arms.</td><td>Each call shows as what its gardener does: digs for an edit, looks at a leaf for a read, shades its eyes for a search, waters for a command, takes a messenger bird for a web call.</td></tr>
         <tr><th scope="row">Issues<a class="chip" href="#ro-code.issues">code.issues</a></th><td class="no">—</td><td class="no">—</td><td>A bad part drops into the reject chute.</td><td>Pests sit on the plants, and fly off when the problems clear.</td></tr>
         <tr><th scope="row">Runs<a class="chip" href="#ro-code.runs">code.runs</a></th><td>A checkpoint: a tunnel, rock gallery or long straight is staged ahead.</td><td class="no">—</td><td>The scanner sweeps the line.</td><td>A shower passes over the beds.</td></tr>
         <tr><th scope="row">Progress<a class="chip" href="#ro-journey.progress">journey.progress</a></th><td>The road goes by; the arrival scene at 100%.</td><td>The arrival clip.</td><td>The truck fills, and pulls out on arrival.</td><td>The beds fill bed by bed, seed to fruit; the harvest fills the baskets and rolls the cart out.</td></tr>

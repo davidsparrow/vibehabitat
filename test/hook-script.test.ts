@@ -82,7 +82,12 @@ describe('bin/vibehabitat-hook.js', () => {
     };
     const run = await runHook(home, { stdin: JSON.stringify(payload) });
     expect(run).toMatchObject({ code: 0, stdout: '', stderr: '' });
-    expect(received).toEqual([[{ type: 'agent', agentId: 'claude:01234567', name: 'Claude', role: 'copilot', status: 'tool', detail: 'Using Bash' }]]);
+    expect(received).toEqual([
+      [
+        { type: 'agent', agentId: 'claude:01234567', name: 'Claude', role: 'copilot', status: 'tool', detail: 'Using Bash' },
+        { type: 'agent.tool', agentId: 'claude:01234567', tool: 'run', phase: 'start' },
+      ],
+    ]);
     expect(JSON.stringify(received)).not.toContain(SECRET);
   });
 
