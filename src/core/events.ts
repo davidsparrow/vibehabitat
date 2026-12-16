@@ -21,6 +21,13 @@ export type AgentStatus = 'working' | 'tool' | 'waiting' | 'idle' | 'done' | 'er
 /** What a waiting agent is waiting for: an answer, a plan's approval, or permission to use a tool. */
 export type AgentAsk = 'question' | 'plan' | 'approval';
 
+/**
+ * What kind of thing a tool call does, never which tool or what it was given: enough for a world to
+ * animate it (a gardener digs for an edit, turns on the hose for a command), nothing about the project.
+ */
+export type ToolKind = 'edit' | 'read' | 'search' | 'run' | 'web' | 'delegate' | 'plan' | 'other';
+export const TOOL_KINDS: readonly ToolKind[] = ['edit', 'read', 'search', 'run', 'web', 'delegate', 'plan', 'other'];
+
 /** Aviation-style crew roles (PRD §15). */
 export type AgentRole = 'copilot' | 'nav' | 'eng' | 'qa' | 'comms' | 'ops' | 'crew';
 
@@ -147,6 +154,11 @@ export type DevEventBody =
    * tachometer and the agent's `lastOutputAt`; no status, no history. Never the text.
    */
   | { type: 'agent.pulse'; agentId: string }
+  /**
+   * A tool call started or finished, by its kind only. The `agent` event that comes with it keeps
+   * the cockpit's status; this one is for displays that animate each call. Counts nothing.
+   */
+  | { type: 'agent.tool'; agentId: string; tool: ToolKind; phase: 'start' | 'end' }
   /** The repository's open pull requests, or why there are none to show. */
   | { type: 'github.prs'; state: PullRequestFeedState; repo?: string; viewer?: string; items: PullRequestRef[] }
   | { type: 'fs.external'; file: FileRef }

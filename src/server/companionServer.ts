@@ -38,6 +38,8 @@ export interface CompanionServerOptions {
   catalog(): Catalog;
   snapshot(): TourSnapshot | undefined;
   prefs?(): Partial<ClientPrefs> | undefined;
+  /** What each world pack saved for itself, by pack id, for a display's hello. */
+  worldData?(): Record<string, unknown>;
   onCommand(cmd: ClientCommand): void | Promise<void>;
   onAgentEvents(events: DevEventBody[]): void;
   /** The radio behind `/radio/stream`, while it is on. */
@@ -366,7 +368,8 @@ export class CompanionServer {
 
   private hello(): HostMessage {
     const prefs = this.opts.prefs?.();
-    return { type: 'hello', host: this.opts.hostInfo(), catalog: this.opts.catalog(), ...(prefs ? { prefs } : {}) };
+    const worldData = this.opts.worldData?.();
+    return { type: 'hello', host: this.opts.hostInfo(), catalog: this.opts.catalog(), ...(prefs ? { prefs } : {}), ...(worldData ? { worldData } : {}) };
   }
 
   private async command(req: IncomingMessage, res: ServerResponse): Promise<void> {

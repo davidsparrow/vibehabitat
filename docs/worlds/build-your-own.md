@@ -47,9 +47,10 @@ Your `index.html` includes the helper and your code. Relative `<script src>`, `<
 ```js
 var canvas = document.getElementById('stage');
 var vt = VibeHabitatWorld.connect({
-  onInit:     function (init)  { /* init.manifest, init.prefs, init.mode */ },
+  onInit:     function (init)  { /* init.manifest, init.prefs, init.mode, init.store */ },
   onState:    function (state) { /* progress, behavior, targetSpeed, timeOfDay, weather, variantId, worldKey */ },
-  onSnapshot: function (snap)  { /* activity, motion, moments, alerts, agents, diagnostics, results */ },
+  onSnapshot: function (snap)  { /* activity, motion, moments, alerts, agents, crew, beats, diagnostics, results */ },
+  onEvent:    function (e)     { /* join, leave, status, tool, tool-end, talk: one agent, by e.tag */ },
   onPrefs:    function (prefs) { /* reducedMotion, lowGpu, fps, highContrast, ... */ },
   onMode:     function (mode)  { /* 'tour' | 'dashboard' | 'work' */ },
   onStart:    function () { /* begin drawing */ },
@@ -60,6 +61,8 @@ var vt = VibeHabitatWorld.connect({
 vt.sendStats({ fps: fps, pixelRatio: window.devicePixelRatio, speed: beltSpeedInMetresPerSecond });
 // a file from your pack folder:
 vt.asset('sprites.webp').then(function (blob) { /* createImageBitmap(blob) */ });
+// keep something for next time (init.store, or vt.store):
+vt.save({ jars: jars });
 ```
 
 ### What you hear
@@ -77,6 +80,8 @@ Four times a second the display sends the **render state** and the **snapshot**.
 | --- | --- |
 | `activity.state` | `IDLE`, `THINKING`, `ACTIVE`, `AGENT_ACTIVE`, `VERIFYING`, `WAITING_FOR_USER`, `WARNING`, `BLOCKED`, `COMPLETE`. |
 | `activity.agentsWorking`, `agentActivity`, `toolCalls` | How many agents work, how hard, how many tools they call: workers, arms, sparks. |
+| `crew` | Each agent, by its tag: its job, its status, the agent it works for and the kind of tool call it has in flight. One character each (see below). |
+| `beats` | The last few seconds of tool calls starting and ending, and agents talking, numbered. `onEvent` hears each once. |
 | `activity.warning`, `errorIntensity`, `diagnostics` | Problems open: a reject, a pest, smoke. Counts only, never text. |
 | `activity.context`, `compacting` | How full the agent's context window is; a refuel. |
 | `motion.stopped`, `stopReason` | The car is stopped and why: `waiting`, `blocked`, `your-turn`, `idle`, `refuel`. |
@@ -85,7 +90,35 @@ Four times a second the display sends the **render state** and the **snapshot**.
 | `results.test/build/lint` | `pass` or `fail`. |
 | `journey.productiveMs`, `travelMs` | Time worked and time travelled. |
 
-The snapshot never carries file names, diagnostics text, branch names, pull-request titles, the agent's words or any key. If you think you need them, you are building a dashboard, not a world; the HUD already is one.
+The snapshot never carries file names, diagnostics text, branch names, pull-request titles, the agent's words, an agent's name or id, a tool's name or what it was given, or any key. If you think you need them, you are building a dashboard, not a world; the HUD already is one.
+
+### One character per agent
+
+`crew` lists each agent the display knows about. Draw one character for each and keep it by its `tag`:
+
+| Field | Meaning |
+| --- | --- |
+| `tag` | `a1`, `a2`…: the same for this agent in every snapshot and event while it is around. It says nothing about the agent, and no other agent ever gets it. |
+| `parent` | The tag of the agent it works for. A crew agent (a sub-agent) has one; the agent you talk to (`role: 'copilot'`) has none. Put crew beside their lead. |
+| `role` | `copilot`, or a crew agent's job: `nav` (planning), `eng`, `qa` (tests and review), `comms` (search and docs), `ops`, `crew`. Dress them for it. |
+| `status` | `working`, `tool`, `waiting` (with `ask`: `question`, `plan`, `approval`), `idle`, `done`, `error`. |
+| `tool` | The kind of tool call it has in flight, if any. |
+| `since`, `talkedAt`, `compacting` | When its status began, when it last said something (never what), and whether it is compacting its context. |
+
+A tool call comes as a kind, never as the tool: `edit`, `read`, `search`, `run` (a command), `web`, `delegate` (starting a crew agent), `plan`, or `other`. Most calls are over in less than a snapshot, so watch the beats, not just `tool`: give each call a second or so on screen, however quick it was.
+
+`onEvent` turns the crew and beats into events, each heard once, in this order: agents that `join`; agents whose `status` changed (with `was`); each beat (`tool` and `tool-end` with `tool`, and `talk`); then agents that `leave`. Every event has the agent's `tag` and the agent as last heard of (`e.agent`); events come before `onSnapshot` for the same snapshot. `vt.crew` is the crew as of the last snapshot, by tag. In the Harvest Garden, an agent's gardener comes in at the gate on `join`, digs for an edit, waters for a command, takes a messenger bird for a web call, nods on `talk`, and walks out of the gate on `leave`.
+
+Keep the quiet rule: an agent can make several calls a second. Let gestures be small, and hold still while the car is stopped, beats or not.
+
+### Keep things between sessions
+
+`vt.save(data)` keeps plain JSON for your world's next start, on this display or any other, whichever project is open: a garden's harvests, a factory's shipped crates, the names you gave your creatures. The next time the world starts, it is in `init.store` (and `vt.store`). `vt.save(null)` forgets it.
+
+- At most 32 KB of JSON. `save` returns false, and keeps nothing, for more, or for something that isn't JSON.
+- Save when something worth keeping changes, not every frame. The display passes on at most one save every two seconds (the latest), and the last one when the world is swapped out.
+- It is your world's alone: no other pack can read it, and it never holds anything about the project, because your world never hears anything about the project.
+- Two displays running your world at once each save their own; the last save wins.
 
 ### Map your world to the readouts
 
@@ -101,6 +134,7 @@ Every readout has a stable ID that names the information, not the widget: `agent
 6. **Say ready quickly.** `connect` posts `ready` as soon as it runs. A page that takes more than eight seconds to get there is given up.
 7. **Stay in your folder.** Fetch nothing from the network unless you declared the origin in the manifest. Everything in the folder is yours by `asset()`.
 8. **Capture is optional** but nice: return your canvas from `onCapture` and the user's "Capture my workplace" shows your world.
+9. **Save little, and seldom.** Keep what makes the world yours from one session to the next, not its every frame.
 
 ## Try it
 

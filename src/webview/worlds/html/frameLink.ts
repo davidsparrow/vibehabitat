@@ -16,6 +16,8 @@ export interface LinkHooks {
   onStats?(stats: RendererStats): void;
   /** The world asked for a file from its pack; answer with `deliverAsset`. */
   onAsset?(id: number, path: string): void;
+  /** The world saved its data (already checked, at most one every SAVE_EVERY_MS): keep it for its next start. */
+  onSave?(data: unknown): void;
   /** The world is given up: it never said ready, speaks another protocol, or went silent. */
   onFault(reason: FaultReason, detail?: string): void;
   now?(): number;
@@ -30,6 +32,8 @@ export const SILENT_MS = 6000;
 /** In Work Mode a world may draw this many frames a second before the display stops it. */
 export const WORK_FPS_MAX = 8;
 export const WORK_FPS_PATIENCE_MS = 5000;
+/** A world that saves often (every frame, say) reaches the host at most this often, with its latest data. */
+export const SAVE_EVERY_MS = 2000;
 
 const COALESCED = new Set<HostToWorld['t']>(['state', 'snapshot', 'prefs', 'mode']);
 
@@ -46,6 +50,9 @@ export class FrameLink {
   private stoppedForWork = false;
   private nextCapture = 1;
   private readonly captures = new Map<number, { resolve: (b: ImageBitmap | null) => void; timer: ReturnType<typeof setTimeout> }>();
+  /** The latest save not yet passed on, and when the last one was. */
+  private pendingSave?: { data: unknown };
+  private lastSaveAt = -Infinity;
 
   constructor(
     private readonly port: LinkPort,
@@ -126,7 +133,20 @@ export class FrameLink {
       case 'error':
         this.fault('error', m.message);
         break;
+      case 'save':
+        this.pendingSave = { data: m.data };
+        if (this.now() - this.lastSaveAt >= SAVE_EVERY_MS) this.flushSave();
+        break;
     }
+  }
+
+  /** Passes the latest save on to the host. */
+  private flushSave(): void {
+    const save = this.pendingSave;
+    if (!save) return;
+    this.pendingSave = undefined;
+    this.lastSaveAt = this.now();
+    this.hooks.onSave?.(save.data);
   }
 
   deliverAsset(id: number, data: ArrayBuffer | undefined, type?: string): void {
@@ -160,6 +180,7 @@ export class FrameLink {
   tick(): void {
     if (this.state === 'dead') return;
     const now = this.now();
+    if (this.pendingSave && now - this.lastSaveAt >= SAVE_EVERY_MS) this.flushSave();
     if (this.state === 'loading') {
       if (now - this.openedAt > READY_TIMEOUT_MS) this.fault('no-ready');
       return;
@@ -176,6 +197,8 @@ export class FrameLink {
   }
 
   dispose(): void {
+    // A world swapped out keeps what it saved last.
+    if (this.state !== 'dead') this.flushSave();
     if (this.state !== 'dead') this.post({ vt: 'host', t: 'dispose' });
     this.state = 'dead';
     for (const c of this.captures.values()) {

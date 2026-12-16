@@ -19,6 +19,10 @@ export interface FrameWorldOptions {
   /** Where the pack's files are served for this display: `<base>world/index.html`. */
   base: string | undefined;
   onFault(reason: FaultReason, detail?: string): void;
+  /** What the world saved last time, handed to it at the start. */
+  data?: unknown;
+  /** The world saved something: keep it for its next start. */
+  onSave?(data: unknown): void;
 }
 
 const SAFE_PATH = /^(?!\/)(?!.*(^|\/)\.\.(\/|$))[\w./@%-]+$/;
@@ -48,6 +52,7 @@ export class FrameWorld implements World {
       { post: (msg, transfer) => (transfer ? this.frame.contentWindow?.postMessage(msg, '*', transfer) : this.frame.contentWindow?.postMessage(msg, '*')) },
       {
         onAsset: (id, path) => void this.serveAsset(id, path),
+        onSave: (data) => opts.onSave?.(data),
         onFault: (reason, detail) => {
           this.stopTimers();
           opts.onFault(reason, detail);
@@ -57,7 +62,15 @@ export class FrameWorld implements World {
     this.el.append(this.frame);
     window.addEventListener('message', this.onMessage);
     document.addEventListener('visibilitychange', this.onVisibility);
-    this.link.send({ vt: 'host', t: 'init', v: WORLD_PROTOCOL, manifest: opts.pack, prefs: toWorldPrefs(prefs), mode: prefs.mode });
+    this.link.send({
+      vt: 'host',
+      t: 'init',
+      v: WORLD_PROTOCOL,
+      manifest: opts.pack,
+      prefs: toWorldPrefs(prefs),
+      mode: prefs.mode,
+      ...(opts.data !== undefined ? { store: opts.data } : {}),
+    });
     this.timer = window.setInterval(() => this.link.tick(), 1000);
     void this.load();
   }

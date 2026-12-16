@@ -1,12 +1,12 @@
 import { ActivityEngine, DEFAULT_ACTIVITY_CONFIG, type ActivityConfig, type ActivityReading } from './activity';
 import { attentionOf, waitingFor } from './attention';
-import type { DevEvent, ProcessKind } from './events';
+import type { DevEvent, ProcessKind, ToolKind } from './events';
 import { JourneyEngine, SCOPES, scopeInfo, type JourneyRecord, type ScopeId } from './journey';
 import { momentsOf } from './moments';
 import { DEFAULT_MOTION_CONFIG, MotionController, type MotionConfig, type MotionReading } from './motion';
 import { findVariant, freshSeed, placesStops, planPath, refuelStop, rng, stopAt, variantForHour, type JourneyPack, type ScenicStop } from './packs';
 import { makeStamp, passportStats, updateLibrary, type LibraryEntry, type Stamp, type TravelMemory } from './passport';
-import type { Catalog, ClientCommand, Gear, JourneySnapshot, PullRequestSnapshot, TourSnapshot } from './protocol';
+import { isWorldData, type AgentBeat, type Catalog, type ClientCommand, type Gear, type JourneySnapshot, type PullRequestSnapshot, type TourSnapshot } from './protocol';
 import { cacheSnapshot, WorkspaceTracker, type HistoryItem } from './workspace';
 
 /**
@@ -37,6 +37,8 @@ export const KEYS = {
   stamps: 'vibehabitat.stamps',
   library: 'vibehabitat.library',
   memories: 'vibehabitat.memories',
+  /** What each world pack saved for itself, by pack id: one garden, whichever project you open. */
+  worldData: 'vibehabitat.worldData',
 } as const;
 
 export interface SessionOptions {
@@ -62,6 +64,11 @@ type PersistedJourney = JourneyRecord & { parkedBy?: 'user' | 'close' };
 const MAX_TICK_MS = 5_000;
 const SAVE_EVERY_MS = 10_000;
 const AGENT_EXPIRY_MS = 15 * 60_000;
+/** A beat rides in every snapshot for this long, so a display that misses a few snapshots still sees it. */
+const BEAT_WINDOW_MS = 4_000;
+const BEAT_MAX = 48;
+/** A tool call with no end in this long (a failed call reports none) is no longer shown in flight. */
+const TOOL_IN_FLIGHT_MAX_MS = 120_000;
 
 const KIND_LABEL: Record<ProcessKind, string> = {
   test: 'Tests',
@@ -109,7 +116,13 @@ export class VibeHabitatSession {
   private autoResume: boolean;
   private readonly listeners = new Set<(s: TourSnapshot) => void>();
   private readonly catalogListeners = new Set<(c: Catalog) => void>();
+  private readonly worldDataListeners = new Set<(packId: string, data: unknown) => void>();
   private latest?: TourSnapshot;
+  /** The agents' recent beats, oldest first, and the number the next one takes. */
+  private beats: AgentBeat[] = [];
+  private beatSeq = 0;
+  /** Each agent's tool calls in flight, oldest first. */
+  private readonly toolsInFlight = new Map<string, Array<{ tool: ToolKind; at: number }>>();
 
   constructor(private readonly opts: SessionOptions) {
     this.packs = new Map(opts.packs.map((p) => [p.id, p]));
@@ -133,6 +146,7 @@ export class VibeHabitatSession {
   ingest(event: DevEvent): void {
     this.tracker.ingest(event);
     this.activity.ingest(event);
+    this.noteBeat(event);
     const productive =
       event.type === 'editor.edit' || event.type === 'editor.save' || event.type === 'fs.external' || (event.type === 'agent' && (event.status === 'working' || event.status === 'tool'));
     if (productive && this.journey?.phase === 'parked' && this.parkedBy === 'close' && this.autoResume) {
@@ -143,6 +157,12 @@ export class VibeHabitatSession {
   onSnapshot(listener: (s: TourSnapshot) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** A world pack saved its data: hosts pass it to every display. */
+  onWorldData(listener: (packId: string, data: unknown) => void): () => void {
+    this.worldDataListeners.add(listener);
+    return () => this.worldDataListeners.delete(listener);
   }
 
   onCatalog(listener: (c: Catalog) => void): () => void {
@@ -329,9 +349,31 @@ export class VibeHabitatSession {
       case 'saveMemory':
         this.saveMemory(cmd.stampId, cmd.note);
         return true;
+      case 'saveWorldData':
+        this.saveWorldData(cmd.packId, cmd.data);
+        return true;
       default:
         return false;
     }
+  }
+
+  /** What each world pack has saved for itself, by pack id, for a display's hello. */
+  worldData(): Record<string, unknown> {
+    return this.opts.globalStore.get<Record<string, unknown>>(KEYS.worldData) ?? {};
+  }
+
+  /**
+   * Keeps a world pack's own data for its next start, in the cross-project store; `null` forgets it.
+   * Only a pack that has a world page may save, and only plain JSON up to WORLD_DATA_MAX_BYTES.
+   */
+  saveWorldData(packId: string, data: unknown): boolean {
+    if (!this.packs.get(packId)?.world || !isWorldData(data)) return false;
+    const all = this.worldData();
+    if (data === null) delete all[packId];
+    else all[packId] = data;
+    this.opts.globalStore.set(KEYS.worldData, all);
+    for (const l of this.worldDataListeners) l(packId, data);
+    return true;
   }
 
   /** The link to an open pull request, for a display that asks to open it by number. */
@@ -608,6 +650,49 @@ export class VibeHabitatSession {
     return `${h.verb} ${h.subject}`;
   }
 
+  /** Tool calls and talk become beats, for displays that animate each one; the tracker already has the rest. */
+  private noteBeat(e: DevEvent): void {
+    const beat = (kind: AgentBeat['kind'], agentId: string, tool?: ToolKind) => {
+      this.beats.push({ seq: ++this.beatSeq, at: e.at, agentId, kind, ...(tool ? { tool } : {}) });
+      if (this.beats.length > BEAT_MAX) this.beats.splice(0, this.beats.length - BEAT_MAX);
+    };
+    switch (e.type) {
+      case 'agent.tool': {
+        if (!this.tracker.agents.has(e.agentId)) return;
+        const calls = this.toolsInFlight.get(e.agentId) ?? [];
+        if (e.phase === 'start') {
+          calls.push({ tool: e.tool, at: e.at });
+          this.toolsInFlight.set(e.agentId, calls.slice(-8));
+        } else {
+          const i = calls.findIndex((c) => c.tool === e.tool);
+          if (i >= 0) calls.splice(i, 1);
+          if (calls.length) this.toolsInFlight.set(e.agentId, calls);
+          else this.toolsInFlight.delete(e.agentId);
+        }
+        beat(e.phase === 'start' ? 'tool' : 'tool-end', e.agentId, e.tool);
+        break;
+      }
+      case 'agent.pulse':
+        if (this.tracker.agents.has(e.agentId)) beat('talk', e.agentId);
+        break;
+      case 'agent':
+        // Waiting, finished or stopped: whatever it had in flight is over.
+        if (e.status !== 'tool' && e.status !== 'working') this.toolsInFlight.delete(e.agentId);
+        break;
+      case 'agent.remove':
+        this.toolsInFlight.delete(e.agentId);
+        break;
+      default:
+        break;
+    }
+  }
+
+  /** The kind of the latest call an agent has in flight, if it has one that is not stale. */
+  private toolInFlight(agentId: string, now: number): ToolKind | undefined {
+    const calls = this.toolsInFlight.get(agentId)?.filter((c) => now - c.at < TOOL_IN_FLIGHT_MAX_MS);
+    return calls?.length ? calls[calls.length - 1].tool : undefined;
+  }
+
   private buildSnapshot(now: number, a: ActivityReading, motion: MotionReading): TourSnapshot {
     const ws = this.tracker;
     const s = this.streaming;
@@ -690,6 +775,7 @@ export class VibeHabitatSession {
         yourTurnAgent: a.yourTurn?.agent,
       },
       moments: momentsOf(this.journey?.phase, a, motion, ws.diagnostics),
+      beats: (this.beats = this.beats.filter((b) => now - b.at <= BEAT_WINDOW_MS)).map((b) => ({ ...b })),
       attention,
       ide: {
         project: s ? undefined : this.opts.project,
@@ -730,6 +816,7 @@ export class VibeHabitatSession {
           context: ag.context,
           cache: ag.cache ? cacheSnapshot(ag.cache) : undefined,
           compacting: ag.compactingSince !== undefined ? true : undefined,
+          toolKind: this.toolInFlight(ag.id, now),
         })),
         pullRequests: { state: feed.state, items: pullRequests, fetchedAt: feed.fetchedAt },
         branches: ws.branches

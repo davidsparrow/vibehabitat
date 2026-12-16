@@ -1,10 +1,10 @@
 import type { ActivityState } from './activity';
 import type { AlertKind } from './attention';
-import type { AgentAsk } from './events';
+import type { AgentAsk, AgentRole, AgentStatus, ToolKind } from './events';
 import type { Moment } from './moments';
 import type { Behavior, JourneyPhase, StopReason } from './motion';
 import type { EnvParams, JourneyPack, SceneKind, TimeOfDay, Weather } from './packs';
-import type { ClientPrefs, DisplayMode, Gear, TourSnapshot } from './protocol';
+import { isWorldData, type ClientPrefs, type DisplayMode, type Gear, type TourSnapshot } from './protocol';
 import type { RenderState, RendererStats } from './renderState';
 
 /**
@@ -32,6 +32,40 @@ export interface WorldJourney {
   /** Milliseconds of productive work and of travel so far: what a world "builds towards something" from. */
   productiveMs: number;
   travelMs: number;
+}
+
+/**
+ * One agent as a world knows it: a tag in place of its name and id, its place in the crew and what it is
+ * doing. A world draws one character per agent and keeps it by its tag.
+ */
+export interface WorldAgent {
+  /** `a1`, `a2`…: the same in every snapshot and beat while the agent is around; means nothing outside the world. */
+  tag: string;
+  /** The agent it works for, by tag: a crew agent under its co-pilot. Absent for a co-pilot. */
+  parent?: string;
+  /** `copilot` for an agent you talk to; a crew agent's job: `nav`, `eng`, `qa`, `comms`, `ops` or `crew`. */
+  role: AgentRole;
+  status: AgentStatus;
+  /** While waiting: what for. */
+  ask?: AgentAsk;
+  /** The kind of tool call it has in flight. */
+  tool?: ToolKind;
+  /** When its status began. */
+  since: number;
+  /** When it last said something (never what). */
+  talkedAt?: number;
+  compacting?: boolean;
+}
+
+/** A tool call starting or ending, or the agent talking: what an agent's status can't show. */
+export interface WorldBeat {
+  /** Counts up; a beat comes in several snapshots in a row, so a world skips a `seq` it has seen. */
+  seq: number;
+  at: number;
+  /** The agent's tag. */
+  agent: string;
+  kind: 'tool' | 'tool-end' | 'talk';
+  tool?: ToolKind;
 }
 
 export interface WorldSnapshot {
@@ -65,6 +99,10 @@ export interface WorldSnapshot {
   diagnostics: { errors: number; warnings: number };
   /** Agents the display knows about, by status only. */
   agents: { working: number; waiting: number; blocked: number; total: number };
+  /** Each agent, by its tag, in the order they came; a crew agent names its parent's tag. */
+  crew: WorldAgent[];
+  /** The beats of the last few seconds, oldest first. */
+  beats: WorldBeat[];
   results: { test?: 'pass' | 'fail'; build?: 'pass' | 'fail'; lint?: 'pass' | 'fail' };
 }
 
@@ -75,7 +113,8 @@ export type WorldPrefs = Pick<ClientPrefs, 'reducedMotion' | 'staticScenery' | '
 export type WorldRenderState = Omit<RenderState, 'pack' | 'env'> & { packId: string; cruiseSpeed: number; env: EnvParams };
 
 export type HostToWorld = { vt: 'host' } & (
-  | { t: 'init'; v: number; manifest: JourneyPack; prefs: WorldPrefs; mode: DisplayMode }
+  /** `store` is what this world saved last time (with `save`), on any display; absent if it never saved. */
+  | { t: 'init'; v: number; manifest: JourneyPack; prefs: WorldPrefs; mode: DisplayMode; store?: unknown }
   | { t: 'state'; state: WorldRenderState }
   | { t: 'snapshot'; snapshot: WorldSnapshot }
   | { t: 'prefs'; prefs: WorldPrefs }
@@ -94,6 +133,8 @@ export type WorldToHost = { vt: 'world' } & (
   | { t: 'frame'; id: number; bitmap: ImageBitmap | null }
   | { t: 'asset'; id: number; path: string }
   | { t: 'error'; message: string }
+  /** Keep this for the world's next start: plain JSON up to WORLD_DATA_MAX_BYTES, or `null` to forget. */
+  | { t: 'save'; data: unknown }
 );
 
 export function isWorldToHost(raw: unknown): raw is WorldToHost {
@@ -113,6 +154,8 @@ export function isWorldToHost(raw: unknown): raw is WorldToHost {
       return typeof m.id === 'number' && typeof m.path === 'string';
     case 'error':
       return typeof m.message === 'string';
+    case 'save':
+      return isWorldData(m.data);
     default:
       return false;
   }
@@ -127,10 +170,50 @@ export function isHostToWorld(raw: unknown): raw is HostToWorld {
 /** A world may load a page's worth of asset bytes per request, no more. */
 export const WORLD_ASSET_MAX_BYTES = 16 * 1024 * 1024;
 
+/**
+ * Gives each agent the tag a world follows it by: `a1`, `a2`… in the order this display first sees them.
+ * A tag says nothing about the agent; a world can't turn it back into a name or a session.
+ */
+export class AgentTags {
+  private readonly tags = new Map<string, string>();
+  private next = 0;
+
+  tag(id: string): string {
+    let tag = this.tags.get(id);
+    if (!tag) {
+      tag = `a${++this.next}`;
+      this.tags.set(id, tag);
+    }
+    return tag;
+  }
+
+  /** Once it knows many, forgets the agents that are gone. Their tags are never given out again. */
+  prune(present: ReadonlySet<string>, max = 256): void {
+    if (this.tags.size <= max) return;
+    for (const id of [...this.tags.keys()]) if (!present.has(id)) this.tags.delete(id);
+  }
+}
+
+/** One display's tags, kept across worlds so a world swapped in finds the same agents. */
+const displayTags = new AgentTags();
+
 /** What crosses into the frame: the snapshot with every word about the project removed. */
-export function toWorldSnapshot(s: TourSnapshot): WorldSnapshot {
+export function toWorldSnapshot(s: TourSnapshot, tags: AgentTags = displayTags): WorldSnapshot {
   const j = s.journey;
   const agents = s.ide.agents;
+  tags.prune(new Set([...agents.map((a) => a.id), ...s.beats.map((b) => b.agentId)]));
+  const crew: WorldAgent[] = agents.map((a) => ({
+    tag: tags.tag(a.id),
+    ...(a.parentId ? { parent: tags.tag(a.parentId) } : {}),
+    role: a.role,
+    status: a.status,
+    ...(a.ask ? { ask: a.ask } : {}),
+    ...(a.toolKind ? { tool: a.toolKind } : {}),
+    since: a.since,
+    ...(a.lastOutputAt !== undefined ? { talkedAt: a.lastOutputAt } : {}),
+    ...(a.compacting ? { compacting: true } : {}),
+  }));
+  const beats: WorldBeat[] = s.beats.map((b) => ({ seq: b.seq, at: b.at, agent: tags.tag(b.agentId), kind: b.kind, ...(b.tool ? { tool: b.tool } : {}) }));
   const count = (status: string) => agents.filter((a) => a.status === status).length;
   const verdict = (k: 'test' | 'build' | 'lint'): 'pass' | 'fail' | undefined => {
     const r = s.ide.results[k];
@@ -177,6 +260,8 @@ export function toWorldSnapshot(s: TourSnapshot): WorldSnapshot {
     alerts: s.attention.map((a) => a.kind),
     diagnostics: { errors: s.ide.diagnostics.errors, warnings: s.ide.diagnostics.warnings },
     agents: { working: count('working') + count('tool'), waiting: count('waiting'), blocked: count('error'), total: agents.length },
+    crew,
+    beats,
     results: { test: verdict('test'), build: verdict('build'), lint: verdict('lint') },
   };
 }

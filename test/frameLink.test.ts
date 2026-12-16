@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { HostToWorld } from '../src/core/worldProtocol';
-import { FrameLink, READY_TIMEOUT_MS, SILENT_MS, WORK_FPS_PATIENCE_MS, type FaultReason } from '../src/webview/worlds/html/frameLink';
+import { FrameLink, READY_TIMEOUT_MS, SAVE_EVERY_MS, SILENT_MS, WORK_FPS_PATIENCE_MS, type FaultReason } from '../src/webview/worlds/html/frameLink';
 
 function link() {
   let now = 10_000;
   const sent: HostToWorld[] = [];
   const faults: Array<[FaultReason, string | undefined]> = [];
   const assets: Array<[number, string]> = [];
-  const l = new FrameLink({ post: (m) => sent.push(m) }, { onFault: (r, d) => faults.push([r, d]), onAsset: (id, p) => assets.push([id, p]), now: () => now });
-  return { l, sent, faults, assets, advance: (ms: number) => (now += ms), types: () => sent.map((m) => m.t) };
+  const saves: unknown[] = [];
+  const l = new FrameLink(
+    { post: (m) => sent.push(m) },
+    { onFault: (r, d) => faults.push([r, d]), onAsset: (id, p) => assets.push([id, p]), onSave: (d) => saves.push(d), now: () => now },
+  );
+  return { l, sent, faults, assets, saves, advance: (ms: number) => (now += ms), types: () => sent.map((m) => m.t) };
 }
 
 const ready = { vt: 'world', t: 'ready', v: 1 };
@@ -124,5 +128,30 @@ describe('FrameLink', () => {
     l.send({ vt: 'host', t: 'start' });
     expect(sent.at(-1)?.t).toBe('dispose');
     expect(await l.capture()).toBeNull();
+  });
+
+  it('passes saves on at most one every SAVE_EVERY_MS, the latest, and the last one when the world goes', () => {
+    const { l, saves, advance } = link();
+    l.receive(ready);
+    l.receive({ vt: 'world', t: 'save', data: { n: 1 } });
+    expect(saves).toEqual([{ n: 1 }]);
+    // Saving every frame: only the newest goes, once the interval has passed.
+    for (let n = 2; n <= 5; n++) l.receive({ vt: 'world', t: 'save', data: { n } });
+    l.tick();
+    expect(saves).toEqual([{ n: 1 }]);
+    advance(SAVE_EVERY_MS);
+    l.tick();
+    expect(saves).toEqual([{ n: 1 }, { n: 5 }]);
+    // Too big or not JSON: never passed on.
+    l.receive({ vt: 'world', t: 'save', data: 'x'.repeat(64 * 1024) });
+    advance(SAVE_EVERY_MS);
+    l.tick();
+    expect(saves).toHaveLength(2);
+    // A world swapped out keeps what it saved last, though its interval has not passed.
+    l.receive({ vt: 'world', t: 'save', data: { n: 6 } });
+    l.receive({ vt: 'world', t: 'save', data: { n: 7 } });
+    expect(saves).toEqual([{ n: 1 }, { n: 5 }, { n: 6 }]);
+    l.dispose();
+    expect(saves).toEqual([{ n: 1 }, { n: 5 }, { n: 6 }, { n: 7 }]);
   });
 });

@@ -134,6 +134,7 @@ async function run(opts: CliOptions): Promise<void> {
     catalog: () => session.catalog(),
     snapshot: () => session.latestSnapshot,
     prefs: () => globalStore.get<Partial<ClientPrefs>>(PREFS_KEY),
+    worldData: () => session.worldData(),
     onCommand,
     onAgentEvents: (events) => {
       for (const e of events) {
@@ -150,6 +151,7 @@ async function run(opts: CliOptions): Promise<void> {
     if (server.clientCount) server.broadcast({ type: 'snapshot', snapshot } satisfies HostMessage);
   });
   session.onCatalog((catalog) => server.broadcast({ type: 'catalog', catalog }));
+  session.onWorldData((packId, data) => server.broadcast({ type: 'worldData', packId, data }));
 
   // File changes: the CLI cannot see who typed them. While an agent reports
   // that it is working, attribute them to the agent; otherwise to the user.
