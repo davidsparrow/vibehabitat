@@ -1,10 +1,11 @@
-# Publishes site/ to GitHub Pages (vibehabitat.net) whenever it changes on main.
+# Publishes site/ to GitHub Pages (vibehabitat.net) whenever it changes on main, with the Cockpit Map
+# and its downloads (docs/site/, made by `npm run cockpit-map`) served as /cockpit-map/.
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Add the Cockpit Map
+        run: |
+          cp -R docs/site site/cockpit-map
+          cp site/cockpit-map/vibehabitat-cockpit-map.html site/cockpit-map/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

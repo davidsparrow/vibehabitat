@@ -27,6 +27,12 @@
   var BED_GAP = 36;
   var PLANTS_PER_BED = 5;
   var GATE_X = 1500;
+  // The lamp is the garden's only "someone is waiting" cue, and attention stays in view: it stands
+  // by the gate, and steps in from the edge when a narrow, tall or very wide frame crops the drawing.
+  var LAMP_X = GATE_X - 90;
+  var LAMP_Y = 160;
+  var LAMP_INSET = 36;     // from the lamp's head to the frame's edge, at the least
+  var HUD_TOP = 72;        // CSS px across the top of the frame where the display keeps its top bar
 
   var THEMES = {
     vegetables: { leaf: '#4f8a3c', leafDark: '#2f5a26', fruit: '#e0563c', bloom: '#f2c14e', soil: '#5a3d26' },
@@ -311,7 +317,9 @@
     var cw = canvas.width;
     var ch = canvas.height;
     var scale = Math.max(cw / W, ch / H);
-    ctx.setTransform(scale, 0, 0, scale, (cw - W * scale) / 2, (ch - H * scale) / 2);
+    var ox = (cw - W * scale) / 2;
+    var oy = (ch - H * scale) / 2;
+    ctx.setTransform(scale, 0, 0, scale, ox, oy);
     var tod = st.timeOfDay;
     var night = tod === 'night' || tod === 'dusk';
     var sky = SKY[tod] || SKY.day;
@@ -345,9 +353,9 @@
     ctx.fillStyle = night ? '#24392a' : '#648845';
     for (var lx = -W; lx < W * 2; lx += 120) ctx.fillRect(lx, 700, 60, 8);
 
-    // The shelf of jars on the wall, one per harvest, newest by the gate.
+    // The shelf of jars on the wall, one per harvest, newest by the lamp (clear of its post).
     jars.forEach(function (j, k) {
-      var jx = GATE_X - 104 - k * 24;
+      var jx = LAMP_X - 44 - k * 24;
       var t = THEMES[j.theme] || THEMES.vegetables;
       ctx.fillStyle = night ? '#3b2d25' : '#7a5c36';
       ctx.fillRect(jx - 4, 296, 24, 4);
@@ -365,21 +373,25 @@
     ctx.fillRect(BENCH_X - 24, BENCH_SEAT_Y + 6, 6, BED_Y + BED_H + 10 - BENCH_SEAT_Y - 6);
     ctx.fillRect(BENCH_X + 84, BENCH_SEAT_Y + 6, 6, BED_Y + BED_H + 10 - BENCH_SEAT_Y - 6);
 
-    // Lamp by the gate.
+    // Lamp by the gate, kept inside what the frame shows and below the HUD's top bar: the post
+    // shortens if the lamp has to come down.
+    var cssPx = cw / Math.max(1, window.innerWidth);
+    var lampX = Math.min(LAMP_X, (cw - ox) / scale - LAMP_INSET);
+    var lampY = Math.min(380, Math.max(LAMP_Y, (HUD_TOP * cssPx - oy) / scale + LAMP_INSET));
     var lampOn = lamp && Math.sin(time * 6) > 0;
     ctx.fillStyle = '#2b2f36';
-    ctx.fillRect(GATE_X + 90, 180, 8, 240);
-    ctx.fillRect(GATE_X + 78, 170, 32, 14);
+    ctx.fillRect(lampX - 4, lampY + 20, 8, 420 - lampY - 20);
+    ctx.fillRect(lampX - 16, lampY + 10, 32, 14);
     ctx.fillStyle = lamp === 2 ? (lampOn ? '#ff4d4d' : '#5a1d1d') : lamp === 1 ? (lampOn ? '#ffbf47' : '#5f4a1c') : night ? '#ffe9b3' : '#3a4150';
     ctx.beginPath();
-    ctx.arc(GATE_X + 94, 160, 12, 0, Math.PI * 2);
+    ctx.arc(lampX, lampY, 12, 0, Math.PI * 2);
     ctx.fill();
     if (lampOn || (night && !lamp)) {
-      var lg = ctx.createRadialGradient(GATE_X + 94, 160, 8, GATE_X + 94, 160, 220);
+      var lg = ctx.createRadialGradient(lampX, lampY, 8, lampX, lampY, 220);
       lg.addColorStop(0, lamp === 2 ? 'rgba(255,77,77,0.35)' : lamp === 1 ? 'rgba(255,191,71,0.35)' : 'rgba(255,233,179,0.25)');
       lg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = lg;
-      ctx.fillRect(GATE_X - 130, -60, 450, 450);
+      ctx.fillRect(lampX - 225, lampY - 225, 450, 450);
     }
 
     // Beds and plants.

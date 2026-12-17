@@ -20,6 +20,12 @@
   var FLOOR_Y = 640;
   var SPAWN_EVERY = 150;
   var BATCH = 24;
+  // The wall lamp is the factory's only attention cue, and attention stays in view: it hangs right of
+  // the windows, and steps in from the edge when a narrow, tall or very wide frame crops the drawing.
+  var LAMP_X = 1520;
+  var LAMP_Y = 150;
+  var LAMP_INSET = 44;     // from the lamp's centre to the frame's edge, at the least
+  var HUD_TOP = 72;        // CSS px across the top of the frame where the display keeps its top bar
   var STATIONS = [
     { x: 480, stage: 1 },
     { x: 700, stage: 2 },
@@ -202,7 +208,9 @@
     var cw = canvas.width;
     var ch = canvas.height;
     var scale = Math.max(cw / W, ch / H);
-    ctx.setTransform(scale, 0, 0, scale, (cw - W * scale) / 2, (ch - H * scale) / 2);
+    var ox = (cw - W * scale) / 2;
+    var oy = (ch - H * scale) / 2;
+    ctx.setTransform(scale, 0, 0, scale, ox, oy);
     var tod = st.timeOfDay;
     var night = tod === 'night' || tod === 'dusk';
     var a = snapshot ? snapshot.activity : null;
@@ -245,20 +253,23 @@
     ctx.fillStyle = 'rgba(255,220,0,0.35)';
     for (var fx = -W; fx < W * 2; fx += 90) ctx.fillRect(fx, FLOOR_Y + 40, 50, 6);
 
-    // Attention lamp on the wall.
+    // Attention lamp on the wall, kept inside what the frame shows and below the HUD's top bar.
+    var cssPx = cw / Math.max(1, window.innerWidth);
+    var lampX = Math.min(LAMP_X, (cw - ox) / scale - LAMP_INSET);
+    var lampY = Math.max(LAMP_Y, (HUD_TOP * cssPx - oy) / scale + LAMP_INSET);
     var lampOn = lamp && Math.sin(time * 6) > 0;
     ctx.fillStyle = '#20242d';
-    ctx.fillRect(1500, 120, 40, 60);
+    ctx.fillRect(lampX - 20, lampY - 30, 40, 60);
     ctx.fillStyle = lamp === 2 ? (lampOn ? '#ff4d4d' : '#5a1d1d') : lamp === 1 ? (lampOn ? '#ffbf47' : '#5f4a1c') : a && a.state === 'COMPLETE' ? '#6fe0a2' : '#2b3340';
     ctx.beginPath();
-    ctx.arc(1520, 150, 16, 0, Math.PI * 2);
+    ctx.arc(lampX, lampY, 16, 0, Math.PI * 2);
     ctx.fill();
     if (lampOn) {
-      var glow = ctx.createRadialGradient(1520, 150, 10, 1520, 150, 160);
+      var glow = ctx.createRadialGradient(lampX, lampY, 10, lampX, lampY, 160);
       glow.addColorStop(0, lamp === 2 ? 'rgba(255,77,77,0.35)' : 'rgba(255,191,71,0.35)');
       glow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = glow;
-      ctx.fillRect(1360, 0, 320, 320);
+      ctx.fillRect(lampX - 160, lampY - 150, 320, 320);
     }
 
     // Trucks.
