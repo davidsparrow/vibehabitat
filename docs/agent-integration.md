@@ -7,7 +7,7 @@ VibeHabitat treats AI agents as cockpit entities (PRD §15):
 - **Activity:** agent activity moves the **tachometer** and keeps the journey cruising on autopilot.
 - **Waiting for you:** when an agent needs approval or a reply, the car pulls into a **scenic stop** until you answer.
 
-VibeHabitat only ever receives metadata: event names, tool names, ids, sub-agent ids and types, what started a compaction, how full the context window is, and the last reply's prompt-cache token counts and time. Prompts, tool inputs, diffs, outputs, reply text and compaction summaries are dropped before anything is sent, and everything stays on `127.0.0.1`.
+VibeHabitat only ever receives metadata: event names, tool names, ids, sub-agent ids and types, whether a sub-agent was launched in the background, what started a compaction, how full the context window is, and the last reply's prompt-cache token counts and time. Prompts, tool inputs, diffs, outputs, reply text and compaction summaries are dropped before anything is sent, and everything stays on `127.0.0.1`.
 
 ## Claude Code
 
@@ -45,10 +45,10 @@ How hook events map onto the journey:
 | Claude Code hook | VibeHabitat | On the road |
 | --- | --- | --- |
 | `UserPromptSubmit` | co-pilot *working* | Steady autopilot cruise |
-| `PreToolUse` | co-pilot *using a tool* (e.g. "Using Edit"). A pack world also hears the call start, by kind only: `edit`, `read`, `search`, `run`, `web`, `delegate`, `plan` or `other`, for the crew agent that made it when the hook says (`agent_id`), else the co-pilot | Cruise |
+| `PreToolUse` | co-pilot *using a tool* (e.g. "Using Edit"). A call from inside a crew agent (the hook's `agent_id`) is that agent's own: it shows as the crew agent using a tool, and the co-pilot keeps its state. A pack world also hears the call start, by kind only: `edit`, `read`, `search`, `run`, `web`, `delegate`, `plan` or `other`, for whichever agent made it | Cruise |
 | `PostToolUse` | co-pilot *working* again; a pack world hears the call end | Cruise |
 | `PreToolUse` with `Task`/`Agent` | a crew agent joins: the Agents dial counts it, CB lists it | — |
-| `PostToolUse` with `Task`/`Agent` | that crew agent leaves | — |
+| `PostToolUse` with `Task`/`Agent` | that crew agent leaves, unless Claude Code launched it in the background (the call returns at once): then it works on until its own `SubagentStop`, even past the end of your turn | — |
 | `SubagentStart` (`agent_id`, `agent_type`) | the crew agent from the `Task` call just before takes this id and, if it had none, its type; with no `Task` call pending (a resumed agent, an agent-team teammate) a crew agent joins on its own. Nothing is counted twice | — |
 | `SubagentStop` (`agent_id`) | exactly that crew agent leaves; without an id, the matching `PostToolUse` does it | — |
 | `PreToolUse` with `AskUserQuestion` | co-pilot *has a question for you* | Scenic stop until you answer; alert on the stop card and in the Alerts tab |
@@ -57,7 +57,7 @@ How hook events map onto the journey:
 | `Notification` (`permission_prompt`) | co-pilot *needs your approval to use* the tool it was about to run | Scenic stop until you reply; alert on the stop card and in the Alerts tab |
 | `Notification` (MCP input requests: `elicitation_dialog`, `elicitation_url_dialog`, `agent_needs_input`) | co-pilot *needs your input* | Scenic stop until you reply; alert on the stop card and in the Alerts tab |
 | `Notification` (`idle_prompt`, `auth_success` and other notices that ask nothing) | ignored: the co-pilot is still *finished* | — |
-| `Stop` | co-pilot *finished — your turn*; crew whose task never reported back leave | Normal travel while you review, with a *your turn* alert that lights the bells orange. Optionally pulls over after N quiet seconds (`vibehabitat.yourTurn.pullOver`) |
+| `Stop` | co-pilot *finished — your turn*; crew whose task never reported back leave, but not a background helper that is still working | Normal travel while you review, with a *your turn* alert that lights the bells orange. Optionally pulls over after N quiet seconds (`vibehabitat.yourTurn.pullOver`) |
 | `StopFailure` | the turn ended on an API error: co-pilot *stopped: rate limit* (or *API overloaded*, *billing problem*…). Only the error's kind is forwarded, never its details | Pulls onto the shoulder with hazards; alert on the stop card and in the Alerts tab |
 | `PreCompact` | co-pilot *compacting context*; the Context gauge makes a refuel sweep (needle towards F and back, arc breathing). Only the trigger, `manual` or `auto`, is forwarded | Cruise |
 | `PostCompact` | the sweep ends and the co-pilot goes back to what it was doing (working mid-turn, finished after `/compact`). The gauge keeps its last reading until the next reply. A compaction that never reports its end is over after 2 min. The summary is never forwarded | — |

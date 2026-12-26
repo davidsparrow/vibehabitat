@@ -259,6 +259,75 @@ describe('AgentHookMapper', () => {
     expect(crew()).toHaveLength(0);
   });
 
+  it('keeps a background helper until its own SubagentStop, whichever hook comes first, and credits its calls to it', () => {
+    const { session, clock, emit } = makeSession();
+    const mapper = new AgentHookMapper();
+    const hook = (payload: Record<string, unknown>) => {
+      const events = mapper.map(sanitizeHookPayload({ session_id: SESSION, ...payload }));
+      for (const e of events) emit(e);
+      clock.advance(250);
+      return events;
+    };
+    const agents = () => session.latestSnapshot!.ide.agents;
+    const crew = () => agents().filter((a) => a.parentId === 'claude:f00dcafe');
+    const copilot = () => agents().find((a) => a.id === 'claude:f00dcafe')!;
+    // Claude Code's answer to a background Task/Agent call: it returns at once.
+    const launched = (agentId: string) => ({ isAsync: true, status: 'async_launched', agentId, prompt: 'hunter2', outputFile: '/tmp/hunter2.output' });
+    const helper = 'claude:f00dcafe:sub:toolu_bg1';
+
+    hook({ hook_event_name: 'UserPromptSubmit' });
+    hook({ hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bg1', tool_input: { subagent_type: 'general-purpose' } });
+    // SubagentStart first, then the launching call's end (the order that lost the helper before).
+    hook({ hook_event_name: 'SubagentStart', agent_id: 'agent-bg1', agent_type: 'general-purpose' });
+    const ended = hook({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bg1', tool_response: launched('agent-bg1') });
+    expect(ended.some((e) => e.type === 'agent.remove')).toBe(false);
+    expect(crew().map((a) => a.id)).toEqual([helper]);
+
+    // The helper's calls are its own: its status, its tool events, and the co-pilot's state stays put.
+    expect(hook({ hook_event_name: 'PreToolUse', tool_name: 'Read', tool_use_id: 'toolu_r', agent_id: 'agent-bg1' })).toEqual([
+      { type: 'agent', agentId: helper, name: 'ENG', role: 'eng', status: 'tool', detail: 'Using Read', parentId: 'claude:f00dcafe' },
+      { type: 'agent.tool', agentId: helper, tool: 'read', phase: 'start' },
+    ]);
+    expect(crew()[0]).toMatchObject({ status: 'tool', toolKind: 'read' });
+    expect(hook({ hook_event_name: 'PostToolUse', tool_name: 'Read', tool_use_id: 'toolu_r', agent_id: 'agent-bg1' })).toEqual([
+      { type: 'agent', agentId: helper, name: 'ENG', role: 'eng', status: 'working', detail: 'general-purpose', parentId: 'claude:f00dcafe' },
+      { type: 'agent.tool', agentId: helper, tool: 'read', phase: 'end' },
+    ]);
+    expect(session.latestSnapshot!.activity.toolCalls).toBeGreaterThanOrEqual(1);
+
+    // The turn ends while the helper works on: it stays, and its calls leave the co-pilot finished.
+    expect(hook({ hook_event_name: 'Stop' }).some((e) => e.type === 'agent.remove')).toBe(false);
+    expect(copilot().status).toBe('done');
+    hook({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_use_id: 'toolu_b', agent_id: 'agent-bg1' });
+    hook({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_use_id: 'toolu_b', agent_id: 'agent-bg1' });
+    expect(copilot().status).toBe('done');
+    expect(crew()).toHaveLength(1);
+    // A new prompt doesn't retire it either; its own SubagentStop does.
+    hook({ hook_event_name: 'UserPromptSubmit' });
+    expect(crew()).toHaveLength(1);
+    expect(hook({ hook_event_name: 'SubagentStop', agent_id: 'agent-bg1', agent_type: 'general-purpose' })).toEqual([{ type: 'agent.remove', agentId: helper }]);
+    expect(crew()).toHaveLength(0);
+
+    // The launching call's end first, then SubagentStart: still one helper, paired by the pending call.
+    hook({ hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bg2', tool_input: { subagent_type: 'Explore' } });
+    hook({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bg2', tool_response: launched('agent-bg2') });
+    hook({ hook_event_name: 'SubagentStart', agent_id: 'agent-bg2', agent_type: 'Explore' });
+    expect(crew().map((a) => a.id)).toEqual(['claude:f00dcafe:sub:toolu_bg2']);
+    expect(hook({ hook_event_name: 'PreToolUse', tool_name: 'Grep', tool_use_id: 'toolu_g', agent_id: 'agent-bg2' })).toContainEqual({ type: 'agent.tool', agentId: 'claude:f00dcafe:sub:toolu_bg2', tool: 'search', phase: 'start' });
+
+    // A background launch Claude Code never named can't report back: the turn's end retires it.
+    hook({ hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bg3' });
+    hook({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bg3', tool_response: launched('agent-bg3') });
+    expect(hook({ hook_event_name: 'Stop' }).filter((e) => e.type === 'agent.remove')).toEqual([{ type: 'agent.remove', agentId: 'claude:f00dcafe:sub:toolu_bg3' }]);
+    // The session ending retires every helper still out.
+    expect(hook({ hook_event_name: 'SessionEnd' })).toContainEqual({ type: 'agent.remove', agentId: 'claude:f00dcafe:sub:toolu_bg2' });
+    expect(crew()).toHaveLength(0);
+
+    // Of the call's answer, only that it launched in the background is kept.
+    expect(sanitizeHookPayload({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_response: launched('agent-bg4') })).toEqual({ hook_event_name: 'PostToolUse', tool_name: 'Agent', background: true });
+    expect(sanitizeHookPayload({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_response: { status: 'completed', content: 'hunter2' } })).toEqual({ hook_event_name: 'PostToolUse', tool_name: 'Agent' });
+  });
+
   it('flags the co-pilot as compacting from PreCompact to PostCompact, then hands back what it was doing', () => {
     const { session, clock, emit } = makeSession();
     const mapper = new AgentHookMapper();

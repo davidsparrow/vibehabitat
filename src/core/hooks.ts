@@ -27,6 +27,8 @@ export interface AgentHookPayload {
   error?: string;
   /** `PreCompact`/`PostCompact`: what started the compaction, `manual` or `auto`. */
   trigger?: 'manual' | 'auto';
+  /** `PostToolUse` of a `Task`/`Agent` call: it launched its agent in the background and returned at once. */
+  background?: true;
 }
 
 const SUBAGENT_TOOLS = new Set(['Task', 'Agent']);
@@ -74,6 +76,9 @@ export function sanitizeHookPayload(raw: unknown): AgentHookPayload {
   // Only the error's kind, never its details or the message shown in the conversation.
   if (typeof src.error === 'string' && /^[a-z][a-z_]{0,39}$/.test(src.error)) out.error = src.error;
   if (src.trigger === 'manual' || src.trigger === 'auto') out.trigger = src.trigger;
+  // From the forwarder, or Claude Code's own answer to a background Task/Agent call; nothing else of it.
+  const res = src.tool_response as Record<string, unknown> | undefined;
+  if (src.background === true || (res && typeof res === 'object' && (res.isAsync === true || res.status === 'async_launched'))) out.background = true;
   if (typeof src.context === 'number' && src.context >= 0 && src.context <= 1) out.context = src.context;
   out.cache = sanitizeCache(src.cache);
   for (const k of Object.keys(out) as Array<keyof AgentHookPayload>) if (out[k] === undefined) delete out[k];
@@ -148,6 +153,8 @@ interface SubAgent {
   /** Claude Code's own id for it, once `SubagentStart` has said. */
   agentId?: string;
   type?: string;
+  /** Launched in the background: its call returned at once, and it leaves on its own `SubagentStop`. */
+  background?: boolean;
 }
 
 /** The co-pilot's last reported state, kept so a compaction can hand it back. */
@@ -208,6 +215,10 @@ export class AgentHookMapper {
         const asking = ASKING_TOOLS.get(tool);
         if (asking) return [{ ...base, status: 'waiting', ask: asking.ask, detail: asking.detail }];
         const started = this.toolEvent(agentId, subs, payload, 'start');
+        // A call from inside a crew agent is that agent's own: the co-pilot keeps its state, which
+        // may be finished while a background helper works on.
+        const crew = crewOf(subs, payload);
+        if (crew && !SUBAGENT_TOOLS.has(tool)) return [{ ...crewEvent(agentId, crew), status: 'tool', detail: tool ? `Using ${prettyTool(tool)}` : 'Using a tool' }, ...started];
         if (SUBAGENT_TOOLS.has(tool)) {
           const sub: SubAgent = { id: `${agentId}:sub:${payload.tool_use_id?.slice(-12) ?? ++this.counter}`, toolUseId: payload.tool_use_id, type: payload.subagent_type };
           this.subagents.set(agentId, [...subs, sub]);
@@ -225,11 +236,16 @@ export class AgentHookMapper {
       }
       case 'PostToolUse': {
         this.pending.delete(agentId);
+        const crew = crewOf(subs, payload);
+        if (crew && !SUBAGENT_TOOLS.has(tool) && !ASKING_TOOLS.has(tool)) return [crewEvent(agentId, crew), ...this.toolEvent(agentId, subs, payload, 'end')];
         const events: DevEventBody[] = [{ ...base, status: 'working', detail: 'Working' }];
         if (SUBAGENT_TOOLS.has(tool)) {
           // Match the exact delegating call; fall back to the oldest only without an id.
           const sub = payload.tool_use_id ? subs.find((x) => x.toolUseId === payload.tool_use_id) : subs[0];
-          if (sub) {
+          // Launched in the background, the call returns at once while the agent works on: it stays
+          // until its own SubagentStop, whichever of that call's end and its SubagentStart came first.
+          if (sub && payload.background) sub.background = true;
+          else if (sub) {
             this.subagents.set(
               agentId,
               subs.filter((x) => x !== sub),
@@ -316,7 +332,7 @@ export class AgentHookMapper {
       case 'SessionEnd':
         this.pending.delete(agentId);
         this.beforeCompact.delete(agentId);
-        return [{ type: 'agent.remove', agentId }, ...this.retireCrew(agentId)];
+        return [{ type: 'agent.remove', agentId }, ...this.retireCrew(agentId, true)];
       case 'StatusLine':
         // Sent by the forwarder's --statusline mode after each reply: a reading, not activity.
         return payload.context === undefined ? [] : [{ type: 'agent.context', agentId, context: payload.context }];
@@ -331,7 +347,7 @@ export class AgentHookMapper {
    */
   private toolEvent(agentId: string, subs: SubAgent[], payload: AgentHookPayload, phase: 'start' | 'end'): DevEventBody[] {
     if (!payload.tool_name) return [];
-    const crew = payload.agent_id ? subs.find((x) => x.agentId === payload.agent_id) : undefined;
+    const crew = crewOf(subs, payload);
     return [{ type: 'agent.tool', agentId: crew?.id ?? agentId, tool: toolKind(payload.tool_name), phase }];
   }
 
@@ -349,17 +365,26 @@ export class AgentHookMapper {
 
   /**
    * Removes crew agents whose delegating call never reported back (denied,
-   * interrupted or failed): none can outlive the turn that started them.
+   * interrupted or failed): none can outlive the turn that started them. A
+   * background helper Claude Code has named can, and leaves on its own
+   * SubagentStop; `all` (the session ending) retires it too.
    */
-  private retireCrew(agentId: string): DevEventBody[] {
+  private retireCrew(agentId: string, all = false): DevEventBody[] {
     const subs = this.subagents.get(agentId) ?? [];
-    this.subagents.delete(agentId);
-    return subs.map((x) => ({ type: 'agent.remove' as const, agentId: x.id }));
+    const keep = all ? [] : subs.filter((x) => x.background && x.agentId);
+    if (keep.length) this.subagents.set(agentId, keep);
+    else this.subagents.delete(agentId);
+    return subs.filter((x) => !keep.includes(x)).map((x) => ({ type: 'agent.remove' as const, agentId: x.id }));
   }
 }
 
+/** The crew agent a hook came from inside (`agent_id`), if it is one we know. */
+function crewOf(subs: SubAgent[], payload: AgentHookPayload): SubAgent | undefined {
+  return payload.agent_id ? subs.find((x) => x.agentId === payload.agent_id) : undefined;
+}
+
 /** A crew agent at work under its co-pilot, named for its type. */
-function crewEvent(parentId: string, sub: SubAgent): DevEventBody {
+function crewEvent(parentId: string, sub: SubAgent): Extract<DevEventBody, { type: 'agent' }> {
   return { type: 'agent', agentId: sub.id, name: crewName(sub.type), role: crewRole(sub.type), status: 'working', detail: sub.type, parentId };
 }
 
