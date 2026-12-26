@@ -139,6 +139,27 @@ describe('bin/vibehabitat-hook.js', () => {
     ]);
   });
 
+  it('forwards that an Agent call launched its helper in the background, and nothing else of its answer', async () => {
+    const send = async (payload: Record<string, unknown>) => {
+      received.length = 0;
+      const run = await runHook(home, { stdin: JSON.stringify({ session_id: '0123456789abcdef', ...payload }) });
+      expect(run).toMatchObject({ code: 0, stdout: '', stderr: '' });
+      expect(JSON.stringify(received)).not.toContain(SECRET);
+      return received[0];
+    };
+    expect(await send({ hook_event_name: 'PreToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bgx', tool_input: { subagent_type: 'Explore', prompt: SECRET } })).toContainEqual(
+      { type: 'agent', agentId: 'claude:01234567:sub:toolu_bgx', name: 'COMMS', role: 'comms', status: 'working', detail: 'Explore', parentId: 'claude:01234567' },
+    );
+    // The call returns at once; the helper isn't retired with it.
+    const answer = { isAsync: true, status: 'async_launched', agentId: 'agent-bgx', description: SECRET, prompt: SECRET, outputFile: `/x/${SECRET}.output` };
+    expect(await send({ hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'toolu_bgx', tool_input: { prompt: SECRET }, tool_response: answer })).toEqual([
+      { type: 'agent', agentId: 'claude:01234567', name: 'Claude', role: 'copilot', status: 'working', detail: 'Working' },
+      { type: 'agent.tool', agentId: 'claude:01234567', tool: 'delegate', phase: 'end' },
+    ]);
+    // Never named by a SubagentStart, it can't report back: the turn's end retires it.
+    expect(await send({ hook_event_name: 'Stop', last_assistant_message: SECRET })).toContainEqual({ type: 'agent.remove', agentId: 'claude:01234567:sub:toolu_bgx' });
+  });
+
   it('accepts Codex notify payloads as the last argument', async () => {
     const notify = { type: 'agent-turn-complete', 'turn-id': '1', 'last-assistant-message': SECRET, 'input-messages': ['secret'] };
     const run = await runHook(home, { args: ['--provider', 'codex', JSON.stringify(notify)] });

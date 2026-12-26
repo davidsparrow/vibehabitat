@@ -117,12 +117,19 @@ function sanitize(raw, provider) {
   // The sub-agent's type: a Task call's input, or SubagentStart/Stop's `agent_type`.
   const subagent = typeof raw.subagent_type === 'string' ? raw.subagent_type : typeof raw.agent_type === 'string' ? raw.agent_type : input.subagent_type;
   if (typeof subagent === 'string') out.subagent_type = subagent.slice(0, 60);
+  // A Task/Agent call that launched its agent in the background: only that it did, nothing else of the result.
+  if (launchedInBackground(raw.tool_response)) out.background = true;
   if (typeof provider === 'string' && provider) out.provider = provider.slice(0, 30);
   // StopFailure: the error's kind (rate_limit, overloaded…), never its details or message.
   if (typeof raw.error === 'string' && /^[a-z][a-z_]{0,39}$/.test(raw.error)) out.error = raw.error;
   // PreCompact/PostCompact: what started it, never the summary or the instructions.
   if (TRIGGERS.has(raw.trigger)) out.trigger = raw.trigger;
   return out;
+}
+
+/** Claude Code answers a background Task/Agent call at once, with `isAsync` and `status: 'async_launched'`. */
+function launchedInBackground(res) {
+  return !!res && typeof res === 'object' && (res.isAsync === true || res.status === 'async_launched');
 }
 
 function count(v) {
