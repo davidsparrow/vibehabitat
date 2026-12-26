@@ -1,0 +1,215 @@
+{
+  "id": "watchworks",
+  "version": "0.1.0",
+  "title": "Watchworks",
+  "subtitle": "Mainplate → Movement",
+  "region": "The great hall",
+  "country": "A watch factory",
+  "countryCode": "WORLD",
+  "continent": "Anywhere",
+  "type": "world",
+  "authenticity": "dream",
+  "travelMode": "drive",
+  "drivingSide": "right",
+  "description": "Not a tour: a hall that builds watches while you work. Pallets index round the line, arms and presses add one part each, and over the dais a great movement comes together piece by piece as the journey goes on.",
+  "tags": [
+    "factory",
+    "watches",
+    "satisfying"
+  ],
+  "moods": [
+    "quiet",
+    "fantasy"
+  ],
+  "cruiseSpeed": 8,
+  "route": {
+    "name": "One movement",
+    "from": "Mainplate",
+    "to": "Running",
+    "distanceLabel": "Fifteen pieces, one watch",
+    "waypoints": [
+      {
+        "name": "Mainplate",
+        "at": 0,
+        "x": 0.08,
+        "y": 0.5
+      },
+      {
+        "name": "Going train",
+        "at": 0.3,
+        "x": 0.332,
+        "y": 0.5
+      },
+      {
+        "name": "Bridges",
+        "at": 0.55,
+        "x": 0.542,
+        "y": 0.5
+      },
+      {
+        "name": "Balance",
+        "at": 0.8,
+        "x": 0.752,
+        "y": 0.5
+      },
+      {
+        "name": "Running",
+        "at": 1,
+        "x": 0.9199999999999999,
+        "y": 0.5
+      }
+    ]
+  },
+  "ticket": {
+    "priceLabel": "Free",
+    "original": true,
+    "badges": [
+      "VibeHabitat Original",
+      "World, not a tour"
+    ],
+    "approxMinutes": 60
+  },
+  "variants": [
+    {
+      "id": "brass-morning",
+      "label": "Brass morning",
+      "timeOfDay": "morning",
+      "weather": "clear",
+      "default": true
+    },
+    {
+      "id": "golden-hour",
+      "label": "Golden hour",
+      "timeOfDay": "golden",
+      "weather": "clear"
+    },
+    {
+      "id": "porcelain",
+      "label": "Porcelain",
+      "timeOfDay": "day",
+      "weather": "clear"
+    },
+    {
+      "id": "night-shift",
+      "label": "Night shift",
+      "timeOfDay": "night",
+      "weather": "clear"
+    }
+  ],
+  "palette": {
+    "ground": "#b5653a",
+    "groundFar": "#c98a5a",
+    "rock": "#7a3e28",
+    "snow": "#e8d6c4",
+    "sand": "#d39a6a",
+    "road": "#3e3738",
+    "roadLine": "#7fe0ff",
+    "foliage": "#7a6a5a",
+    "foliageDark": "#4a3d35",
+    "water": "#4a3d35",
+    "building": "#3a4150",
+    "accents": [
+      "#ff8a4c",
+      "#7ed5a9"
+    ],
+    "skyTint": "#9fb4c9"
+  },
+  "environment": {
+    "left": {
+      "terrain": "flat",
+      "height": 0
+    },
+    "right": {
+      "terrain": "city",
+      "height": 40
+    },
+    "props": {
+      "building": 2
+    },
+    "curvature": 0.2,
+    "hilliness": 0,
+    "checkpoint": "straight",
+    "sunAzimuth": 60
+  },
+  "sceneGraph": {
+    "start": "mainplate",
+    "nodes": {
+      "mainplate": {
+        "kind": "departure",
+        "label": "Mainplate",
+        "weight": 1,
+        "next": [
+          "train"
+        ]
+      },
+      "train": {
+        "kind": "cruise",
+        "label": "Going train",
+        "weight": 2,
+        "next": [
+          "bridges"
+        ]
+      },
+      "bridges": {
+        "kind": "landmark",
+        "label": "Bridges",
+        "weight": 2,
+        "next": [
+          "balance"
+        ]
+      },
+      "balance": {
+        "kind": "cruise",
+        "label": "Balance",
+        "weight": 2,
+        "next": [
+          "running"
+        ]
+      },
+      "running": {
+        "kind": "arrival",
+        "label": "Running",
+        "weight": 1,
+        "next": []
+      }
+    }
+  },
+  "scenicStops": [
+    {
+      "name": "the watchmaker's bench",
+      "kind": "station",
+      "at": 0.35
+    },
+    {
+      "name": "the parts cabinets",
+      "kind": "rest-area",
+      "at": 0.7
+    }
+  ],
+  "arrival": {
+    "name": "Running",
+    "scene": "The last piece drops home and the great movement runs"
+  },
+  "facts": [
+    "The great movement has fifteen pieces; each one comes home as the journey goes on.",
+    "Every wheel in it meshes with the pinion beside it."
+  ],
+  "audio": {
+    "ambience": [
+      "hum"
+    ]
+  },
+  "provenance": {
+    "creator": "VibeHabitat Originals",
+    "generation": "procedural",
+    "license": "Included with VibeHabitat",
+    "sources": [
+      "Modelled from code in Blender (blender/build.py)",
+      "three.js (MIT), postprocessing (Zlib), n8ao (CC0)"
+    ]
+  },
+  "world": {
+    "html": "world/index.html",
+    "protocol": 1
+  }
+}

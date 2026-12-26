@@ -242,6 +242,8 @@
     "@types/three": "0.185.0",
     "@types/vscode": "1.93.0",
     "esbuild": "0.28.1",
+    "n8ao": "2.1.2",
+    "postprocessing": "6.39.6",
     "three": "0.185.1",
     "typescript": "5.9.3",
     "vitest": "4.1.11"

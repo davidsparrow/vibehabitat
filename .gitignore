@@ -7,3 +7,7 @@ playwright-report/
 .env*
 sample-videos/
 .DS_Store
+# Made by prototypes/watchworks/build.mjs
+prototypes/*/world/*.js
+prototypes/*/shots/
+.venv/

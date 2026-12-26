@@ -137,6 +137,10 @@ Every readout has a stable ID that names the information, not the widget: `agent
 9. **Capture is optional** but nice: return your canvas from `onCapture` and the user's "Capture my workplace" shows your world.
 10. **Save little, and seldom.** Keep what makes the world yours from one session to the next, not its every frame.
 
+## A world in 3D
+
+WebGL 2 works in the frame, so three.js does too: bundle it into your script. WebAssembly, `eval` and `fetch()` of a `blob:` URL are blocked, which rules out WASM physics, compressed models (Draco, Meshopt) and textures packed inside a GLB. `npm run demo` does not block them, so try a 3D world in the companion as well. Ask for the model with `asset('world/my.glb')`. [A 3D toolkit for worlds](3d-toolkit.md) has the details, and [Watchworks](../../prototypes/watchworks/README.md) is a whole one to read.
+
 ## Try it
 
 Build VibeHabitat once (`npm install && npm run build`), then run the demo with your pack:
