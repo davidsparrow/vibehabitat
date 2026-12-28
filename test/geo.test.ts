@@ -64,5 +64,9 @@ describe('geo', () => {
     expect(maxLon).toBeGreaterThan(0);
     expect(minLat).toBeLessThan(0);
     expect(maxLat).toBeGreaterThan(0.01);
+    // Part of a segment is boxed by itself, not with the rest of the segment.
+    const part = r.bbox(r.cum[1] * 0.4, r.cum[1] * 0.5);
+    expect(part[1]).toBeCloseTo(0.004, 6);
+    expect(part[3]).toBeCloseTo(0.005, 6);
   });
 });

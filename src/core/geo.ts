@@ -130,14 +130,14 @@ export class Route {
 
   /** Bounding box [minLon, minLat, maxLon, maxLat] of the route between two distances, padded by `padM` metres. */
   bbox(from: number, to: number, padM = 0): [number, number, number, number] {
-    const i0 = this.segmentAt(Math.min(from, to));
-    const i1 = this.segmentAt(Math.max(from, to)) + 1;
+    const lo = Math.min(from, to);
+    const hi = Math.max(from, to);
     let minLon = Infinity;
     let minLat = Infinity;
     let maxLon = -Infinity;
     let maxLat = -Infinity;
-    for (let i = i0; i <= i1 && i < this.points.length; i++) {
-      const [lon, lat] = this.points[i];
+    // The stretch itself, not the whole of the segments it starts and ends in.
+    for (const [lon, lat] of [this.pointAt(lo), ...this.points.filter((_, i) => this.cum[i] > lo && this.cum[i] < hi), this.pointAt(hi)]) {
       if (lon < minLon) minLon = lon;
       if (lon > maxLon) maxLon = lon;
       if (lat < minLat) minLat = lat;
