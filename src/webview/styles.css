@@ -244,6 +244,11 @@ body {
 .world-street {
   background: #0b0d14;
 }
+.street-photos {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
 .street-frame {
   position: absolute;
   inset: 0;
@@ -266,7 +271,7 @@ body {
 .world-street[data-tod='dusk'] .street-frame {
   filter: brightness(0.78) saturate(0.85);
 }
-.reduced-motion .street-frame {
+.reduced-motion .street-frame.show {
   transition: opacity 0.4s ease !important;
 }
 .set-key input {
