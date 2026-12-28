@@ -12,7 +12,7 @@
 //
 // No words, no network. Nothing is in step with anything else: see life.js. Which garden a computer
 // gets, this one or the flat one, is ../../world/boot.js's business.
-import { BasicShadowMap, Color, FrontSide, HalfFloatType, MeshPhysicalMaterial, MeshStandardMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, DoubleSide } from 'three';
+import { Color, FrontSide, HalfFloatType, MeshPhysicalMaterial, MeshStandardMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer, DoubleSide } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BloomEffect, DepthOfFieldEffect, EffectComposer, EffectPass, HueSaturationEffect, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
@@ -30,20 +30,22 @@ import { THEMES } from './plants.js';
 import { Tree } from './tree.js';
 import { Weather } from './weather.js';
 
-// What each tier spends. The world starts at the top and steps down until it keeps up.
+// What each tier spends: pixels per point, and at `most` how many in all, so a wall-sized screen does
+// not sink it. The world starts at the top and steps down until it keeps up.
 const TIERS = [
-  { ratio: 2, ao: true, dof: true, shadowEvery: 1, grass: 1 },
-  { ratio: 1.25, ao: true, dof: true, shadowEvery: 1, grass: 0.8 },
-  { ratio: 1, ao: false, dof: false, shadowEvery: 2, grass: 0.55 },
-  { ratio: 0.75, ao: false, dof: false, shadowEvery: 4, grass: 0.3, bare: true },
+  { ratio: 2, most: 6.5e6, ao: true, dof: true, shadowEvery: 1, shadow: 2048, grass: 1 },
+  { ratio: 1.25, most: 3.2e6, ao: true, dof: true, shadowEvery: 1, shadow: 2048, grass: 0.8 },
+  { ratio: 1, most: 2e6, ao: false, dof: false, shadowEvery: 2, shadow: 1024, grass: 0.55 },
+  { ratio: 0.75, most: 1.2e6, ao: false, dof: false, shadowEvery: 4, shadow: 1024, grass: 0.3, bare: true },
 ];
 const FOV = 26;
 const TRAVEL = 10;
 const MAX_JARS = 24;
 const HARVEST = LOAD + ROLL + 5;
 const deg = Math.PI / 180;
+const keyOf = (s) => `${s?.worldKey}|${s?.variantId}|${s?.timeOfDay}`;
 
-/** `host`: { asset(path) → Blob, save(data), sendStats(stats), giveUp(why) }. Returns what the display drives. */
+/** `host`: { asset(path) → Blob, save(data), sendStats(stats), giveUp(why, slow) }. Returns what the display drives. */
 export function create(canvas, host, lab) {
   let prefs = { fps: 60 };
   let mode = 'tour';
@@ -132,7 +134,7 @@ export function create(canvas, host, lab) {
     /** A new journey, or a new theme: everything is sown again. */
     open() {
       const id = THEMES[state?.variantId] ? state.variantId : 'vegetables';
-      this.key = `${state?.worldKey}|${id}|${state?.timeOfDay}`;
+      this.key = keyOf(state);
       this.theme = THEMES[id];
       const seed = (Math.abs(state?.seed ?? 1) % 100000) + 1;
       const r = dice(seed);
@@ -156,12 +158,13 @@ export function create(canvas, host, lab) {
     }
 
     resize() {
+      if (lab?.tier !== undefined && lab.tier !== this.asked) tier = this.asked = lab.tier;
       const t = TIERS[tier];
       const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
-      this.renderer.setPixelRatio(Math.min(t.ratio, devicePixelRatio || 1));
+      this.renderer.setPixelRatio(Math.min(t.ratio, devicePixelRatio || 1, Math.sqrt(t.most / (w * h))));
       this.renderer.setSize(w, h, false);
       this.composer.setSize(w, h, false);
-      this.renderer.shadowMap.type = t.bare ? BasicShadowMap : PCFShadowMap;
+      this.light.sharpness(t.shadow);
       this.ao.enabled = t.ao;
       this.dof.enabled = t.dof;
       // Whichever pass is last has to be the one that draws on the canvas.
@@ -324,18 +327,20 @@ export function create(canvas, host, lab) {
 
   function next() {
     if (!running || raf || timer || !world || document.hidden) return;
-    // Work Mode gets four frames a second; so does a garden at rest with nothing to say.
-    const rest = !world.stir && world.quiet > 5 && !world.call && world.dim === 0 && world.count > 5;
-    const every = mode === 'work' ? 250 : rest ? 200 : prefs.fps === 30 ? 32 : 0;
+    // Work Mode gets four frames a second; a garden at rest with nothing to say, five; and one where
+    // only the lanterns pulse does with thirty.
+    const rest = !world.stir && world.quiet > 5 && world.count > 5;
+    const every = mode === 'work' ? 250 : rest && !world.call && world.dim === 0 ? 200 : rest || prefs.fps === 30 ? 32 : 0;
     if (every) timer = setTimeout(() => { timer = 0; raf = requestAnimationFrame(frame); }, every - 12);
     else raf = requestAnimationFrame(frame);
   }
 
   function frame(now) {
     raf = 0;
-    const dt = Math.min(0.1, Math.max(0.001, (now - last) / 1000));
+    const dt = Math.min(0.3, Math.max(0.001, (now - last) / 1000));
     last = now;
-    world.tick(dt);
+    // At Work Mode's four frames a second, several small steps to a frame: the springs need them.
+    for (let left = dt; left > 1e-4; left -= 0.1) world.tick(Math.min(0.1, left));
     world.render(dt);
     frames++;
     if (now - fpsAt > 1000) {
@@ -350,7 +355,7 @@ export function create(canvas, host, lab) {
         tier++;
         slow = 0;
         world.resize();
-      } else if (slow >= 5 && fps < 20 && !lab) return host.giveUp(`the 3D garden ran at ${fps} frames a second`);
+      } else if (slow >= 5 && fps < 20 && !lab) return host.giveUp(`the 3D garden ran at ${fps} frames a second`, true);
     }
     next();
   }
@@ -364,11 +369,19 @@ export function create(canvas, host, lab) {
     const gltf = await new GLTFLoader().parseAsync(data, '');
     if (disposed) return;
     tier = lab?.tier ?? 0;
-    world = new Garden(gltf);
-    canvas.addEventListener('webglcontextlost', () => host.giveUp('the graphics card dropped the 3D garden'));
+    const w = new Garden(gltf);
+    canvas.addEventListener('webglcontextlost', () => { if (!disposed) host.giveUp('the graphics card dropped the 3D garden'); });
+    // The shaders compile off to the side, while the page can still answer the display.
+    w.renderer.setRenderTarget(w.composer.inputBuffer);
+    await w.renderer.compileAsync(w.scene, w.camera);
+    w.renderer.setRenderTarget(null);
+    if (disposed) return;
+    world = w;
+    if (world.key !== keyOf(state)) world.open();
+    if (snap) world.people.meet(snap.crew ?? []);
+    world.tick(0.001);
+    world.render(0.001);
     last = performance.now();
-    // Say something before the first frame: compiling the shaders can take a slow machine seconds.
-    host.sendStats({ fps: 0, pixelRatio: 1, speed: 0 });
     next();
     return world;
   })();
@@ -384,7 +397,7 @@ export function create(canvas, host, lab) {
     },
     onState(s) {
       state = s;
-      if (world && world.key !== `${s.worldKey}|${THEMES[s.variantId] ? s.variantId : 'vegetables'}|${s.timeOfDay}`) world.open();
+      if (world && world.key !== keyOf(s)) world.open();
     },
     onSnapshot(s) { snap = s; world?.people.meet(s.crew ?? []); },
     onEvent(e) { world?.people.hear(e); },
@@ -392,13 +405,14 @@ export function create(canvas, host, lab) {
     onMode(m) { mode = m; },
     onStart() { running = true; last = performance.now(); next(); },
     onStop() { running = false; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; },
-    onCapture() { world?.render(0); return canvas; },
+    onCapture() { world?.render(0); return world ? canvas : undefined; },
     dispose() {
       disposed = true;
       this.onStop();
       removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', next);
       world?.renderer.dispose();
+      world?.renderer.forceContextLoss();
     },
   };
 }

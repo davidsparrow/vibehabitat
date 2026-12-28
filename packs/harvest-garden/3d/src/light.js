@@ -110,6 +110,15 @@ export class Light {
     this.dim = 0;
   }
 
+  /** How many texels a side the shadows get. (Changing the shadow *type* on the fly breaks compiled materials.) */
+  sharpness(size) {
+    const { shadow } = this.sun;
+    if (shadow.mapSize.x === size) return;
+    shadow.mapSize.set(size, size);
+    shadow.map?.dispose();
+    shadow.map = null;
+  }
+
   set(timeOfDay) {
     const l = LIGHT[timeOfDay] ?? LIGHT.day;
     this.now = l;

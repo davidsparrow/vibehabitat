@@ -1,5 +1,6 @@
 // Takes pictures of the 3D garden in chosen states, without a display:
-//   node packs/harvest-garden/3d/shots.mjs --out /tmp/shots [--only wide,night] [--size 1280x760] [--tier 0]
+//   node packs/harvest-garden/3d/shots.mjs --out /tmp/shots [--only wide,night] [--size 1280x760] [--tier 0,3]
+//   ... --scale 2                          twice the pixels, for a picture people will see
 //   ... --film 6 --fps 24 --only wide     frames of a film instead (then: ffmpeg -i wide-%04d.jpg)
 // Software WebGL is slow, so each picture is one still frame, simulated up to and then drawn.
 import { chromium } from '@playwright/test';
@@ -15,7 +16,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = arg('--out', join(here, 'shots'));
 const only = arg('--only', '').split(',').filter(Boolean);
 const [width, height] = arg('--size', '1280x760').split('x').map(Number);
-const tier = Number(arg('--tier', 0));
+const tiers = arg('--tier', '0').split(',').map(Number); // several: each in turn on one page, as when it steps down
 const film = Number(arg('--film', 0));
 const fps = Number(arg('--fps', 24));
 const zoom = arg('--zoom', '') && arg('--zoom').split(',').map(Number); // x,y,z,distance[,angle,elevation]: a look at one thing
@@ -42,6 +43,7 @@ export const SHOTS = {
   waiting: { shot: 0, progress: 0.6, then: { stopped: true, activity: { state: 'WAITING_FOR_USER' }, for: 6 } },
   blocked: { shot: 0, progress: 0.6, theme: 'flowers', time: 'golden', then: { stopped: true, activity: { state: 'BLOCKED' }, for: 6 } },
   harvest: { shot: 5, progress: 1, then: { arrived: true, for: 8 } },
+  season: { shot: 0, progress: 0.02, lapse: 6, calls },                 // with --film: a whole journey, six times as fast
   home: { shot: 0, progress: 1, theme: 'orchard', time: 'morning', then: { arrived: true, for: 21 } },
 };
 
@@ -56,20 +58,23 @@ const server = createServer((req, res) => {
   createReadStream(file).pipe(res);
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const cost = process.argv.includes('--cost'); // what each part of the scene costs to draw
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let failed = false;
 try {
-  const page = await browser.newPage({ viewport: { width, height } });
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ReadPixels|GPU stall|favicon|404/.test(m.text()) && ((failed ||= m.type() === 'error'), console.log(m.type(), m.text().slice(0, 1500))));
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(arg('--scale', 1)) });
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/ReadPixels|GPU stall|favicon|404/.test(m.text()) && ((failed ||= m.type() === 'error' || /GL_INVALID/.test(m.text())), console.log(m.type(), m.text().slice(0, 1500))));
   page.on('pageerror', (e) => { failed = true; console.log('PAGEERROR', e.stack.slice(0, 900)); });
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => window.world, null, { timeout: 40_000 });
-  for (const [name, s] of Object.entries(SHOTS)) {
-    if (only.length && !only.includes(name)) continue;
+  for (const [shot, s] of Object.entries(SHOTS)) for (const tier of tiers) {
+    if (only.length && !only.includes(shot)) continue;
+    const name = tiers.length > 1 ? `${shot}-t${tier}` : shot;
     const t = Date.now();
     const info = await page.evaluate(({ s, team, tier, zoom, name }) => {
       Object.assign(LAB, { shot: s.shot, tier });
       const w = window.world;
+      dispatchEvent(new Event('resize'));     // takes up the tier
       const act = (o) => ({ state: 'AGENT_ACTIVE', toolCalls: 4, errorIntensity: 0, warning: false, ...o });
       const crew = s.crew ?? team;
       window.st = { worldKey: name + Math.random(), seed: 7, variantId: s.theme ?? 'vegetables', timeOfDay: s.time ?? 'day', progress: s.progress, behavior: 'cruise', targetSpeed: 1 };
@@ -101,17 +106,32 @@ try {
       w.renderer.info.reset();
       w.count = 0;
       w.render(1 / 60);
-      const i = w.renderer.info.render;
+      const i = { ...w.renderer.info.render };
       w.count = 0;
       w.render(1 / 60);
       return { calls: i.calls, triangles: i.triangles };
     }, { s, team, tier, zoom, name });
     if (!film) await page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 92 });
     for (let i = 0; i < film * fps; i++) {
-      await page.evaluate((dt) => { live(0); const n = Math.round(dt * 60); for (let k = 0; k < n; k++) world.tick(1 / 60); look(); world.count = 0; world.render(dt); }, 1 / fps);
+      await page.evaluate(({ dt, lapse, at }) => { if (lapse) st.progress = 0.02 + 0.96 * at; const n = Math.round(dt * 60 * (lapse ?? 1)); for (let k = 0; k < n; k++) world.tick(1 / 60); look(); world.count = 0; world.render(dt); }, { dt: 1 / fps, lapse: s.lapse, at: i / (film * fps - 1) });
       await page.screenshot({ path: join(out, `${name}-${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 88 });
     }
     console.log(name, `${Date.now() - t} ms`, JSON.stringify(info));
+    if (cost) console.log('one step of the simulation:', await page.evaluate(() => { const t = performance.now(); live(20); return ((performance.now() - t) / 600).toFixed(2); }), 'ms');
+    if (cost) console.table(await page.evaluate(() => {
+      const of = ['ground', 'tree', 'beds', 'fruit', 'people', 'creatures', 'weather', 'harvest'];
+      return Object.fromEntries(of.map((k) => {
+        const sum = { meshes: 0, triangles: 0, shadowed: 0 };
+        world[k].group.traverseVisible((o) => {
+          if (!o.isMesh) return;
+          const n = ((o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1);
+          sum.meshes++;
+          sum.triangles += n;
+          if (o.castShadow) sum.shadowed += n;
+        });
+        return [k, sum];
+      }));
+    }));
   }
 } finally {
   await browser.close();

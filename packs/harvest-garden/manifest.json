@@ -1,6 +1,6 @@
 {
   "id": "harvest-garden",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Harvest Garden",
   "subtitle": "Seedbed → Harvest",
   "region": "Plot 1",
@@ -11,7 +11,7 @@
   "authenticity": "dream",
   "travelMode": "drive",
   "drivingSide": "right",
-  "description": "Not a tour: a garden that grows while you work. Beds fill with seedlings as the journey goes on, gardeners tend them while your agents work, rain passes while tests run, pests show while problems are open, and the harvest is the arrival. Change the theme for flowers, a night garden or an orchard.",
+  "description": "Not a tour: a walled garden, the size of a table, that grows while you work. Beds fill with seedlings as the journey goes on, gardeners tend them while your agents work, rain passes while tests run, pests show while problems are open, and the harvest is the arrival. Change the theme for flowers, a night garden or an orchard.",
   "tags": [
     "garden",
     "growing",
@@ -205,9 +205,10 @@
   },
   "facts": [
     "A bed fills with seedlings as the journey goes on; nothing grows while the car is stopped.",
-    "One gardener per agent at work; tool calls are watering.",
-    "Rain passes over the beds while tests run; pests sit on a plant while problems are open.",
-    "The harvest is the arrival: the baskets fill and the cart leaves."
+    "One gardener per agent; what the gardener does is the tool call: digging for an edit, watering for a command.",
+    "Rain passes over the beds while tests run; pests sit on the plants while problems are open.",
+    "The harvest is the arrival: the baskets fill and the cart leaves.",
+    "It opens in 3D on a computer with a graphics chip, and drawn flat anywhere else."
   ],
   "audio": {
     "ambience": [
@@ -220,7 +221,8 @@
     "generation": "procedural",
     "license": "Included with VibeHabitat",
     "sources": [
-      "An imaginary walled garden; the second reference world pack"
+      "An imaginary walled garden; the second reference world pack",
+      "3D parts modelled in Blender from code; no outside models or textures"
     ]
   },
   "world": {

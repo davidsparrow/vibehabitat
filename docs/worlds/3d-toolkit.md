@@ -65,5 +65,15 @@ It would suit the site's hero film and video Journey Packs, rewritten to use Ble
 ## Where to go next
 
 1. Run Watchworks on two or three real machines. The look is settled; the cost is not.
-2. If it holds up, it is what the Widget Factory was a sketch for. The Harvest Garden could follow by the same route.
-3. Move what a second 3D world would share (materials, light, quality tiers) out of the prototype. Not before there is a second one.
+2. If it holds up, it is what the Widget Factory was a sketch for.
+3. Move what the two 3D worlds share (the composer, quality tiers, the picture rig) into one place. The second one is below.
+
+## The second one: the Harvest Garden
+
+The built-in [Harvest Garden](../../packs/harvest-garden/3d/README.md) followed by the same route, and is the first 3D world to ship. What it adds to the lessons above:
+
+- **One pack, two ways to draw it.** `world/boot.js` opens the 3D garden where there is a graphics chip and the flat one where there isn't, and swaps them mid-journey if 3D can't keep up. A world that needs a good machine can do the same; nobody should have to read a warning.
+- **Give each thing its own clock.** Seeded traits, a spring each, a delay before noticing anything. It is cheap (0.2 ms a frame for the whole garden), and a test can measure it.
+- **Blender writes painted colours only for materials that read them.** Wire a Color Attribute node into each material, or every part arrives white.
+- **Don't change `renderer.shadowMap.type` while running.** Materials compiled for the old type stop drawing, and only their shadows are left. Change the shadow map's size instead.
+- **Compile the shaders before showing anything**: `compileAsync` with the composer's input buffer set as the render target, or three.js compiles a second set for it at the first frame.

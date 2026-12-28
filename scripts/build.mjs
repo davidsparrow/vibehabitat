@@ -8,6 +8,7 @@ import * as esbuild from 'esbuild';
 import { copyFile, cp, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { options as garden3d } from '../packs/harvest-garden/3d/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -62,6 +63,8 @@ const builds = [
     target: ['chrome110', 'firefox115', 'safari16'],
     loader: { '.css': 'css' },
   },
+  // The Harvest Garden's 3D half, into the pack's page folder.
+  { ...garden3d, outfile: join(root, 'dist/webview/packs/harvest-garden/world/garden3d.js') },
 ];
 
 async function copyStatic() {

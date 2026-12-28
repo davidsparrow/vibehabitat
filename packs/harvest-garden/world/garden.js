@@ -1,4 +1,5 @@
-// The Harvest Garden: a world that is not a tour. Six beds inside a wall fill with plants as the
+// The Harvest Garden drawn flat, for machines without a graphics chip (boot.js picks; the 3D one is
+// ../3d). A world that is not a tour. Six beds inside a wall fill with plants as the
 // journey goes on, bed by bed, seed to fruit. Each agent is a gardener, kept by its tag: it comes
 // in at the gate, works the growing bed, and leaves by the gate when the agent goes. A crew
 // agent is a smaller helper in its lead's colours, its hat band the colour of its job, working
@@ -13,9 +14,9 @@
 // joins the shelf on the wall. The garden keeps its jars from one session to the next.
 // No words anywhere: the display's HUD says what is going on.
 //
-// A world pack page: it runs in a sandboxed frame inside a VibeHabitat display and hears the
-// session through VibeHabitatWorld (vibehabitat-world.js). Themes are the pack's variants.
-(function () {
+// `create(canvas, host)` returns what boot.js drives, which are VibeHabitatWorld's handlers;
+// `host` is { save(data), sendStats(stats) }. Themes are the pack's variants.
+window.HarvestGarden2D = { create: function (canvas, host) {
   'use strict';
   var W = 1600;
   var H = 900;
@@ -45,7 +46,6 @@
     sunset: ['#6a6ca6', '#ff9c6b'], dusk: ['#374070', '#a890b6'], night: ['#0c1230', '#1c2650'],
   };
 
-  var canvas = document.getElementById('garden');
   var ctx = canvas.getContext('2d');
   var manifest = null;
   var prefs = { lowGpu: false, fps: 60 };
@@ -86,6 +86,7 @@
 
   var running = false;
   var raf = 0;
+  var timer = 0;
   var last = 0;
   var fps = 0;
   var fpsFrames = 0;
@@ -95,7 +96,7 @@
 
   for (var i = 0; i < 3; i++) butterflies.push({ x: 300 + i * 400, y: 300 + i * 40, t: i * 2 });
 
-  var vt = VibeHabitatWorld.connect({
+  var view = {
     onInit: function (init) {
       manifest = init.manifest;
       prefs = init.prefs;
@@ -124,18 +125,24 @@
       else if (e.type === 'status' && e.agent) g.status = e.agent.status;
     },
     onPrefs: function (p) { prefs = p; resize(); },
-    onMode: function (m) { mode = m; if (m === 'work') pause(); else resume(); },
+    onMode: function (m) { mode = m; },
     onStart: function () { running = true; resize(); resume(); },
     onStop: function () { running = false; pause(); },
     onCapture: function () { return canvas; },
-  });
+  };
 
   function cruiseSpeed() { return manifest && manifest.cruiseSpeed ? manifest.cruiseSpeed : 12; }
-  function pause() { cancelAnimationFrame(raf); raf = 0; }
+  function pause() { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; }
   function resume() {
-    if (!running || raf || document.hidden || mode === 'work') return;
+    if (!running || raf || timer || document.hidden) return;
     last = performance.now();
-    raf = requestAnimationFrame(frame);
+    next();
+  }
+  function next() {
+    // Work Mode gets four frames a second: next to nothing, but a world that says nothing is taken for hung.
+    var wait = mode === 'work' ? 238 : prefs.fps === 30 ? 16 : 0;
+    if (wait) timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, wait);
+    else raf = requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else resume(); });
   window.addEventListener('resize', resize);
@@ -157,10 +164,9 @@
       fps = Math.round((fpsFrames * 1000) / (now - fpsAt));
       fpsFrames = 0;
       fpsAt = now;
-      vt.sendStats({ fps: fps, pixelRatio: window.devicePixelRatio || 1, speed: v * cruiseSpeed() });
+      host.sendStats({ fps: fps, pixelRatio: window.devicePixelRatio || 1, speed: v * cruiseSpeed() });
     }
-    if (prefs.fps === 30) setTimeout(function () { raf = requestAnimationFrame(frame); }, 16);
-    else raf = requestAnimationFrame(frame);
+    next();
   }
 
   function bedX(i) { return BED_X0 + i * (BED_W + BED_GAP); }
@@ -301,7 +307,7 @@
       if (harvest >= 1 && worldKey && lastHarvestKey !== worldKey) {
         lastHarvestKey = worldKey;
         jars = jars.concat([{ theme: st.variantId }]).slice(-MAX_JARS);
-        vt.save({ jars: jars, lastKey: lastHarvestKey });
+        host.save({ jars: jars, lastKey: lastHarvestKey });
       }
     }
     else if (st && st.progress < 0.05) { harvest = Math.max(0, harvest - 0.5 * dt); if (harvest === 0 && growth > st.progress * BEDS * PLANTS_PER_BED + 1) growth = st.progress * BEDS * PLANTS_PER_BED; }
@@ -618,4 +624,6 @@
     ctx.fillStyle = night ? 'rgba(60, 70, 90, 0.9)' : 'rgba(225, 232, 240, 0.95)';
     [[0, 0, 70], [60, -20, 60], [120, 0, 70], [60, 20, 50]].forEach(function (c) { ctx.beginPath(); ctx.arc(x + c[0] * size, y + c[1] * size, c[2] * size, 0, Math.PI * 2); ctx.fill(); });
   }
-})();
+
+  return view;
+} };

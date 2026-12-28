@@ -79,7 +79,9 @@ test('the Harvest Garden is the second pack world: it runs in its own frame and 
   await page.getByLabel('Journey objective').fill('A season');
   await page.getByRole('button', { name: 'Depart now' }).click();
   await expect(page.locator('#vibehabitat')).toHaveAttribute('data-world-pack', 'harvest-garden');
+  // Software WebGL, as here, is no graphics chip: the flat garden.
   await expect(page.frameLocator('iframe[name="vt-world"]').locator('canvas#garden')).toBeVisible({ timeout: 15_000 });
+  await expect(page.frameLocator('iframe[name="vt-world"]').locator('canvas#garden3d')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as any).vibehabitat.world?.stats.fps ?? 0), { timeout: 15_000 }).toBeGreaterThan(0);
   // Over a pack world the dash folds away to the bell and the badges; the toggle brings it back.
   await expect(page.locator('.cockpit')).toHaveClass(/hud-collapsed/);
@@ -87,3 +89,52 @@ test('the Harvest Garden is the second pack world: it runs in its own frame and 
   await expect(page.locator('.cockpit')).not.toHaveClass(/hud-collapsed/);
   await page.screenshot({ path: 'test-results/world-garden.png' });
 });
+
+test('the Harvest Garden in 3D runs in the same frame, and Low GPU mode swaps it for the flat one on the spot', async ({ page }) => {
+  // Drawn by the processor here: a small window and the least detail.
+  test.slow();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (/Harvest Garden|THREE|Content Security|GL_INVALID/.test(m.text()) && !/KHR_parallel/.test(m.text()) && m.type() !== 'log') errors.push(m.text()); });
+  await page.setViewportSize({ width: 640, height: 420 });
+  await page.addInitScript(() => ((window as any).GARDEN_LAB = { tier: 3 }));
+  await page.goto('/?fresh&autopilot=0&speed=50');
+  const card = page.locator('.picker.show .card', { has: page.locator('h3', { hasText: 'Harvest Garden' }) });
+  await card.getByRole('button', { name: /Get Ticket/i }).click();
+  await page.getByLabel('Journey objective').fill('A season');
+  await page.getByRole('button', { name: 'Depart now' }).click();
+  const frame = page.frameLocator('iframe[name="vt-world"]');
+  await expect(frame.locator('canvas#garden3d.up')).toBeVisible({ timeout: 60_000 });
+  await expect(frame.locator('canvas#garden')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => (window as any).vibehabitat.world?.stats.fps ?? 0), { timeout: 60_000 }).toBeGreaterThan(0);
+  await page.screenshot({ path: 'test-results/world-garden-3d.png' });
+  // A window that changes shape, and a drop in detail on the way, draw without a graphics error.
+  await page.setViewportSize({ width: 420, height: 420 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => (window as any).vibehabitat.updatePrefs((p: any) => (p.lowGpu = true)));
+  await expect(frame.locator('canvas#garden')).toBeVisible();
+  await expect(frame.locator('canvas#garden3d')).toHaveCount(0);
+  await expect(page.locator('#vibehabitat')).toHaveAttribute('data-world', 'html');
+  expect(errors).toEqual([]);
+});
+
+for (const kind of ['flat', '3D']) {
+  test(`the ${kind} Harvest Garden is still there after a while in Work Mode`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 640, height: 420 });
+    if (kind === '3D') await page.addInitScript(() => ((window as any).GARDEN_LAB = { tier: 3 }));
+    await page.goto('/?fresh&autopilot=0&speed=50');
+    const card = page.locator('.picker.show .card', { has: page.locator('h3', { hasText: 'Harvest Garden' }) });
+    await card.getByRole('button', { name: /Get Ticket/i }).click();
+    await page.getByLabel('Journey objective').fill('A season');
+    await page.getByRole('button', { name: 'Depart now' }).click();
+    await expect(page.frameLocator('iframe[name="vt-world"]').locator(kind === '3D' ? 'canvas#garden3d.up' : 'canvas#garden')).toBeVisible({ timeout: 60_000 });
+    await page.evaluate(() => (window as any).vibehabitat.updatePrefs((p: any) => (p.mode = 'work')));
+    // Six seconds without a word and the display takes a world for hung.
+    await page.waitForTimeout(8_500);
+    await expect(page.locator('#vibehabitat')).toHaveAttribute('data-world', 'html');
+    const { fps } = await page.evaluate(() => (window as any).vibehabitat.world.stats);
+    expect(fps).toBeGreaterThan(0);
+    expect(fps).toBeLessThanOrEqual(8);
+  });
+}
