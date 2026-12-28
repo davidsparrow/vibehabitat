@@ -85,6 +85,7 @@ const MIME: Record<string, string> = {
   '.m4a': 'audio/mp4',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
+  '.glb': 'model/gltf-binary',
 };
 
 const BASE_HEADERS = {

@@ -88,6 +88,7 @@ describe('CompanionServer', () => {
     userPackDir = mkdtempSync(join(tmpdir(), 'vibehabitat-pack-'));
     mkdirSync(join(userPackDir, 'world'));
     writeFileSync(join(userPackDir, 'world', 'index.html'), '<!doctype html><title>garden</title>');
+    writeFileSync(join(userPackDir, 'world', 'plants.glb'), 'glTF');
     writeFileSync(join(userPackDir, 'manifest.json'), '{}');
     session.startJourney('california-coast', 'day-trip');
     server = new CompanionServer({
@@ -126,6 +127,10 @@ describe('CompanionServer', () => {
     expect(user.status).toBe(200);
     expect(user.body).toContain('garden');
     expect((await get('/packs/my-garden/manifest.json')).status).toBe(200);
+    // A 3D world's models: a type the server doesn't know is a 404, and the world's asset() fails.
+    const model = await get('/packs/my-garden/world/plants.glb');
+    expect(model.status).toBe(200);
+    expect(model.headers['content-type']).toBe('model/gltf-binary');
     expect((await get('/packs/my-garden/../app.js')).status).toBe(404);
     expect((await get('/packs/my-garden/world/..%2F..%2Fapp.js')).status).toBe(404);
     expect((await get('/packs/nobody/world/index.html')).status).toBe(404);
