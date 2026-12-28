@@ -108,9 +108,12 @@ test('the Harvest Garden in 3D runs in the same frame, and Low GPU mode swaps it
   await expect(frame.locator('canvas#garden')).toBeHidden();
   await expect.poll(() => page.evaluate(() => (window as any).vibehabitat.world?.stats.fps ?? 0), { timeout: 60_000 }).toBeGreaterThan(0);
   await page.screenshot({ path: 'test-results/world-garden-3d.png' });
-  // A window that changes shape, and a drop in detail on the way, draw without a graphics error.
-  await page.setViewportSize({ width: 420, height: 420 });
-  await page.waitForTimeout(1500);
+  // Each level of detail, reached from another as on a machine that can't keep up, draws without a graphics error.
+  for (const [tier, width] of [[1, 420], [3, 520], [1, 640], [3, 420], [2, 520]]) {
+    await page.frame('vt-world')!.evaluate((t) => ((window as any).GARDEN_LAB.tier = t), tier);
+    await page.setViewportSize({ width, height: 420 });
+    await page.waitForTimeout(2000);
+  }
   await page.evaluate(() => (window as any).vibehabitat.updatePrefs((p: any) => (p.lowGpu = true)));
   await expect(frame.locator('canvas#garden')).toBeVisible();
   await expect(frame.locator('canvas#garden3d')).toHaveCount(0);

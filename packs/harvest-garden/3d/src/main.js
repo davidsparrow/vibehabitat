@@ -165,6 +165,7 @@ export function create(canvas, host, lab) {
       this.renderer.setSize(w, h, false);
       this.composer.setSize(w, h, false);
       this.light.sharpness(t.shadow);
+      this.renderer.shadowMap.needsUpdate = true;   // a new, empty map can't wait for its turn
       this.ao.enabled = t.ao;
       this.dof.enabled = t.dof;
       // Whichever pass is last has to be the one that draws on the canvas.
@@ -360,6 +361,41 @@ export function create(canvas, host, lab) {
     next();
   }
 
+  /** Tells the display it is getting there, and lets the page catch up. Six silent seconds count as hung. */
+  function breathe() {
+    host.sendStats({ fps: 0, pixelRatio: 1, speed: 0 });
+    return new Promise((ok) => setTimeout(ok, 0));
+  }
+
+  /** Everything drawn once, a few things at a time and very small, so no one frame has all the shaders to compile. */
+  async function warm(w) {
+    const { renderer, scene, composer } = w;
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+      // Where the browser can, they compile off to the side first, for the buffer they will be drawn into.
+      renderer.setRenderTarget(composer.inputBuffer);
+      await renderer.compileAsync(scene, w.camera);
+      renderer.setRenderTarget(null);
+    }
+    const things = [];
+    scene.traverse((o) => { if (o.isMesh && o.visible) things.push(o); });
+    for (const o of things) o.visible = false;
+    renderer.setPixelRatio(1);
+    composer.setSize(96, 64, false);
+    w.light.sharpness(128);
+    let since = performance.now();
+    for (let i = 0; i < things.length && !disposed; i += 10) {
+      const few = things.slice(i, i + 10);
+      for (const o of few) o.visible = true;
+      renderer.shadowMap.needsUpdate = true;
+      composer.render(0);
+      for (const o of few) o.visible = false;
+      w.ao.enabled = w.dof.enabled = false;     // once is enough for the lens; resize() puts them back
+      if (performance.now() - since > 100) { await breathe(); since = performance.now(); }
+    }
+    for (const o of things) o.visible = true;
+    if (!disposed) w.resize();
+  }
+
   const resize = () => world?.resize();
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', next);
@@ -369,12 +405,11 @@ export function create(canvas, host, lab) {
     const gltf = await new GLTFLoader().parseAsync(data, '');
     if (disposed) return;
     tier = lab?.tier ?? 0;
+    await breathe();
     const w = new Garden(gltf);
     canvas.addEventListener('webglcontextlost', () => { if (!disposed) host.giveUp('the graphics card dropped the 3D garden'); });
-    // The shaders compile off to the side, while the page can still answer the display.
-    w.renderer.setRenderTarget(w.composer.inputBuffer);
-    await w.renderer.compileAsync(w.scene, w.camera);
-    w.renderer.setRenderTarget(null);
+    await breathe();
+    if (!disposed) await warm(w);
     if (disposed) return;
     world = w;
     if (world.key !== keyOf(state)) world.open();
