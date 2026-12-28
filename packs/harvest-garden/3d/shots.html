@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Harvest Garden: a frame for a picture</title>
+<!-- Holds the 3D garden still for shots.mjs. A display never loads this page. -->
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: #222 } canvas { display: block; width: 100%; height: 100% }</style>
+<canvas id="garden"></canvas>
+<script src="/bundle.js"></script>
+<script>
+  window.LAB = {};
+  window.saved = [];
+  window.view = HarvestGarden3D.create(document.getElementById('garden'), {
+    asset: (p) => fetch('/' + p).then((r) => r.blob()),
+    save: (d) => window.saved.push(d),
+    sendStats() {},
+    giveUp: (why) => console.error('gave up: ' + why),
+  }, window.LAB);
+  view.onInit({ prefs: { fps: 60 }, mode: 'tour', manifest: { cruiseSpeed: 12 }, store: { jars: ['vegetables', 'flowers', 'orchard', 'night-garden', 'flowers', 'vegetables', 'orchard', 'orchard', 'vegetables', 'night-garden', 'flowers'].map((theme) => ({ theme })) } });
+  view.ready.then((w) => (window.world = w), (e) => console.error(e.stack));
+</script>
