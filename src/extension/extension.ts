@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
 import type { DevEventBody } from '../core/events';
-import { footageClips, parseFootage, type FootageManifest } from '../core/footage';
+import { footageClips, mapFootage, parseFootage, type FootageManifest } from '../core/footage';
 import { normalizeDeck } from '../core/music';
 import type { ClientCommand, ClientPrefs, DisplayMode, HostInfo, HostMessage } from '../core/protocol';
 import { VibeHabitatSession, type KeyValueStore, type SessionOptions } from '../core/session';
@@ -311,8 +311,7 @@ class VibeHabitatHost implements CommandHost {
     const f = this.footage;
     if (!f || display !== 'panel') return undefined;
     const url = (name: string) => this.panel.mediaUri(join(f.dir, name)) ?? '';
-    const m = f.manifest;
-    const out = { ...m, cruise: m.cruise.map(url), stop: url(m.stop), ...(m.arrival ? { arrival: url(m.arrival) } : {}) };
+    const out = mapFootage(f.manifest, url);
     return out.stop ? out : undefined;
   }
 

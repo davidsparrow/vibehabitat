@@ -1,4 +1,4 @@
-import { videoScene, type FootageManifest } from '../../../core/footage';
+import { videoProgress, videoScene, type FootageManifest } from '../../../core/footage';
 import type { ClientPrefs, DisplayMode, TourSnapshot } from '../../../core/protocol';
 import type { RendererStats, RenderState } from '../../../core/renderState';
 import { h } from '../../ui/dom';
@@ -15,12 +15,14 @@ export interface VideoWorldOptions {
 /**
  * The video tour as a World: footage of the drive with the car composited in, played in place of a drawn stage.
  * The host brings the footage (`vibehabitat.footage.dir` in VS Code, `?footage=` in the demo). The car on video has
- * two speeds, cruise and stopped, so this world reads only the snapshot: driving, stopped or arrived.
+ * two speeds, cruise and stopped, so this world reads only the snapshot: driving, stopped, on a break or arrived, and
+ * how far the journey is for footage that builds up. Footage that belongs to a pack stands in for that pack's world.
  */
 export class VideoWorld implements World {
   readonly id = 'video' as const;
   readonly el = h('div', { class: 'world world-video' });
   private readonly tour: VideoTour;
+  private footage: FootageManifest;
   private cruiseSpeed = 0;
   private mode: DisplayMode;
   private reducedMotion: boolean;
@@ -29,6 +31,7 @@ export class VideoWorld implements World {
   constructor(prefs: ClientPrefs, opts: VideoWorldOptions) {
     this.mode = prefs.mode;
     this.reducedMotion = prefs.reducedMotion;
+    this.footage = opts.footage;
     this.tour = new VideoTour(opts.footage, opts.onFault);
     this.tour.setActive(false);
     this.el.append(this.tour.el);
@@ -41,6 +44,7 @@ export class VideoWorld implements World {
   }
 
   setFootage(footage: FootageManifest): void {
+    this.footage = footage;
     this.tour.setFootage(footage);
   }
 
@@ -49,7 +53,8 @@ export class VideoWorld implements World {
   }
 
   setSnapshot(snapshot: TourSnapshot): void {
-    this.tour.show(videoScene(snapshot));
+    this.tour.setProgress(videoProgress(snapshot));
+    this.tour.show(videoScene(snapshot, !!this.footage.break));
   }
 
   setPrefs(prefs: ClientPrefs): void {

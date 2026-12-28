@@ -1,0 +1,9 @@
+{
+  "pack": "widget-factory",
+  "cruise": ["c-start-seamless.mp4", "c-working-seamless.mp4", "c-nearly-seamless.mp4"],
+  "cruiseFrom": [0, 0.08, 0.7],
+  "stop": "c-waiting-seamless.mp4",
+  "break": "c-break-seamless.mp4",
+  "arrival": "c-done-seamless.mp4",
+  "cruiseRate": 1
+}

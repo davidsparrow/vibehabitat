@@ -6,6 +6,7 @@
 // the stop clip and comes back to the drive. Screenshots and JSON go to --out <dir>.
 //
 //   npm run build && node scripts/worlds/vscode-video-check.mjs --footage <dir with footage.json> --out /tmp/shots
+//   (footage that names a pack: add --pack with that pack's title, e.g. --pack 'Widget Factory')
 //
 // Needs the Playwright dev dependency and VS Code at /Applications. The user-data-dir must be short.
 import { _electron as electron } from '@playwright/test';
@@ -115,7 +116,7 @@ steps.playing = await waitFor('the video world playing', (s) => s.world === 'vid
 await hook({ hook_event_name: 'SessionStart' });
 await hook({ hook_event_name: 'UserPromptSubmit' });
 await hook({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_use_id: 'toolu_check_1' });
-steps.driving = await waitFor('the drive once Claude is working', (s) => !s.stopped && manifest.cruise.includes(s.clip) && s.rate > 1 && s.t > 3, 30);
+steps.driving = await waitFor('the drive once Claude is working', (s) => !s.stopped && manifest.cruise.includes(s.clip) && s.rate > 0.9 && s.t > 3, 30);
 await win.screenshot({ path: join(out, 'vscode-video-drive.png') });
 await hook({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_use_id: 'toolu_check_2' });
 await hook({ hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_use_id: 'toolu_check_2' });
@@ -124,7 +125,7 @@ await win.waitForTimeout(1500);
 await win.screenshot({ path: join(out, 'vscode-video-stop.png') });
 await hook({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_use_id: 'toolu_check_2' });
 await hook({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_use_id: 'toolu_check_3' });
-steps.resumed = await waitFor('the drive again after the approval', (s) => !s.stopped && manifest.cruise.includes(s.clip) && s.rate > 1, 20);
+steps.resumed = await waitFor('the drive again after the approval', (s) => !s.stopped && manifest.cruise.includes(s.clip) && s.rate > 0.9, 20);
 await frame.evaluate(() => window.vibehabitat.setMode('tour'));
 await win.waitForTimeout(2500);
 await win.screenshot({ path: join(out, 'vscode-video-tour.png') });

@@ -1,4 +1,4 @@
-import type { FootageManifest, VideoScene } from '../../../core/footage';
+import { nextCruise, type FootageManifest, type VideoScene } from '../../../core/footage';
 import { h } from '../../ui/dom';
 
 /** One dissolve, as in the tour builds: 1 s. */
@@ -16,9 +16,9 @@ interface Ramp {
 }
 
 /**
- * Plays the video tour: the drive, a stop or the arrival (`videoScene`), each a playlist of clips joined by 1 s
- * dissolves on two stacked `<video>` elements. The drive cycles through the cruise stretches in road order at the
- * footage's cruise rate. Going to a stop it eases down to a crawl, then dissolves to the stop clip, which loops by
+ * Plays the video tour: the drive, a stop, a break or the arrival (`videoScene`), each a playlist of clips joined by
+ * 1 s dissolves on two stacked `<video>` elements. The drive cycles through the cruise stretches in road order at the
+ * footage's cruise rate, or loops the one for the journey's progress when the footage has stages (`cruiseFrom`). Going to a stop it eases down to a crawl, then dissolves to the stop clip, which loops by
  * dissolving into itself; coming back it dissolves to where the drive left off and pulls away from a crawl. A stop
  * called off before its dissolve just speeds back up.
  */
@@ -33,6 +33,8 @@ export class VideoTour {
   private want: VideoScene = 'stop';
   /** Where the drive picks up after a stop. */
   private resume = { item: 0, at: 0 };
+  /** The journey's progress, which picks the cruise clip of footage with stages. */
+  private progress = 0;
   private rate = 1;
   private ramp?: Ramp;
   private fading = false;
@@ -75,6 +77,11 @@ export class VideoTour {
     this.show(this.want, true);
   }
 
+  /** The journey's progress; footage with stages moves on to a new one when the clip on screen ends. */
+  setProgress(progress: number): void {
+    this.progress = progress;
+  }
+
   /** Called with every snapshot; only a change of scene does anything. */
   show(scene: VideoScene, force = false): void {
     if (scene === this.want && this.showing && !force) return;
@@ -89,8 +96,10 @@ export class VideoTour {
       else this.rampTo(CRAWL, () => this.leaveDrive());
       return;
     }
-    if (scene === 'drive') this.dissolve('drive', this.resume.item, this.resume.at, CRAWL, () => this.rampTo(this.footage.cruiseRate));
-    else if (scene !== this.showing) this.dissolve(scene, 0, 0, 1);
+    if (scene === 'drive') {
+      const { item, at } = this.resumeAt();
+      this.dissolve('drive', item, at, CRAWL, () => this.rampTo(this.footage.cruiseRate));
+    } else if (scene !== this.showing) this.dissolve(scene, 0, 0, 1);
   }
 
   /** Pauses while the tour is hidden (Work mode) or motion is reduced; picks up where it was. */
@@ -131,7 +140,15 @@ export class VideoTour {
 
   private playlist(scene: VideoScene): string[] {
     if (scene === 'drive') return this.footage.cruise;
-    return [scene === 'arrive' ? (this.footage.arrival ?? this.footage.stop) : this.footage.stop];
+    const { stop, arrival, break: pause } = this.footage;
+    return [(scene === 'arrive' ? arrival : scene === 'break' ? pause : undefined) ?? stop];
+  }
+
+  /** Where the drive picks up: where it left off, unless the journey has reached another stage since. */
+  private resumeAt(): { item: number; at: number } {
+    if (!this.footage.cruiseFrom) return this.resume;
+    const item = nextCruise(this.footage, this.resume.item, this.progress);
+    return item === this.resume.item ? this.resume : { item, at: 0 };
   }
 
   /** The first clip: no dissolve, the drive already pulling away. */
@@ -140,9 +157,9 @@ export class VideoTour {
     const v = this.vids[this.front];
     const rate = scene === 'drive' ? CRAWL : 1;
     this.showing = scene;
-    this.item = 0;
+    this.item = scene === 'drive' ? this.resumeAt().item : 0;
     this.fading = true; // like a dissolve: a change of scene waits for the first clip
-    void this.load(v, this.playlist(scene)[0], 0).then(() => {
+    void this.load(v, this.playlist(scene)[this.item], 0).then(() => {
       if (gen !== this.gen) return;
       this.fading = false;
       this.setRate(rate);
@@ -228,9 +245,9 @@ export class VideoTour {
     // Near the end of a clip, dissolve into the next one of the playlist (a single clip dissolves into itself).
     const v = this.vids[this.front];
     if (!this.fading && this.showing && v.duration && v.duration - v.currentTime <= (DISSOLVE_MS / 1000) * Math.max(v.playbackRate, 0.1) + 0.05) {
-      const list = this.playlist(this.showing);
+      const next = this.showing === 'drive' ? nextCruise(this.footage, this.item, this.progress) : 0;
       const ramp = this.ramp;
-      this.dissolve(this.showing, (this.item + 1) % list.length, 0, this.rate, ramp ? () => (this.ramp = { ...ramp, from: this.rate, start: performance.now() }) : undefined);
+      this.dissolve(this.showing, next, 0, this.rate, ramp ? () => (this.ramp = { ...ramp, from: this.rate, start: performance.now() }) : undefined);
     }
     this.raf = requestAnimationFrame(this.tick);
   };

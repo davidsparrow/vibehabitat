@@ -1,5 +1,5 @@
 import './styles.css';
-import { parseFootage, type FootageManifest } from '../core/footage';
+import { mapFootage, parseFootage, type FootageManifest } from '../core/footage';
 import { validatePack, type JourneyPack } from '../core/packs';
 import { App } from './app';
 import { DemoHost } from './demo';
@@ -42,8 +42,7 @@ async function demoFootage(): Promise<FootageManifest | undefined> {
     const base = new URL(src, location.href);
     const { manifest, errors } = parseFootage(await (await fetch(base)).json());
     if (!manifest) throw new Error(errors.join('; '));
-    const url = (name: string) => new URL(name, base).toString();
-    return { ...manifest, cruise: manifest.cruise.map(url), stop: url(manifest.stop), ...(manifest.arrival ? { arrival: url(manifest.arrival) } : {}) };
+    return mapFootage(manifest, (name) => new URL(name, base).toString());
   } catch (err) {
     console.error(`VibeHabitat: no video tour footage at ${src} (start the demo with FOOTAGE=<dir>)`, err);
     return undefined;

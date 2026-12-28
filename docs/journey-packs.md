@@ -108,6 +108,22 @@ A pack can bring its own stage instead of a road: `"type": "world"` and a `world
 
 `html` is the page, relative to the pack folder; `protocol` is the world protocol version it speaks (1); `origins` lists any `https://` origins it fetches from while it runs, which the display adds to its content security policy and tells the user about (leave it out when the world needs nothing from the network). Its scene graph is the line's stations and its scenic stops are places on the floor, so the engine's progress, stops and arrival work unchanged. Variants are the world's themes: the same line makes nuts and bolts or skateboards. [Build your own world](worlds/build-your-own.md) is the guide; `~/.vibehabitat/packs/<id>/` is where an installed pack goes.
 
+## Footage that stands in for a world (`footage.json`)
+
+`vibehabitat.footage.dir` points the VS Code panel at a folder of clips and a `footage.json` naming them. The painted Widget Factory uses all of it ([`packs/widget-factory/footage.json`](../packs/widget-factory/footage.json)); its clips are not in the repository.
+
+| Key | What it does |
+| --- | --- |
+| `cruise` | The clips that play while work goes on. They take turns, unless `cruiseFrom` is given |
+| `cruiseFrom` | The progress (0 to 1) each `cruise` clip takes over at, rising from 0. The clip for the progress so far loops. The Factory: start, working from 0.08, nearly done from 0.7 |
+| `stop` | An agent needs you: a question, an approval, an error or, with pull-over on, a finished turn |
+| `break` | Optional. Nobody is working: three idle minutes, a refuel, or a session parked before its arrival. Without it, `stop` plays for the first two and `arrival` for the last |
+| `arrival` | Optional. The journey is done |
+| `cruiseRate` | Playback speed of the `cruise` clips, 0.5 to 2 (default 1.15) |
+| `pack` | Optional. The one pack this footage is for: it replaces that pack's own world, and every other pack keeps its usual stage |
+
+To try the painted Factory on a real project, without changing your settings or the project's: `npm run try:factory -- --footage <folder with the loops> --project <project folder>`.
+
 ## Honesty and licensing (PRD §53, §79)
 
 - Every pack declares its type, authenticity and provenance.

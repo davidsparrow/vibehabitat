@@ -39,7 +39,7 @@ export class App implements AppContext {
   private readonly faultedPacks = new Set<string>();
   /** What each world pack saved for itself, by pack id, as the host last said or a world here last saved. */
   private readonly worldData = new Map<string, unknown>();
-  /** The host's footage could not play on this display; road packs show the chosen stage until new footage comes. */
+  /** The host's footage could not play on this display; packs show their usual stage until new footage comes. */
   private videoFaulted = false;
   /** Why pack worlds were given up, for the console and the end-to-end checks. */
   readonly worldFaults: Array<{ packId: string; reason: string; detail?: string; at: number }> = [];
@@ -132,10 +132,13 @@ export class App implements AppContext {
 
   /** The world this pack can show: a world that drives the real road needs the pack's road geometry. */
   private worldFor(pack: JourneyPack | undefined): ClientPrefs['world'] {
+    const footage = this.videoFaulted ? undefined : this.host?.footage;
+    // Footage made for this pack plays in place of the pack's own world.
+    if (footage?.pack && footage.pack === pack?.id) return 'video';
     // A pack that is its own world (a factory, a garden) brings its stage along, unless it failed this journey.
     if (pack?.world) return this.faultedPacks.has(pack.id) ? 'procedural' : 'html';
-    // Footage from the host plays in place of the chosen stage.
-    if (this.host?.footage && !this.videoFaulted) return 'video';
+    // Any other footage from the host plays in place of the chosen stage.
+    if (footage && !footage.pack) return 'video';
     const id = this.prefs.world;
     if (worldInfo(id).needsGeo && pack && !pack.geo?.route) return 'procedural';
     return id;
@@ -211,7 +214,7 @@ export class App implements AppContext {
       if (id === 'html' && pack) this.root.dataset.worldPack = pack.id;
       else delete this.root.dataset.worldPack;
       // A world that is not a road gets the whole stage: the dash folds to its bell and badges until asked for.
-      this.cockpit.setCollapsed(id === 'html');
+      this.cockpit.setCollapsed(id === 'html' || (id === 'video' && !!pack?.world));
       this.pushRenderState();
     } catch (err) {
       // Graceful fallback for machines without WebGL (PRD §25).
