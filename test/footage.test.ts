@@ -61,9 +61,10 @@ describe('footage that belongs to a pack and builds up', () => {
   });
 
   it('takes the break when nobody is working, and the stop when somebody needs you', () => {
-    const at = (stopReason: string, journey: object = { phase: 'cruising' }) => ({ journey, motion: { stopped: true, stopReason } }) as unknown as TourSnapshot;
+    const at = (stopReason: string, journey: object = { phase: 'cruising' }, yourTurnAgent?: string) => ({ journey, motion: { stopped: true, stopReason }, activity: { yourTurnAgent } }) as unknown as TourSnapshot;
     expect(['idle', 'refuel', 'waiting', 'blocked', 'your-turn'].map((r) => videoScene(at(r), true))).toEqual(['break', 'break', 'stop', 'stop', 'stop']);
     expect(videoScene(at('idle'))).toBe('stop');
+    expect(videoScene(at('idle', { phase: 'cruising' }, 'Claude'), true)).toBe('stop'); // Claude finished long ago: still your move
     expect(videoScene(at('', { phase: 'parked' }), true)).toBe('break');
     expect(videoScene(at('', { phase: 'parked', arrivedAt: 5 }), true)).toBe('arrive');
   });

@@ -116,8 +116,8 @@ A pack can bring its own stage instead of a road: `"type": "world"` and a `world
 | --- | --- |
 | `cruise` | The clips that play while work goes on. They take turns, unless `cruiseFrom` is given |
 | `cruiseFrom` | The progress (0 to 1) each `cruise` clip takes over at, rising from 0. The clip for the progress so far loops. The Factory: start, working from 0.08, nearly done from 0.7 |
-| `stop` | An agent needs you: a question, an approval, an error or, with pull-over on, a finished turn |
-| `break` | Optional. Nobody is working: three idle minutes, a refuel, or a session parked before its arrival. Without it, `stop` plays for the first two and `arrival` for the last |
+| `stop` | An agent needs you: a question, an approval, an error, or a finished turn you have not answered (after `vibehabitat.yourTurn.pullOverAfterSeconds` with `vibehabitat.yourTurn.pullOver` on, otherwise after three idle minutes) |
+| `break` | Optional. Nobody is working and it is not your move: three idle minutes, a refuel, or a session parked before its arrival. Without it, `stop` plays for the first two and `arrival` for the last |
 | `arrival` | Optional. The journey is done |
 | `cruiseRate` | Playback speed of the `cruise` clips, 0.5 to 2 (default 1.15) |
 | `pack` | Optional. The one pack this footage is for: it replaces that pack's own world, and every other pack keeps its usual stage |

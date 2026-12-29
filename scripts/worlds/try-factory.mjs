@@ -4,7 +4,8 @@
 //
 // Puts packs/widget-factory/footage.json next to the loops, builds this checkout, and opens the project in a new
 // VS Code window with this checkout as the extension. `vibehabitat.footage.dir` is set in a workspace file of its
-// own (.vibehabitat-dev/factory.code-workspace), so neither your settings nor the project's change.
+// own (.vibehabitat-dev/factory.code-workspace), so neither your settings nor the project's change. The same file
+// turns on the stop for a finished turn, so the office glows 10 quiet seconds after Claude finishes.
 // Until the break loop exists, the waiting loop stands in for it. --no-open only prepares the files.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -34,7 +35,8 @@ writeFileSync(join(footage, 'footage.json'), JSON.stringify(manifest, null, 2) +
 const dev = join(root, '.vibehabitat-dev');
 const workspace = join(dev, 'factory.code-workspace');
 mkdirSync(dev, { recursive: true });
-writeFileSync(workspace, JSON.stringify({ folders: [{ path: project }], settings: { 'vibehabitat.footage.dir': footage } }, null, 2) + '\n');
+const settings = { 'vibehabitat.footage.dir': footage, 'vibehabitat.yourTurn.pullOver': true, 'vibehabitat.yourTurn.pullOverAfterSeconds': 10 };
+writeFileSync(workspace, JSON.stringify({ folders: [{ path: project }], settings }, null, 2) + '\n');
 console.log(`Footage:   ${join(footage, 'footage.json')}\nWorkspace: ${workspace}`);
 
 if (!process.argv.includes('--no-open')) {

@@ -21,7 +21,7 @@ export interface FootageManifest {
   cruiseFrom?: number[];
   /** Plays, looping, while the car is stopped. */
   stop: string;
-  /** Plays, looping, while nobody is working: a stop for idleness or a refuel, and a journey parked on the way. */
+  /** Plays, looping, while nobody is working and it is not your move: a stop for idleness or a refuel, and a journey parked on the way. */
   break?: string;
   /** Plays, looping, once the car has arrived or parked; the stop clip if absent. */
   arrival?: string;
@@ -92,7 +92,8 @@ export type VideoScene = 'drive' | 'stop' | 'break' | 'arrive';
 
 /**
  * What the video shows for a snapshot: the drive, a stop, or the arrival. No journey yet is a stop. Footage with a
- * break clip keeps its stop for when somebody needs you, and takes the break when simply nobody is working.
+ * break clip keeps its stop for when it is your move (an agent asks, or has finished its turn, however long ago), and
+ * takes the break when simply nobody is working.
  */
 export function videoScene(snap: TourSnapshot | undefined, hasBreak = false): VideoScene {
   const j = snap?.journey;
@@ -100,5 +101,7 @@ export function videoScene(snap: TourSnapshot | undefined, hasBreak = false): Vi
   if (hasBreak && j.phase === 'parked' && !j.arrivedAt) return 'break';
   if (j.phase === 'arrived' || j.phase === 'staying' || j.phase === 'parked') return 'arrive';
   if (!snap.motion.stopped) return 'drive';
-  return hasBreak && (snap.motion.stopReason === 'idle' || snap.motion.stopReason === 'refuel') ? 'break' : 'stop';
+  const { stopReason } = snap.motion;
+  const onBreak = stopReason === 'refuel' || (stopReason === 'idle' && !snap.activity.yourTurnAgent);
+  return hasBreak && onBreak ? 'break' : 'stop';
 }
