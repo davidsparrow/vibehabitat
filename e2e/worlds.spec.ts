@@ -72,6 +72,25 @@ test('the Widget Factory is a world, not a tour: its pack brings the factory sta
   await page.screenshot({ path: 'test-results/world-factory-board.png' });
 });
 
+test('the Widget Factory is still there after a while in Work Mode', async ({ page }) => {
+  await page.goto('/?fresh&autopilot=0');
+  const card = page.locator('.picker.show .card', { has: page.locator('h3', { hasText: 'Widget Factory' }) });
+  await card.getByRole('button', { name: /Get Ticket/i }).click();
+  await page.getByLabel('Journey objective').fill('A shift');
+  await page.getByRole('button', { name: 'Depart now' }).click();
+  await expect(page.locator('#vibehabitat')).toHaveAttribute('data-world-pack', 'widget-factory');
+  await expect(page.frameLocator('iframe[name="vt-world"]').locator('canvas#line')).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => page.evaluate(() => (window as any).vibehabitat.world?.stats.fps ?? 0), { timeout: 15_000 }).toBeGreaterThan(0);
+  await page.evaluate(() => (window as any).vibehabitat.updatePrefs((p: any) => (p.mode = 'work')));
+  // Six seconds without a word and the display takes a world for hung.
+  await page.waitForTimeout(8_500);
+  await expect(page.locator('#vibehabitat')).toHaveAttribute('data-world', 'html');
+  await expect(page.locator('#vibehabitat')).toHaveAttribute('data-world-pack', 'widget-factory');
+  const { fps } = await page.evaluate(() => (window as any).vibehabitat.world.stats);
+  expect(fps).toBeGreaterThan(0);
+  expect(fps).toBeLessThanOrEqual(8);
+});
+
 test('the Harvest Garden is the second pack world: it runs in its own frame and grows with the journey', async ({ page }) => {
   await page.goto('/?fresh&autopilot=0&speed=50');
   const card = page.locator('.picker.show .card', { has: page.locator('h3', { hasText: 'Harvest Garden' }) });

@@ -67,6 +67,7 @@
 
   var running = false;
   var raf = 0;
+  var timer = 0;
   var last = 0;
   var fps = 0;
   var fpsFrames = 0;
@@ -95,7 +96,7 @@
     },
     onSnapshot: function (snap) { snapshot = snap; },
     onPrefs: function (p) { prefs = p; resize(); },
-    onMode: function (m) { mode = m; if (m === 'work') pause(); else resume(); },
+    onMode: function (m) { mode = m; },
     onStart: function () { running = true; resize(); resume(); },
     onStop: function () { running = false; pause(); },
     onCapture: function () { return canvas; },
@@ -104,11 +105,17 @@
   function cruiseSpeed() { return manifest && manifest.cruiseSpeed ? manifest.cruiseSpeed : 12; }
   function accentColor() { return manifest && manifest.palette && manifest.palette.accents && manifest.palette.accents[0] ? manifest.palette.accents[0] : '#ff8a4c'; }
 
-  function pause() { cancelAnimationFrame(raf); raf = 0; }
+  function pause() { cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; }
   function resume() {
-    if (!running || raf || document.hidden || mode === 'work') return;
+    if (!running || raf || timer || document.hidden) return;
     last = performance.now();
-    raf = requestAnimationFrame(frame);
+    next();
+  }
+  function next() {
+    // Work Mode gets four frames a second: next to nothing, but a world that says nothing is taken for hung.
+    var wait = mode === 'work' ? 238 : prefs.fps === 30 ? 16 : 0;
+    if (wait) timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, wait);
+    else raf = requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else resume(); });
   window.addEventListener('resize', resize);
@@ -133,8 +140,7 @@
       fpsAt = now;
       vt.sendStats({ fps: fps, pixelRatio: window.devicePixelRatio || 1, speed: v * cruiseSpeed() });
     }
-    if (prefs.fps === 30) setTimeout(function () { raf = requestAnimationFrame(frame); }, 16);
-    else raf = requestAnimationFrame(frame);
+    next();
   }
 
   function armsActive(a) {
